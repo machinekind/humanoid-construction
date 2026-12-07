@@ -97,6 +97,11 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 
 ### Fasteners
 
+- [Button-M4x8 — Button head screw M4 x 8](components/fasteners/Button-M4x8.FCStd)
+- [LowHead-M4x12 — Low-profile M4 x 12](components/fasteners/LowHead-M4x12.FCStd)
+- [LowHead-M4x8 — Low-profile M4 x 8](components/fasteners/LowHead-M4x8.FCStd)
+- [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd)
+- [Pin-4x22 — Dowel pin 4 x 22](components/fasteners/Pin-4x22.FCStd)
 - [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd)
 - [SHCS-M3x10 — Socket head screw M3 x 10](components/fasteners/SHCS-M3x10.FCStd)
 - [SHCS-M3x12 — Socket head screw M3 x 12](components/fasteners/SHCS-M3x12.FCStd)
