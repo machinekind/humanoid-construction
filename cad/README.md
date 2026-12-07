@@ -19,7 +19,7 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [RB000154_02-mirror — Mirrored arm link 3](parts/cnc/RB000154_02-mirror.FCStd)
 - [RB000155_01 — Arm link 4](parts/cnc/RB000155_01.FCStd)
 - [RB000155_01-design — Arm link 4, SolidWorks design variant](parts/cnc/RB000155_01-design.FCStd)
-- [RB000155_01-mirror — Mirrored arm link 4](parts/cnc/RB000155_01-mirror.FCStd)
+- [RB000155_01-mirror — Arm link 4, mirror of RB000155_01-design](parts/cnc/RB000155_01-mirror.FCStd)
 - [RB000156_01 — IMU carrier](parts/cnc/RB000156_01.FCStd)
 - [RB000157_01 — Side plate cross member](parts/cnc/RB000157_01.FCStd)
 - [RB000158_02 — Inner thigh plate](parts/cnc/RB000158_02.FCStd)
