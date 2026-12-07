@@ -5,6 +5,8 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 
 ## Robot parts
 
+- [Shoe-Pad-0225 — Rubber shoe pad 0225](parts/Shoe-Pad-0225.FCStd)
+
 ### CNC
 
 - [RB000152_02 — Arm link 1](parts/cnc/RB000152_02.FCStd)
@@ -34,3 +36,8 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [RB000176_02 — Short linkage rod](parts/cnc/RB000176_02.FCStd)
 - [RB000177_02 — Hip clamping plate](parts/cnc/RB000177_02.FCStd)
 - [RB000179_01 — Arm link 5](parts/cnc/RB000179_01.FCStd)
+
+### Printed
+
+- [Head-Lower — Lower head cover](parts/printed/Head-Lower.FCStd)
+- [Head-Upper — Upper head cover](parts/printed/Head-Upper.FCStd)
