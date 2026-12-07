@@ -5,6 +5,7 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 
 ## Robot parts
 
+- [Cable-Guide-Cover — Cable guide cover, three source bodies](parts/Cable-Guide-Cover.FCStd)
 - [Shoe-Pad-0225 — Rubber shoe pad 0225](parts/Shoe-Pad-0225.FCStd)
 
 ### CNC
@@ -46,6 +47,8 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 
 ### Printed
 
+- [Camera-Bracket — Camera mount, saved faceted geometry](parts/printed/Camera-Bracket.FCStd)
+- [Camera-Support — Camera support bracket](parts/printed/Camera-Support.FCStd)
 - [Chest-Bracket-V3 — Chest bracket v3](parts/printed/Chest-Bracket-V3.FCStd)
 - [Head-Lower — Lower head cover](parts/printed/Head-Lower.FCStd)
 - [Head-Upper — Upper head cover](parts/printed/Head-Upper.FCStd)
