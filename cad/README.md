@@ -49,6 +49,9 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 
 ## Calibration fixtures
 
+- [Cal-Ankle — Ankle calibration fixture](fixtures/Cal-Ankle.FCStd)
+- [Cal-Foot — Foot calibration fixture](fixtures/Cal-Foot.FCStd)
+- [Cal-Knee — Knee calibration fixture](fixtures/Cal-Knee.FCStd)
 - [Cal-Thigh-10mm — 10 mm rear thigh fixture](fixtures/Cal-Thigh-10mm.FCStd)
 - [Cal-Thigh-Block — Thigh locating block](fixtures/Cal-Thigh-Block.FCStd)
 - [Cal-Thigh-Compact — Compact rear thigh fixture](fixtures/Cal-Thigh-Compact.FCStd)
