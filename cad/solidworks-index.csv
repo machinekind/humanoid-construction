@@ -1,0 +1,70 @@
+source_filename,part_number,relationship
+16x40十字轴承.SLDPRT,Cross-16x40,Simplified geometry
+270x60x70电池.SLDPRT,Battery-48V-15Ah,Dimensions from the kit BOM
+DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC,Mounting geometry
+GB╱T 4605-2003[推力滚针和保持架组件AXK6085].sldprt,AXK6085,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×12].SLDPRT,SHCS-M3x12,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x16,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×6].SLDPRT,SHCS-M3x6,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×8].SLDPRT,SHCS-M3x8,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M4×10].sldprt,SHCS-M4x10,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M4×12].SLDPRT,SHCS-M4x12,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M4×14].SLDPRT,SHCS-M4x14,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M4×8].sldprt,SHCS-M4x8,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M5×10].SLDPRT,SHCS-M5x10,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M5×12].SLDPRT,SHCS-M5x12,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M5×14].sldprt,SHCS-M5x14,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M5×16].sldprt,SHCS-M5x16,Simplified geometry
+GB╱T 70.2-2015[内六角平圆头螺钉M4×8].sldprt,Button-M4x8,Simplified geometry
+GB╱T 9163-2001[向心关节轴承（G系列）8].sldprt,Bearing-G8,Simplified geometry
+GX16.SLDPRT,GX16-Envelope,Overall dimensions
+IMU反差.SLDPRT,RB000156_01,Alternate name for the IMU carrier
+LB16A-P11-E+DY(单色).SLDPRT,LB16A-Envelope,Overall dimensions
+LB22SA2M1-M10.SLDPRT,LB22SA2M1-Envelope,Overall dimensions
+OPI-5PLUS-PCBA.SLDPRT,OrangePi-5Plus-Envelope,"Earlier component, overall dimensions"
+PCB转接板.SLDPRT,PCB-Adapter-design,Design STEP
+PCB载板.SLDPRT,PCB-Carrier-design,Design STEP
+RB000152_02_手臂1.SLDPRT,RB000152_02,Production STEP
+RB000153_02_手臂2.SLDPRT,RB000153_02,Production STEP
+RB000154_02_手臂3.SLDPRT,RB000154_02,Production STEP
+RB000155_01_手臂4.SLDPRT,RB000155_01-design,SolidWorks design variant
+RB000157_01_侧板横板.SLDPRT,RB000157_01,Production STEP
+RB000158_02_大腿内侧.SLDPRT,RB000158_02,Production STEP
+RB000159_02_电池底盖.SLDPRT,RB000159_02,Production STEP
+RB000160_02_肩膀.SLDPRT,RB000160_02,Production STEP
+RB000161_01_20cm脚.SLDPRT,RB000161_01,Production STEP
+RB000162_01_脚底连杆.SLDPRT,RB000162_01,Production STEP
+RB000163_01_脚踝横滚连接件.SLDPRT,RB000163_01,Production STEP
+RB000164_01_髋关节固定.SLDPRT,RB000164_01,Production STEP
+RB000166_02_输出法兰连杆.SLDPRT,RB000166_02,Production STEP
+RB000167_03_通用连接件.SLDPRT,RB000167_03,Production STEP
+RB000168_02_通用连接件扩孔法兰.SLDPRT,RB000168_02,Production STEP
+RB000169_02_小腿.SLDPRT,RB000169_02,Production STEP
+RB000170_02_胸腔夹板后.SLDPRT,RB000170_02,Production STEP
+RB000171_01_胸腔前后夹板.SLDPRT,RB000171_01,Production STEP
+RB000172_01_限位销.SLDPRT,RB000172_01,Production STEP
+RB000173_01_小腿轴承锁.SLDPRT,RB000173_01,Production STEP
+RB000174_03_腰部支撑.SLDPRT,RB000174_03-design,SolidWorks design variant
+RB000175_02_长连杆.SLDPRT,RB000175_02,Production STEP
+RB000176_02_短连杆.SLDPRT,RB000176_02,Production STEP
+RB000177_02_髋夹板.SLDPRT,RB000177_02,Production STEP
+RB000179_01_手臂5.SLDPRT,RB000179_01,Production STEP
+dm-j10010l.SLDPRT,DM-J10010L-2EC,Mounting geometry
+imu.SLDPRT,IMU-Cabled-Envelope,Overall dimensions
+m4x18.SLDPRT,Pin-4x18,Dowel identified in the kit BOM
+m4x22.SLDPRT,Pin-4x22,Dowel identified in the kit BOM
+平头M4x12螺丝.SLDPRT,LowHead-M4x12,Simplified geometry
+平头M4x8螺丝.SLDPRT,LowHead-M4x8,Simplified geometry
+把手.SLDPRT,Carry-Handle-Envelope,Overall dimensions
+滚动轴承.SLDPRT,Bearing-130x165x18,Simplified geometry
+理线盖.SLDPRT,Cable-Guide-Cover,All three source bodies
+脚踝横滚连接件.SLDPRT,Ankle-Roll-design,SolidWorks design variant
+镜向DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC,Mounting geometry
+镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,Simplified geometry
+镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x16,Simplified geometry
+镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×8].SLDPRT,SHCS-M3x8,Simplified geometry
+镜向RB000152_02_手臂1.SLDPRT,RB000152_02-mirror,Mirrored design part
+镜向RB000153_02_手臂2.SLDPRT,RB000153_02-mirror,Mirrored design part
+镜向RB000154_02_手臂3.SLDPRT,RB000154_02-mirror,Mirrored design part
+镜向RB000155_01_手臂4.SLDPRT,RB000155_01-mirror,Mirrored design part

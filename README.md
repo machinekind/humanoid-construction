@@ -4,7 +4,8 @@ FreeCAD parts and components for Czesio, based on the RoboParty
 ROBOTO_ORIGIN V2.0 humanoid.
 
 [Browse the parts catalog](cad/README.md) to find a model by name or part
-number.
+number. For an original SolidWorks filename, use the
+[SolidWorks cross-reference](cad/solidworks-index.csv).
 
 ## Getting started
 
