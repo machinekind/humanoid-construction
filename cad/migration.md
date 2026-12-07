@@ -89,7 +89,9 @@ python3 tools/check_parts.py path/to/your-part.FCStd
 The script finds the FreeCAD modules through `freecadcmd`, which must be on
 your `PATH`. Without a file argument, the check covers the whole library.
 
-`python3 tools/parts_index.py --check` reports a catalog that is out of date.
+`python3 tools/parts_index.py --check` reports a catalog that is out of
+date, a part number that is used twice and a cross-reference row that points
+to a missing part.
 
 ## Comparing a part with its original geometry
 
