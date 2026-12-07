@@ -46,3 +46,10 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [PCB-Adapter-design — PCB adapter, design version](parts/printed/PCB-Adapter-design.FCStd)
 - [PCB-Carrier — PCB carrier, manufacturing version](parts/printed/PCB-Carrier.FCStd)
 - [PCB-Carrier-design — PCB carrier, design version](parts/printed/PCB-Carrier-design.FCStd)
+
+## Calibration fixtures
+
+- [Cal-Thigh-10mm — 10 mm rear thigh fixture](fixtures/Cal-Thigh-10mm.FCStd)
+- [Cal-Thigh-Block — Thigh locating block](fixtures/Cal-Thigh-Block.FCStd)
+- [Cal-Thigh-Compact — Compact rear thigh fixture](fixtures/Cal-Thigh-Compact.FCStd)
+- [Cal-Thigh-Rear — Rear thigh calibration fixture](fixtures/Cal-Thigh-Rear.FCStd)
