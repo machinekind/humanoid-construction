@@ -10,6 +10,7 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [RB000152_02 — Arm link 1](parts/cnc/RB000152_02.FCStd)
 - [RB000153_02 — Arm link 2](parts/cnc/RB000153_02.FCStd)
 - [RB000154_02 — Arm link 3](parts/cnc/RB000154_02.FCStd)
+- [RB000155_01 — Arm link 4](parts/cnc/RB000155_01.FCStd)
 - [RB000156_01 — IMU carrier](parts/cnc/RB000156_01.FCStd)
 - [RB000157_01 — Side plate cross member](parts/cnc/RB000157_01.FCStd)
 - [RB000158_02 — Inner thigh plate](parts/cnc/RB000158_02.FCStd)
@@ -32,3 +33,4 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [RB000175_02 — Long linkage rod](parts/cnc/RB000175_02.FCStd)
 - [RB000176_02 — Short linkage rod](parts/cnc/RB000176_02.FCStd)
 - [RB000177_02 — Hip clamping plate](parts/cnc/RB000177_02.FCStd)
+- [RB000179_01 — Arm link 5](parts/cnc/RB000179_01.FCStd)
