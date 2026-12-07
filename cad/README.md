@@ -94,3 +94,10 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [RBE-Board — RBE bare substrate, PCB release](components/electronics/RBE-Board.FCStd)
 - [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd)
 - [RDK-X5-PCB — RDK X5 board mounting outline](components/electronics/RDK-X5-PCB.FCStd)
+
+### Panel
+
+- [Carry-Handle-Envelope — Metal carry handle envelope](components/panel/Carry-Handle-Envelope.FCStd)
+- [GX16-Envelope — GX16 panel connector envelope](components/panel/GX16-Envelope.FCStd)
+- [LB16A-Envelope — LB16A-P11-E panel switch envelope](components/panel/LB16A-Envelope.FCStd)
+- [LB22SA2M1-Envelope — LB22SA2M1-M10 stop button envelope](components/panel/LB22SA2M1-Envelope.FCStd)
