@@ -96,7 +96,7 @@ your `PATH`. Without a file argument, the check covers the whole library.
 
 `python3 tools/parts_index.py --check` reports a catalog that is out of
 date, a part number that is used twice and a cross-reference row that points
-to a missing part.
+to a missing part. CI runs it on every pull request.
 
 ## Comparing a part with its original geometry
 
