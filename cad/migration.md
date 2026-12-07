@@ -34,6 +34,9 @@ and quantity. Two entries need attention:
 
 ## Adapting a part
 
+Git cannot merge `.FCStd` files. If two people change the same model, one of
+them must redo the work, so agree with the team before you start.
+
 1. Open the model and select its `Body`, or the parent `Part` if the model
    has several bodies. In the **Data** tab, `PartNumber` identifies the model,
    and `Source` or `Reference` says where its geometry comes from. Imported
@@ -41,9 +44,11 @@ and quantity. Two entries need attention:
    lie outside the part.
 2. A correction keeps the file and the part number. If Czesio needs both
    the RoboParty part and your version, use **Save As** to create a new file
-   next to the original. Give it its own `PartNumber` and a `Label` that says
-   what it is for, and keep `Source` or `Reference` unchanged. In the commit
-   message, name the part you started from and the reason for the change.
+   next to the original. Name the file and its `PartNumber` after the
+   original, with a short suffix for the change, for example
+   `RB000170_02-rdk`. Give it a `Label` that says what it is for, and keep
+   `Source` or `Reference` unchanged. In the commit message, give the reason
+   for the change.
 3. In an imported part, the **Source geometry** feature holds the imported
    solid: add your sketches and Part Design features after it. A component
    model is parametric: edit its sketches and feature dimensions. Before you
