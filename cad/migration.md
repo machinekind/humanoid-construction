@@ -1,9 +1,61 @@
 # Migration from RoboParty ROBOTO_ORIGIN V2.0
 
 The models in this library were converted from RoboParty's SolidWorks and
-STEP files. This page lists the imports that need attention and explains how
-to check a model. The [hardware notice](NOTICE.md) gives the RoboParty
-revision that we used.
+STEP files, at the revision in the [hardware notice](NOTICE.md). This page
+explains how to choose a model, change it and check the result.
+
+## Choosing a model
+
+RoboParty's design files and production files do not always agree, so some
+parts have more than one model. The suffix of the part number tells them
+apart.
+
+| Part number | What the model is | When to use it |
+| --- | --- | --- |
+| No suffix, as in `RB000155_01` | The part as released for manufacturing. The CNC parts come from the STEP files in `A2_cnc_atom01_送加`. | You work from a RoboParty drawing. The part number is the drawing number. |
+| `-design` | The part as drawn in the SolidWorks project. It is kept only where it differs from the released part. `Ankle-Roll-design` is the design variant of `RB000163_01`. | You need a fit or a position from the SolidWorks assembly. |
+| `-mirror` | A mirrored arm link from the SolidWorks project. The suffix is ours: the CNC bill of materials (BOM) has one entry for each arm link, with no separate left and right parts. `RB000155_01-mirror` mirrors the `-design` variant. | As for `-design`. |
+
+If you start from a filename in the SolidWorks project, the
+[cross-reference](solidworks-index.csv) gives the local part number. Its
+`relationship` column says how the model relates to the file: for example, a
+simplified model replaces a purchased component. This hand-maintained table
+covers the folder `01_SW_Project/roboto_origin_2.0`. For purchased
+components, see the [mounting references](components/README.md).
+
+The models do not show threads or tolerances. To order a CNC part, use the
+[CNC production package](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/02_Manufacturing/CNC_Machining).
+The drawing gives threads and tolerances, and the BOM gives material, finish
+and quantity. Two entries need attention:
+
+- `RB000152_02` (arm link 1): the BOM lists two pieces and the drawing four.
+  Confirm the quantity before you order.
+- `RB000165_01` (sole plate): it has a drawing but no BOM entry.
+
+## Adapting a part
+
+1. Open the model and select its `Body`, or the parent `Part` if the model
+   has several bodies. In the **Data** tab, `PartNumber` identifies the model,
+   and `Source` or `Reference` says where its geometry comes from. Imported
+   parts keep the coordinate system of the original file, so the origin can
+   lie outside the part.
+2. A correction keeps the file and the part number. If Czesio needs both
+   the RoboParty part and your version, use **Save As** to create a new file
+   next to the original. Give it its own `PartNumber` and a `Label` that says
+   what it is for, and keep `Source` or `Reference` unchanged. In the commit
+   message, name the part you started from and the reason for the change.
+3. In an imported part, the **Source geometry** feature holds the imported
+   solid: add your sketches and Part Design features after it. A component
+   model is parametric: edit its sketches and feature dimensions. Before you
+   change a carrier for the RBE board, read
+   [RBE board fit](components/README.md#rbe-board-fit).
+4. Recompute and save the model, then run the
+   [geometry check](#checking-the-models).
+
+The [catalog](README.md) is generated. Run `python3 tools/parts_index.py`
+from the repository root after you add, remove, move or renumber a model, or
+change its label. Update the cross-reference only if a SolidWorks file now
+corresponds to a different model.
 
 ## Notes on individual imports
 
