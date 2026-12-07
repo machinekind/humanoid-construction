@@ -73,6 +73,11 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 
 ## Components
 
+### Actuators
+
+- [Damiao DM-J10010L-2EC](components/actuators/DM-J10010L-2EC.FCStd)
+- [Damiao DM-J4340P-2EC](components/actuators/DM-J4340P-2EC.FCStd)
+
 ### Electronics
 
 - [RBE-Board — RBE bare substrate, PCB release](components/electronics/RBE-Board.FCStd)
