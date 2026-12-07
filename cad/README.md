@@ -7,7 +7,9 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 
 ### CNC
 
+- [RB000157_01 — Side plate cross member](parts/cnc/RB000157_01.FCStd)
 - [RB000158_02 — Inner thigh plate](parts/cnc/RB000158_02.FCStd)
+- [RB000159_02 — Battery bottom cover](parts/cnc/RB000159_02.FCStd)
 - [RB000161_01 — 200 mm foot](parts/cnc/RB000161_01.FCStd)
 - [RB000162_01 — Foot linkage](parts/cnc/RB000162_01.FCStd)
 - [RB000163_01 — Ankle roll connector](parts/cnc/RB000163_01.FCStd)
@@ -15,6 +17,8 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [RB000165_01 — Sole plate](parts/cnc/RB000165_01.FCStd)
 - [RB000166_02 — Output flange link](parts/cnc/RB000166_02.FCStd)
 - [RB000169_02 — Shank](parts/cnc/RB000169_02.FCStd)
+- [RB000170_02 — Rear chest plate](parts/cnc/RB000170_02.FCStd)
+- [RB000171_01 — Chest clamping plate](parts/cnc/RB000171_01.FCStd)
 - [RB000172_01 — Calibration pin](parts/cnc/RB000172_01.FCStd)
 - [RB000173_01 — Shank bearing retainer](parts/cnc/RB000173_01.FCStd)
 - [RB000174_03 — Waist support](parts/cnc/RB000174_03.FCStd)
