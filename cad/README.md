@@ -70,3 +70,10 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [Cal-Thigh-Compact — Compact rear thigh fixture](fixtures/Cal-Thigh-Compact.FCStd)
 - [Cal-Thigh-Rear — Rear thigh calibration fixture](fixtures/Cal-Thigh-Rear.FCStd)
 - [Cal-Waist — Waist calibration fixture](fixtures/Cal-Waist.FCStd)
+
+## Components
+
+### Electronics
+
+- [RBE-Board — RBE bare substrate, PCB release](components/electronics/RBE-Board.FCStd)
+- [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd)
