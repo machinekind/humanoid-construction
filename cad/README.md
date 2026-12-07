@@ -78,6 +78,13 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [Damiao DM-J10010L-2EC](components/actuators/DM-J10010L-2EC.FCStd)
 - [Damiao DM-J4340P-2EC](components/actuators/DM-J4340P-2EC.FCStd)
 
+### Bearings
+
+- [AXK6085 thrust cage](components/bearings/AXK6085.FCStd)
+- [Bearing-130x165x18 — Waist deep-groove bearing](components/bearings/Bearing-130x165x18.FCStd)
+- [Bearing-G8 — G-series spherical bearing, bore 8 mm](components/bearings/Bearing-G8.FCStd)
+- [Cross-16x40 — 16 x 40 cross bearing](components/bearings/Cross-16x40.FCStd)
+
 ### Electronics
 
 - [RBE-Board — RBE bare substrate, PCB release](components/electronics/RBE-Board.FCStd)
