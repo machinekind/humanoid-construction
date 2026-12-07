@@ -43,4 +43,6 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [Head-Lower — Lower head cover](parts/printed/Head-Lower.FCStd)
 - [Head-Upper — Upper head cover](parts/printed/Head-Upper.FCStd)
 - [PCB-Adapter-V4 — PCB adapter v4](parts/printed/PCB-Adapter-V4.FCStd)
+- [PCB-Adapter-design — PCB adapter, design version](parts/printed/PCB-Adapter-design.FCStd)
 - [PCB-Carrier — PCB carrier, manufacturing version](parts/printed/PCB-Carrier.FCStd)
+- [PCB-Carrier-design — PCB carrier, design version](parts/printed/PCB-Carrier-design.FCStd)
