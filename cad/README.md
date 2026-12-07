@@ -95,6 +95,15 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd)
 - [RDK-X5-PCB — RDK X5 board mounting outline](components/electronics/RDK-X5-PCB.FCStd)
 
+### Fasteners
+
+- [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd)
+- [SHCS-M3x10 — Socket head screw M3 x 10](components/fasteners/SHCS-M3x10.FCStd)
+- [SHCS-M3x12 — Socket head screw M3 x 12](components/fasteners/SHCS-M3x12.FCStd)
+- [SHCS-M3x16 — Socket head screw M3 x 16](components/fasteners/SHCS-M3x16.FCStd)
+- [SHCS-M3x6 — Socket head screw M3 x 6](components/fasteners/SHCS-M3x6.FCStd)
+- [SHCS-M3x8 — Socket head screw M3 x 8](components/fasteners/SHCS-M3x8.FCStd)
+
 ### Panel
 
 - [Carry-Handle-Envelope — Metal carry handle envelope](components/panel/Carry-Handle-Envelope.FCStd)
