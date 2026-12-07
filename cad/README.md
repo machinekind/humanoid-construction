@@ -87,5 +87,8 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 
 ### Electronics
 
+- [Battery-48V-15Ah — Roboto 48 V 15 Ah battery envelope](components/electronics/Battery-48V-15Ah.FCStd)
+- [HiPNUC HI14M0-USB M12 envelope](components/electronics/HI14M0-USB.FCStd)
 - [RBE-Board — RBE bare substrate, PCB release](components/electronics/RBE-Board.FCStd)
 - [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd)
+- [RDK-X5-PCB — RDK X5 board mounting outline](components/electronics/RDK-X5-PCB.FCStd)
