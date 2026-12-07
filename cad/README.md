@@ -50,9 +50,13 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 ## Calibration fixtures
 
 - [Cal-Ankle — Ankle calibration fixture](fixtures/Cal-Ankle.FCStd)
+- [Cal-Elbow — Elbow calibration fixture](fixtures/Cal-Elbow.FCStd)
 - [Cal-Foot — Foot calibration fixture](fixtures/Cal-Foot.FCStd)
 - [Cal-Knee — Knee calibration fixture](fixtures/Cal-Knee.FCStd)
+- [Cal-Shoulder-1 — Shoulder fixture, solid 1](fixtures/Cal-Shoulder-1.FCStd)
+- [Cal-Shoulder-2 — Shoulder fixture, solid 2](fixtures/Cal-Shoulder-2.FCStd)
 - [Cal-Thigh-10mm — 10 mm rear thigh fixture](fixtures/Cal-Thigh-10mm.FCStd)
 - [Cal-Thigh-Block — Thigh locating block](fixtures/Cal-Thigh-Block.FCStd)
 - [Cal-Thigh-Compact — Compact rear thigh fixture](fixtures/Cal-Thigh-Compact.FCStd)
 - [Cal-Thigh-Rear — Rear thigh calibration fixture](fixtures/Cal-Thigh-Rear.FCStd)
+- [Cal-Waist — Waist calibration fixture](fixtures/Cal-Waist.FCStd)
