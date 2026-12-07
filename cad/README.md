@@ -103,6 +103,10 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 - [SHCS-M3x16 — Socket head screw M3 x 16](components/fasteners/SHCS-M3x16.FCStd)
 - [SHCS-M3x6 — Socket head screw M3 x 6](components/fasteners/SHCS-M3x6.FCStd)
 - [SHCS-M3x8 — Socket head screw M3 x 8](components/fasteners/SHCS-M3x8.FCStd)
+- [SHCS-M4x10 — Socket head screw M4 x 10](components/fasteners/SHCS-M4x10.FCStd)
+- [SHCS-M4x12 — Socket head screw M4 x 12](components/fasteners/SHCS-M4x12.FCStd)
+- [SHCS-M4x14 — Socket head screw M4 x 14](components/fasteners/SHCS-M4x14.FCStd)
+- [SHCS-M4x8 — Socket head screw M4 x 8](components/fasteners/SHCS-M4x8.FCStd)
 
 ### Panel
 
