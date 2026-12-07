@@ -17,5 +17,6 @@ git lfs pull
 
 Open the selected `.FCStd` file in FreeCAD.
 
+[Component mounting references](cad/components/README.md) ·
 [Hardware sources and licence](cad/NOTICE.md) ·
 [Damiao motor setup](docs/damiao-motor-setup/README.md)
