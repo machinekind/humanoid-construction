@@ -39,5 +39,8 @@ from their labels and locations by [parts_index.py](../tools/parts_index.py).
 
 ### Printed
 
+- [Chest-Bracket-V3 — Chest bracket v3](parts/printed/Chest-Bracket-V3.FCStd)
 - [Head-Lower — Lower head cover](parts/printed/Head-Lower.FCStd)
 - [Head-Upper — Upper head cover](parts/printed/Head-Upper.FCStd)
+- [PCB-Adapter-V4 — PCB adapter v4](parts/printed/PCB-Adapter-V4.FCStd)
+- [PCB-Carrier — PCB carrier, manufacturing version](parts/printed/PCB-Carrier.FCStd)
