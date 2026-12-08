@@ -5,7 +5,7 @@ These documents come from RoboParty's
 
 | Open in FreeCAD | Original SolidWorks file |
 | --- | --- |
-| [Full robot](Roboto.FCStd), [not finished](#full-robot) | `ATOM01总装配体重装.SLDASM` |
+| [Full robot](Roboto.FCStd) | `ATOM01总装配体重装.SLDASM` |
 | [Chest](Chest.FCStd) | `ATOM01胸椎装配体.SLDASM` |
 | [Right arm](Right-Arm.FCStd) | `ATOM01手臂装配体（右）装配体.SLDASM` |
 | [Mirrored arm](Mirrored-Arm.FCStd) | `镜向ATOM01手臂装配体（右）装配体.SLDASM` |
@@ -22,18 +22,31 @@ It links to the chest, both arms, the populated RBE board and the library
 parts: 656 components at the top level, and 1,228 with the contents of the
 subassemblies.
 
-The document is not finished. It holds all 545 SolidWorks mates as joints,
-but FreeCAD 1.1.4 cannot solve them together. Many of the mates repeat a
-constraint that other mates already give, and the solver stops with an
-error while it removes the repeated equations. To see the failure, open the
-robot and run this in the Python console. It returns `-1`:
+The **Joints** group holds all 545 SolidWorks mates. Many of them repeat a
+constraint that other mates already give, and FreeCAD cannot solve so many
+repeated constraints. Most mates are therefore suppressed, and 228 joints
+with a label such as **Revolute · part / part** do their work. Each of these
+joints replaces all the mates between two parts, or between a part and a
+group of parts that are fixed to each other, and allows the same motion.
 
-```python
-App.ActiveDocument.Assembly.solve()
-```
+- On a suppressed mate, **Solver Joints** names the joints that replace it,
+  and **Suppression Reason** says why they are equivalent.
+- On a replacing joint, **Source Mates** names the mates that position it.
+  To change a mounting dimension, edit the mate, for example its
+  **Distance**. The replacing joint follows.
 
-For the same reason, the [model check](../migration.md#checking-the-models)
-fails on the robot and on every part that the robot uses.
+After a change, recompute and use **Solve Assembly**. A solve takes a few
+minutes. The solver does not update the pattern and mirror copies of a part
+that it moved. Right-click the moved part in the tree, choose **Mark to
+recompute** and press F5. Then solve again, so that parts mounted on a copy
+follow it.
+
+The ankle linkage is over-defined in the SolidWorks file too: 29 mates,
+most of them on the ankle rods, carry its warning that they over-define the
+assembly. If you move this linkage, some of its mates stay open by a few
+micrometres after the solve, and the
+[model check](../migration.md#checking-the-models) reports a mate residual
+for a robot saved in that position.
 
 What differs from the SolidWorks file:
 

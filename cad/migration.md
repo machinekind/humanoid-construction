@@ -95,8 +95,8 @@ publishes them as STL files in its [appearance archive](https://github.com/Robop
 ## Checking the models
 
 Run the model check from the repository root on the file that you changed.
-This example checks the shoulder bracket and the chest assembly that uses
-it:
+This example checks the shoulder bracket, then the chest assembly and the
+full robot, which use it. The robot takes a few minutes:
 
 ```sh
 python3 tools/check_parts.py cad/parts/cnc/RB000160_02.FCStd
@@ -106,9 +106,9 @@ For a part, the check recomputes the model and tests that the result is a
 valid solid. For an assembly, it also tests the links and joint references,
 solves the joints and confirms that no part leaves its saved position.
 Without arguments, it checks the whole library. The script needs
-`freecadcmd` on your `PATH`. The check fails on the
-[full robot](assemblies/README.md#full-robot), which FreeCAD cannot solve
-yet, and so on every part that the robot uses.
+`freecadcmd` on your `PATH`. In the [full robot](assemblies/README.md#full-robot),
+it also measures every SolidWorks mate, suppressed or not, before and after
+the solve.
 
 A second check needs no FreeCAD. `python3 tools/parts_index.py --check`
 reports a catalog that is out of date, a part number that is used twice, a
@@ -161,13 +161,13 @@ python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --check
 
 The comparison covers the parts and their positions, the mates, the grounded
 parts, the component patterns, the layout geometry and the board packages.
-It needs `freecadcmd`. To compare one assembly, add `--assembly` and its
-file name without the extension, for example `--assembly Chest`.
+For the [full robot](assemblies/README.md#full-robot), it also confirms that
+the replacing joints allow the same motion as the mates, and solves the
+robot after a change of two mounting dimensions. It needs `freecadcmd`. To
+compare one assembly, add `--assembly` and its file name without the
+extension, for example `--assembly Chest`.
 
-For the full robot, the comparison with SolidWorks passes, but the command
-then ends with an error, because FreeCAD
-[cannot solve the robot yet](assemblies/README.md#full-robot). For the same
-reason, rebuild the other assemblies one at a time, for example the chest:
+To rebuild an assembly in another directory, for example the chest, run:
 
 ```sh
 python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --assembly Chest --output ../rebuilt-assemblies
