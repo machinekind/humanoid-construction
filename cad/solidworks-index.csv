@@ -50,16 +50,21 @@ RB000175_02_长连杆.SLDPRT,RB000175_02,Production STEP
 RB000176_02_短连杆.SLDPRT,RB000176_02,Production STEP
 RB000177_02_髋夹板.SLDPRT,RB000177_02,Production STEP
 RB000179_01_手臂5.SLDPRT,RB000179_01,Production STEP
+Roboto_Origin_ShoePad_01-0225.stp.SLDPRT,Shoe-Pad-0225,Imported design STEP
 dm-j10010l.SLDPRT,DM-J10010L-2EC,Mounting geometry
 imu.SLDPRT,IMU-Cabled-Envelope,Overall dimensions
 m4x18.SLDPRT,Pin-4x18,Dowel identified in the kit BOM
 m4x22.SLDPRT,Pin-4x22,Dowel identified in the kit BOM
+大腿后侧标定，数量1.step.SLDPRT,Cal-Thigh-Rear,Imported design STEP
+头上.step.SLDPRT,Head-Upper,Imported design STEP
+头下仅板材增高.step.SLDPRT,Head-Lower,Imported design STEP
 平头M4x12螺丝.SLDPRT,LowHead-M4x12,Simplified geometry
 平头M4x8螺丝.SLDPRT,LowHead-M4x8,Simplified geometry
 把手.SLDPRT,Carry-Handle-Envelope,Overall dimensions
 滚动轴承.SLDPRT,Bearing-130x165x18,Simplified geometry
 理线盖.SLDPRT,Cable-Guide-Cover,All three source bodies
 脚踝横滚连接件.SLDPRT,Ankle-Roll-design,SolidWorks design variant
+脚部标定件，数量1.step.SLDPRT,Cal-Foot,Imported design STEP
 镜向DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC,Mounting geometry
 镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,Simplified geometry
 镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x14,14 mm shank in source geometry
