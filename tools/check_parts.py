@@ -18,9 +18,16 @@ def freecad_module(name):
     freecad = shutil.which("freecadcmd") or shutil.which("FreeCADCmd")
     if freecad is None:
         sys.exit(f"Cannot load {name}. Install FreeCAD and put freecadcmd on your PATH.")
-    query = "import FreeCAD, json, sys; print(json.dumps([FreeCAD.getLibraryDir(), *sys.path]))"
+    query = "import FreeCAD, json, sys; print(json.dumps([sys.version_info[:2], FreeCAD.getLibraryDir(), *sys.path]))"
     result = subprocess.run([freecad, "-c", query], capture_output=True, text=True, check=True)
-    sys.path.extend(p for p in json.loads(result.stdout.strip().splitlines()[-1]) if p and p not in sys.path)
+    version, *paths = json.loads(result.stdout.strip().splitlines()[-1])
+    if tuple(version) != sys.version_info[:2]:
+        if __name__ != "__main__":
+            raise ImportError("Use FreeCAD's Python interpreter to import its native modules.")
+        command = (f"import sys; sys.path.insert(0, {str(Path(__file__).resolve().parent)!r}); "
+                   f"from check_parts import main; main({sys.argv[1:]!r})")
+        raise SystemExit(subprocess.run([freecad, "-c", command]).returncode)
+    sys.path.extend(p for p in paths if p and p not in sys.path)
     return importlib.import_module(name)
 
 
@@ -171,7 +178,7 @@ def check_assembly(doc, assembly):
         if sketch.solve() != 0:
             raise ValueError(f"{doc.Label}: sketch solver failed for {sketch.Label}")
     for obj in {link.LinkedObject for link in placements}:
-        if hasattr(obj, "Shape") and (obj.Shape.isNull() or not obj.Shape.isValid()):
+        if not obj.isValid() or (hasattr(obj, "Shape") and (obj.Shape.isNull() or not obj.Shape.isValid())):
             raise ValueError(f"{doc.Label}: invalid geometry in linked model {obj.Label}")
 
 
@@ -221,12 +228,12 @@ def files_to_check(selected, cad=CAD):
         paths.update(dict.fromkeys(affected))
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parts", nargs="*", type=Path, help="FreeCAD files (default: all parts and assemblies)")
     parser.add_argument("--source", type=Path, help="upstream modules/rpo_hardware/V2.0 directory")
     parser.add_argument("--converted", type=Path, help="intermediates from prepare_solidworks.py")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         for path in files_to_check(args.parts):
             reference = None

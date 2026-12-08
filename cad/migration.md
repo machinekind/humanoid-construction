@@ -109,8 +109,8 @@ check the whole library. It uses FreeCAD's installed Python modules through
 
 `python3 tools/parts_index.py --check` reports a catalog that is out of
 date, duplicate part numbers, missing cross-reference targets and broken
-assembly links to files or model objects. CI runs this check on every pull
-request without starting FreeCAD.
+assembly links to files or model objects. CI runs this check first, then opens
+the models in FreeCAD 1.1.4 and runs the full part and assembly check.
 
 ## Comparing a part with its original geometry
 
