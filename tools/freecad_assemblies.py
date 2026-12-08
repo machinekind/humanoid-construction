@@ -48,7 +48,28 @@ def library_frame(number):
         return P(V(), R(Z, V(0, 1, 0)))
     if number == "DM-J4340P-2EC":
         return P(V(), R(V(0, 0, 1), V(-1, 0, 0), V(0, -1, 0), "ZXY"))
-    return P()
+    if number == "DM-J10010L-2EC":
+        return P(V(0, -65.935476, 0), R(V(0, 0, -1), V(1, 0, 0), V(0, -1, 0), "ZXY"))
+    if number.startswith("LowHead-"):
+        return P(V(0, 1.2, 0), R(Z, V(0, -1, 0)))
+    if number == "Button-M4x8":
+        return P(V(-8, 0, 0), R(Z, V(-1, 0, 0)))
+    if number.startswith("Pin-4x"):
+        return P(V(), R(Z, V(0, 1, 0)))
+    if number == "AXK6085":
+        return P(V(0, -1.5, 0), R(Z, V(0, 1, 0)))
+    if number == "Bearing-G8":
+        return P(V(-5.5, 0, 0), R(Z, V(1, 0, 0)))
+    if number == "Battery-48V-15Ah":
+        return P(V(-70, -57.5, 70), R(V(1, 0, 0), -90))
+    # The envelope models start at a corner. Their references retain the
+    # supplier's origin, sometimes well outside the part.
+    corners = {"Carry-Handle-Envelope": (68.060473, 178.571597, 0),
+               "OrangePi-5Plus-Envelope": (-41.617308, -50, -11.25),
+               "GX16-Envelope": (-10.969655, -16.5, -9.5),
+               "LB16A-Envelope": (-9.5, -10.899319, -35),
+               "LB22SA2M1-Envelope": (-20.406084, -18.003881, 6.483665)}
+    return P(V(*corners.get(number, (0, 0, 0))), R())
 
 
 def source_property(obj, name, value):
@@ -327,7 +348,7 @@ def build_board(assembly, source, library, work):
 def build(path, source, work, index, library):
     import FreeCADGui as Gui
 
-    titles = {BOARD: "RBE board assembly", LAYOUT: "Positioning layout",
+    titles = {"Roboto": "RoboParty ROBOTO_ORIGIN V2.0", BOARD: "RBE board assembly", LAYOUT: "Positioning layout",
               "Right-Arm": "Right arm", "Mirrored-Arm": "Mirrored arm", "Chest": "Chest"}
     doc = App.newDocument(path.stem.replace("-", ""))
     doc.Label = titles[path.stem]
@@ -345,7 +366,10 @@ def build(path, source, work, index, library):
         doc.Comment = ("CERN-OHL-W-2.0 covers the RoboParty design and its FreeCAD assembly. "
                        "Embedded third-party package models retain their original terms. See cad/NOTICE.md.")
     doc.saveAs(str(path))  # The document needs a location before FreeCAD can create relative links.
-    if path.stem == BOARD:
+    if path.stem == "Roboto":
+        from freecad_robot import build_robot
+        build_robot(assembly, source, index, library, path.parent)
+    elif path.stem == BOARD:
         build_board(assembly, source, library, work)
     elif path.stem == LAYOUT:
         build_layout(assembly, source)
@@ -354,7 +378,11 @@ def build(path, source, work, index, library):
     doc.recompute()
     App.setActiveDocument(doc.Name)
     view = Gui.activeDocument().activeView()
-    view.viewAxonometric()
+    if path.stem == "Roboto":
+        # SolidWorks uses +X towards the head. Set the camera's up direction.
+        view.setCameraOrientation(R(V(), V(1, 0, 0), V(0.55, -1.2, 1.6), "ZYX"))
+    else:
+        view.viewAxonometric()
     view.fitAll()
     doc.save()
 
@@ -461,13 +489,19 @@ def compare_board(assembly, source, library, work):
 def compare(path, source, index, library, work):
     doc = App.openDocument(str(path))
     require(doc.Assembly.Source == source["file"], f"{path.name}: wrong SolidWorks source")
-    check_assembly(doc, doc.Assembly)
-    if path.stem == BOARD:
+    if path.stem == "Roboto":
+        from freecad_robot import compare_robot
+        compare_robot(doc.Assembly, source, index, library, path.parent)
+    elif path.stem == BOARD:
         compare_board(doc.Assembly, source, library, work)
     elif path.stem == LAYOUT:
         compare_layout(doc, source)
     else:
         compare_mechanical(doc.Assembly, source, index, library)
+    check_assembly(doc, doc.Assembly)
+    if path.stem == "Roboto":
+        from check_robot_joints import check_edited_robot
+        check_edited_robot(doc.Assembly, source)
     print(f"Compared {path.stem} with {source['file']}", flush=True)
 
 
@@ -477,9 +511,10 @@ def run(transfer, directory, check):
     with (CAD / "solidworks-index.csv").open(encoding="utf-8", newline="") as stream:
         index = {r["source_filename"].casefold(): r["part_number"] for r in csv.DictReader(stream)}
     library = {model_properties(p).get("PartNumber", p.stem): p.resolve() for p in model_files()}
+    Preferences.preferences().SetBool("SolveOnRecompute", False)
+    # Apply all source dimensions before the explicit full-assembly solve.
+    Preferences.preferences().SetBool("SolveInJointCreation", False)
     if not check:
-        Preferences.preferences().SetBool("SolveInJointCreation", False)
-        Preferences.preferences().SetBool("SolveOnRecompute", False)
         App.ParamGet("User parameter:BaseApp/Preferences/Document").SetInt("CountBackupFiles", 0)
     for name, source in documents.items():
         path = Path(directory) / (name + ".FCStd")
@@ -490,6 +525,9 @@ def run(transfer, directory, check):
                 build(path, source, work, index, library)
         finally:
             # Release the assembly before the external documents it opened.
+            for obj in list(App.listDocuments().values()):
+                if Path(obj.FileName) == path:
+                    App.closeDocument(obj.Name)
             for obj in list(App.listDocuments().values()):
                 if obj.getObject("Assembly"):
                     App.closeDocument(obj.Name)

@@ -3,7 +3,7 @@
 Czesio is a humanoid robot based on the RoboParty ROBOTO_ORIGIN V2.0. This
 repository holds its mechanical design as FreeCAD models: the robot's parts,
 simplified models of purchased components, the calibration fixtures, and
-assemblies of the chest, the arms and the RBE board.
+assemblies of the whole robot, the chest, the arms and the RBE board.
 
 The models give shape and position. Threads, tolerances, quantities and
 assembly steps are in RoboParty's drawings and manuals, linked below.
@@ -31,7 +31,7 @@ files.
 | Change a part | [Choose the right model](cad/migration.md#choosing-a-model), then follow [Adapting a part](cad/migration.md#adapting-a-part). |
 | Design a mount for a purchased component | The [mounting references](cad/components/README.md) describe the origin, hole patterns and limits of each model. |
 | Order a CNC part made to the RoboParty design | Use the drawing and bill of materials in the [CNC production package](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/02_Manufacturing/CNC_Machining). Our part numbers are the drawing numbers. |
-| See how parts fit together | Open the chest and arm [assemblies](cad/assemblies/README.md). For the whole robot, read the RoboParty [assembly manual](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs/安装手册_0428.pdf) (PDF, in Chinese). |
+| See how parts fit together | Open the [assemblies](cad/assemblies/README.md) of the robot, the chest and the arms. For the assembly steps, read the RoboParty [assembly manual](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs/安装手册_0428.pdf) (PDF, in Chinese). |
 | Set up a Damiao motor on the bench | Follow the [Damiao motor setup guide](docs/damiao-motor-setup/README.md). |
 
 The [hardware notice](cad/NOTICE.md) gives the RoboParty revision and the

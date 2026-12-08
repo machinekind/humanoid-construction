@@ -95,8 +95,8 @@ publishes them as STL files in its [appearance archive](https://github.com/Robop
 ## Checking the models
 
 Run the model check from the repository root on the file that you changed.
-This example checks the shoulder bracket and the chest assembly that uses
-it:
+This example checks the shoulder bracket, then the chest assembly and the
+full robot, which use it. The robot takes a few minutes:
 
 ```sh
 python3 tools/check_parts.py cad/parts/cnc/RB000160_02.FCStd
@@ -106,7 +106,9 @@ For a part, the check recomputes the model and tests that the result is a
 valid solid. For an assembly, it also tests the links and joint references,
 solves the joints and confirms that no part leaves its saved position.
 Without arguments, it checks the whole library. The script needs
-`freecadcmd` on your `PATH`.
+`freecadcmd` on your `PATH`. In the [full robot](assemblies/README.md#full-robot),
+it also measures every SolidWorks mate, suppressed or not, before and after
+the solve.
 
 A second check needs no FreeCAD. `python3 tools/parts_index.py --check`
 reports a catalog that is out of date, a part number that is used twice, a
@@ -147,7 +149,7 @@ the result, `RB000155_01-mirror-master.step`, across the XY plane.
 
 ## Reproducing the assemblies
 
-`tools/import_assemblies.py` reads the five SolidWorks assemblies and either
+`tools/import_assemblies.py` reads the SolidWorks assemblies and either
 compares them with the [FreeCAD assemblies](assemblies/README.md) or rebuilds
 those. It needs the setup of the part comparison above: `V2`, Python 3.13
 with `olefile==0.47`, and the OpenSW checkout, here in `OPENSW`. Run it from
@@ -158,13 +160,17 @@ python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --check
 ```
 
 The comparison covers the parts and their positions, the mates, the grounded
-parts, the circular patterns, the layout geometry and the board packages. It
-needs `freecadcmd`.
+parts, the component patterns, the layout geometry and the board packages.
+For the [full robot](assemblies/README.md#full-robot), it also confirms that
+the replacing joints allow the same motion as the mates, and solves the
+robot after a change of two mounting dimensions. It needs `freecadcmd`. To
+compare one assembly, add `--assembly` and its file name without the
+extension, for example `--assembly Chest`.
 
-To rebuild the five documents in another directory, run:
+To rebuild an assembly in another directory, for example the chest, run:
 
 ```sh
-python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --output ../rebuilt-assemblies
+python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --assembly Chest --output ../rebuilt-assemblies
 ```
 
 The rebuild starts the FreeCAD GUI, because only the GUI saves the display

@@ -144,7 +144,7 @@ def check_import(doc, reference):
 
 def check_objects(doc):
     for obj in doc.Objects:
-        if obj.TypeId == "App::Link" and obj.LinkedObject is None:
+        if obj.TypeId in ("App::Link", "Assembly::AssemblyLink") and obj.LinkedObject is None:
             raise ValueError(f"{doc.Label}: {obj.Label} has no linked object")
         if hasattr(obj, "JointType"):
             if obj.Proxy is None:
@@ -161,15 +161,24 @@ def check_objects(doc):
 
 
 def check_assembly(doc, assembly):
-    placements = {obj: obj.Placement for obj in doc.Objects if obj.TypeId == "App::Link"}
+    placements = {obj: obj.Placement for obj in doc.Objects if obj.TypeId in ("App::Link", "Assembly::AssemblyLink")}
     doc.recompute(None, True)
     # FreeCAD skips broken joints when solving and can still return success.
     check_objects(doc)
+    joints = doc.getObject("Joints")
+    robot_mounts = joints and any("SourceMates" in j.PropertiesList for j in joints.Group)
+    if robot_mounts:
+        from check_robot_joints import check_residuals, recompute_patterns
+        check_residuals(joints)
     if any(hasattr(obj, "JointType") and not obj.Suppressed for obj in doc.Objects):
         status = assembly.solve()
         if status != 0:
             raise ValueError(f"{doc.Label}: assembly solver returned {status}")
-        doc.recompute()
+        if robot_mounts:
+            recompute_patterns(doc, placements)
+            check_residuals(joints)
+        else:
+            doc.recompute()
         check_objects(doc)
         for obj, saved in placements.items():
             if not saved.isSame(obj.Placement, 1e-5):
