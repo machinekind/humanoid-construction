@@ -271,7 +271,9 @@ def source_frame(mate, side, start, groups, drivers, nodes):
     if side == 1 and mate.kind in ("Plane", "Line in plane"):
         # A later edit to a seating distance moves its effective plane along
         # the first marker's normal, just as a native distance joint does.
-        point = f"({marker} * ({UNIT_Z} * ({mate.joint.Name}.Distance / 1 mm)))"
+        # FreeCAD serializes adjacent products without grouping. Keep the
+        # translation explicit so reopening the file cannot scale the origin.
+        point = f"({marker}.Base + {marker}.Rotation * {UNIT_Z} * {mate.joint.Name}.Distance / 1 mm)"
     return ("(" + " * ".join([*terms, point]) + ")",
             "(" + " * ".join([*rotations, marker+".Rotation"]) + ")")
 
