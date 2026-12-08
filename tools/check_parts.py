@@ -165,12 +165,19 @@ def check_assembly(doc, assembly):
     doc.recompute(None, True)
     # FreeCAD skips broken joints when solving and can still return success.
     check_objects(doc)
+    joints = doc.getObject("Joints")
+    robot_mounts = joints and any("SourceMates" in j.PropertiesList for j in joints.Group)
+    if robot_mounts:
+        from check_robot_joints import check_residuals
+        check_residuals(joints)
     if any(hasattr(obj, "JointType") and not obj.Suppressed for obj in doc.Objects):
         status = assembly.solve()
         if status != 0:
             raise ValueError(f"{doc.Label}: assembly solver returned {status}")
         doc.recompute()
         check_objects(doc)
+        if robot_mounts:
+            check_residuals(joints)
         for obj, saved in placements.items():
             if not saved.isSame(obj.Placement, 1e-5):
                 raise ValueError(f"{doc.Label}: solving moves {obj.Label} from its saved placement")

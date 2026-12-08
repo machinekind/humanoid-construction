@@ -572,7 +572,7 @@ def check_robot_mates(doc, source, paths):
         require(len(joints) == (2 if "point" in roles else 1), f"{mate['name']}: joint count differs")
         bore_normals = []
         for joint in joints:
-            require(not joint.Suppressed and joint.JointType == kind, f"{joint.Label}: mate type or state differs")
+            require(joint.JointType == kind, f"{joint.Label}: mate type differs")
             if kind == "Distance":
                 require(abs(joint.Distance.Value-distance) < 1e-7, f"{joint.Label}: distance differs")
             for i, (op, frame, role, target) in enumerate(zip(mate["operands"], frames, roles, expected), 1):
@@ -630,6 +630,9 @@ def compare_robot(assembly, source, index, library, directory):
     ground = {g.ObjectToGround.SourceOccurrence for g in doc.Joints.Group if hasattr(g, "ObjectToGround")}
     require(ground == set(source["fixed"]), "Robot grounded occurrences differ")
     check_robot_mates(doc, source, paths)
+    from check_robot_joints import check_connections, check_motion_space
+    check_connections(doc.Joints)
+    check_motion_space(doc.Joints)
 
     features = {o.Label2: o for o in doc.ComponentPatterns.Group if "Pattern" in o.Name}
     require(features.keys() == {f["name"] for f in source["features"]}, "Robot pattern list differs")
