@@ -4,6 +4,8 @@ from collections import defaultdict, deque
 from dataclasses import dataclass
 from itertools import combinations
 
+import FreeCAD as App
+import JointObject
 import UtilsAssembly
 
 from freecad_assemblies import Z
@@ -206,3 +208,130 @@ def connection_plan(mates):
                 x, y = y, x
             mapping[mate] = [*(c for c, _ in groups.path(x, a)), guide, *(c for c, _ in groups.path(b, y))]
     return fixed + [c for c, _ in guides], mapping
+
+
+UNIT_Z = "create(<<vector>>; 0; 0; 1)"
+ZERO = "create(<<vector>>; 0; 0; 0)"
+
+
+def frame_expression(connection, frames, key_sign):
+    """Intersect the selected geometry in the component's own coordinate system."""
+    p, rotation = frames[connection.anchor]
+    z = f"({rotation} * {UNIT_Z})"
+    if connection.seat:
+        q, seat_rotation = frames[connection.seat]
+        n = f"({seat_rotation} * {UNIT_Z})"
+    if connection.key:
+        key_point, key_rotation = frames[connection.key]
+        k = f"({key_rotation} * {UNIT_Z})"
+    if connection.key_mode == "Corner":
+        # Intersection of three planes, measured from a point on the first plane.
+        height1 = f"vdot({n}; {q} - {p})"
+        height2 = f"vdot({k}; {key_point} - {p})"
+        origin = (f"{p} + (vcross({k}; {z}) * {height1} + vcross({z}; {n}) * {height2})"
+                  f" / vdot({z}; vcross({n}; {k}))")
+        azimuth = n
+    elif connection.key_mode == "Plane pair":
+        along_plane = f"vcross({z}; vcross({n}; {z}))"
+        origin = f"{p} + {along_plane} * (vdot({n}; {q} - {p}) / vdot({n}; {along_plane}))"
+        azimuth, z = z, f"vcross({z}; {n})"
+    elif connection.key_mode == "Crossing axes":
+        # The point on the first bore closest to the second bore.
+        normal = f"vcross({k}; vcross({z}; {k}))"
+        origin = f"{p} + {z} * (vdot({normal}; {key_point} - {p}) / vdot({normal}; {z}))"
+        azimuth = k
+    else:
+        origin = f"{p} + {z} * vdot({z}; {q} - {p})" if connection.seat else p
+        if connection.kind == "Revolute":
+            return f"create(<<placement>>; {origin}; {rotation})"
+        azimuth = f"({key_point} - {p})" if connection.key_mode == "Offset bore" else k
+        if key_sign:
+            azimuth = f"(vcross({z}; {k}) * {key_sign})"
+    rotation = f"create(<<rotation>>; {azimuth}; {ZERO}; {z}; <<ZXY>>)"
+    return f"create(<<placement>>; {origin}; {rotation})"
+
+
+def source_frame(mate, side, start, groups, drivers, nodes):
+    """Express a source marker relative to the moving body, independently of its current pose."""
+    end = mate.roots[side-1]
+    terms, rotations = [], []
+    for connection, direction in groups.path(start, end):
+        joint = drivers[connection].Name
+        terms.extend((f"{joint}.Placement{direction}", f"minvert({joint}.Placement{3-direction})"))
+        rotations.extend((f"{joint}.Placement{direction}.Rotation", f"minvert({joint}.Placement{3-direction}.Rotation)"))
+    ref = getattr(mate.joint, f"Reference{side}")
+    path = ref[1][0].rpartition(".")[0]
+    for child in ref[0].getSubObjectList(path + "." if path else "")[1:]:
+        if child not in nodes:
+            nodes.append(child)
+        terms.append(f"MountObjects[{nodes.index(child)}].Placement")
+        rotations.append(terms[-1] + ".Rotation")
+    marker = f"{mate.joint.Name}.Placement{side}"
+    point = marker + ".Base"
+    if side == 1 and mate.kind in ("Plane", "Line in plane"):
+        # A later edit to a seating distance moves its effective plane along
+        # the first marker's normal, just as a native distance joint does.
+        point = f"({marker} * ({UNIT_Z} * ({mate.joint.Name}.Distance / 1 mm)))"
+    return ("(" + " * ".join([*terms, point]) + ")",
+            "(" + " * ".join([*rotations, marker+".Rotation"]) + ")")
+
+
+def make_connection(group, connection, groups, drivers):
+    anchor = connection.anchor
+    joint = group.newObject("App::FeaturePython", connection.kind + "Mount")
+    JointObject.Joint(joint, JointObject.JointTypes.index(connection.kind))
+    joint.Label = f"{connection.kind} · {anchor.roots[0].Label} / {anchor.roots[1].Label}"
+    joint.addProperty("App::PropertyString", "Construction", "Mount")
+    joint.Construction = connection.reason
+    joint.addProperty("App::PropertyLinkList", "SourceMates", "Mount", "Source features that define this joint")
+    joint.SourceMates = [m.joint for m in connection.witnesses]
+    joint.Detach1 = joint.Detach2 = True
+    joint.Reference1, joint.Reference2 = [(root, ["", ""]) for root in anchor.roots]
+    nodes, bindings = [], {}
+    for side, root in enumerate(anchor.roots, 1):
+        frames = {}
+        key_sign = 0
+        for mate in connection.witnesses:
+            source_side = 1 if groups.root(mate.roots[0]) == groups.root(root) else 2
+            frames[mate] = source_frame(mate, source_side, root, groups, drivers, nodes)
+            if connection.key_mode == "Right angle" and mate is connection.key and side == 2:
+                first = mate.frames[2-source_side].Rotation.multVec(Z)
+                second = mate.frames[source_side-1].Rotation.multVec(Z)
+                key_sign = 1 if anchor.direction.cross(second).dot(first) > 0 else -1
+        bindings["Placement"+str(side)] = frame_expression(connection, frames, key_sign)
+    if nodes:
+        joint.addProperty("App::PropertyXLinkList", "MountObjects", "Mount frames",
+                          "Components and datums on the paths to the source faces")
+        joint.MountObjects = nodes
+    for name, expr in bindings.items():
+        joint.setExpression(name, expr)
+    if App.GuiUp:
+        JointObject.ViewProviderJoint(joint.ViewObject)
+    joint.Visibility = False
+    return joint
+
+
+def make_mounts(group):
+    originals = list(group.Group)
+    plan, mapping = connection_plan(list(mounting_mates(originals)))
+    drivers, groups = {}, RigidGroups()
+    for connection in plan:
+        drivers[connection] = make_connection(group, connection, groups, drivers)
+        if connection.kind == "Fixed":
+            groups.add(connection)
+    for mate, chain in mapping.items():
+        joint = mate.joint
+        # The reverse links are for navigation only. The driver already depends
+        # on the source markers, so these must not create a recompute cycle.
+        joint.addProperty("App::PropertyLinkListHidden", "SolverJoints", "Mount",
+                          "Native joints that enforce this source mate")
+        joint.SolverJoints = [drivers[c] for c in chain]
+        joint.addProperty("App::PropertyString", "SuppressionReason", "Mount")
+        joint.SuppressionReason = (chain[0].reason if len(chain) == 1 else
+                                   "Enforced through the listed mounting joints between the two occurrences.")
+        joint.Suppressed = True
+    # Keep each driver next to the source joint from which its anchor was selected.
+    by_anchor = {c.anchor.joint: j for c, j in drivers.items()}
+    group.Group = [obj for old in originals for obj in ([by_anchor[old], old] if old in by_anchor else [old])]
+    group.Document.recompute()
+    return drivers

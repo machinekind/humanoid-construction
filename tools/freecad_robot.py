@@ -527,10 +527,13 @@ def robot_mates(assembly, source, paths):
 
 
 def build_robot(assembly, source, index, library, directory):
+    from robot_connections import make_mounts
+
     links = root_links(assembly, source, index, library, directory)
     paths = component_paths(source, links, index, set_visibility=True)
     component_patterns(assembly, source, links, paths)
     robot_mates(assembly, source, paths)
+    make_mounts(assembly.Document.Joints)
 
 
 def selected_surface(ref):
