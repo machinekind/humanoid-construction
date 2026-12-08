@@ -1,4 +1,4 @@
-"""Rebuild or compare the five RoboParty V2.0 subassemblies using the original SolidWorks files."""
+"""Rebuild or compare the RoboParty V2.0 assemblies using the original SolidWorks files."""
 
 import argparse
 import json
@@ -22,6 +22,7 @@ MECHANICAL = {
 }
 SOURCES = {name: data[0] for name, data in MECHANICAL.items()}
 SOURCES.update({"Positioning-Layout": "定位尺寸", "RBE-Board-Assembly": "三合一(1)"})
+SOURCES["Roboto"] = "ATOM01总装配体重装"
 NS = "{http://www.solidworks.com/sw2003/schema}"
 
 
@@ -164,17 +165,21 @@ def export_packages(streams, models, work):
         model["steps"] = steps
 
 
-def read_sources(source, work):
+def read_sources(source, work, names):
     from sldprt.container import open_container
     from sldprt.sketch_view import read as read_sketches
 
     documents = {}
-    for name, stem in SOURCES.items():
+    for name in names:
+        stem = SOURCES[name]
         path = source / "roboto_origin_mechanic/01_SW_Project/roboto_origin_2.0" / (stem + ".SLDASM")
         streams = {b.name: b.data for b in open_container(path).blobs}
         doc = read_tree(streams["swXmlContents/COMPINSTANCETREE"])
         doc["file"] = path.name
-        if name in MECHANICAL:
+        if name == "Roboto":
+            from solidworks_robot import read_robot
+            read_robot(doc, streams)
+        elif name in MECHANICAL:
             occurrences = {o["name"]: o for o in doc["models"][doc["root"]]["occurrences"]}
             doc["mates"] = read_mates(streams, occurrences, MECHANICAL[name][1])
             doc["fixed"], doc["patterns"] = read_component_state(streams["Contents/Config-0"], occurrences)
@@ -226,15 +231,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path, help="upstream modules/rpo_hardware/V2.0 directory")
     parser.add_argument("--opensw", required=True, type=Path, help="OpenSW checkout (revision in cad/migration.md)")
+    parser.add_argument("--assembly", choices=SOURCES, help="rebuild or compare one assembly")
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--output", type=Path, help="write the five rebuilt documents to this directory")
+    mode.add_argument("--output", type=Path, help="write the rebuilt documents to this directory")
     mode.add_argument("--check", action="store_true", help="compare the repository assemblies with SolidWorks")
     args = parser.parse_args()
     sys.path.insert(0, str(args.opensw.resolve() / "src"))
     try:
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
-            read_sources(args.source, work)
+            names = [args.assembly] if args.assembly else list(SOURCES)
+            read_sources(args.source, work, names)
             if args.check:
                 run_freecad(work, CAD / "assemblies", True)
             else:
@@ -244,7 +251,7 @@ def main():
                 with tempfile.TemporaryDirectory(dir=destination.parent) as staged:
                     run_freecad(work, Path(staged), False)
                     run_freecad(work, Path(staged), True)
-                    for name in SOURCES:
+                    for name in names:
                         filename = name + ".FCStd"
                         (Path(staged) / filename).replace(destination / filename)
     except (OSError, ValueError, ImportError, subprocess.CalledProcessError) as error:
