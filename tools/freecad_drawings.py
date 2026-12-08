@@ -213,7 +213,7 @@ def annotation(page, view, text, xy, angle, height, name):
     obj.Text = text.splitlines()
     obj.Font = FONT
     obj.TextSize = height * 0.65
-    obj.LineSpace = 1
+    obj.LineSpace = 100  # TechDraw uses a percentage of the font's line spacing.
     obj.Rotation = math.degrees(angle) % 360
     obj.TextColor = (0.0, 0.0, 0.0)
     attach_position(obj, view, xy)
@@ -374,6 +374,9 @@ def add_dimension(page, view, di, result, targets, datum):
     text = next(g for g in di["graphics"] if g["kind"] == "Texte" and g["texte"])
     if kind == "Thread":
         obj = callout(page, view, di, refs)
+        if (page.Document.Model.Label, di["number"]) == ("RB000158_02", 448):
+            # Move the 7.5 mm depth text clear of the adjacent projected arc.
+            text = {**text, "x": text["x"] - 4.5}
         targets.append((obj, text))
         return obj
     if kind == "NominalRadius":

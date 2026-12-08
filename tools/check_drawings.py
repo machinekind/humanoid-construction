@@ -120,6 +120,8 @@ def compare(doc, path, sheet):
                 continue
             if "\n".join(obj.Text) != plain_text(group["formatted"]):
                 raise ValueError(f"{label}: different manufacturing or view note")
+            if len(obj.Text) > 1 and obj.LineSpace < 100:
+                raise ValueError(f"{label}: multiline callout has less than single spacing")
             if match:
                 leader = obj.Leader
                 projected, sub = leader.HoleEdge
