@@ -3,7 +3,7 @@
 import argparse
 import csv
 from itertools import groupby
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from urllib.parse import quote
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
@@ -18,19 +18,64 @@ def model_files(cad=CAD):
                           key=lambda path: (path.parent, path.stem))
 
 
-def model_properties(path):
-    """Read the library object's string properties, or a plain document's label."""
+def assembly_files(cad=CAD):
+    return sorted((cad / "assemblies").rglob("*.FCStd"))
+
+
+def read_document(path):
     try:
         with ZipFile(path) as archive, archive.open("Document.xml") as stream:
-            doc = ElementTree.parse(stream).getroot()
-    except (BadZipFile, KeyError) as error:
+            return ElementTree.parse(stream).getroot()
+    except (BadZipFile, ElementTree.ParseError, KeyError) as error:
         raise ValueError(f"{path} is not a FreeCAD document. See Getting started in README.md.") from error
+
+
+def model_properties(path):
+    """Read the library object's string properties, or a plain document's label."""
+    doc = read_document(path)
     for props in doc.findall("ObjectData/Object/Properties"):
         if props.find("Property[@name='PartNumber']") is not None:
             return {p.get("name"): p.find("String").get("value", "")
                     for p in props.findall("Property") if p.find("String") is not None}
     label = doc.find("Properties/Property[@name='Label']/String")
     return {"Label": label.get("value", "") if label is not None else path.stem}
+
+
+def assembly_dependencies(path, *, check=False, cad=CAD, object_names=None):
+    """Read external references and, when requested, resolve their files and object names."""
+    doc = read_document(path)
+    dependencies = set()
+    if object_names is None:
+        object_names = {}
+    local_names = {obj.get("name") for obj in doc.findall("Objects/Object")}
+    for obj in doc.findall("ObjectData/Object"):
+        for prop in obj.findall("Properties/Property"):
+            for link in prop.iter("XLink"):
+                filename = link.get("file")
+                target = link.get("name")
+                if not filename:
+                    if check and prop.get("name") in {"LinkedObject", "Reference1", "Reference2"}:
+                        origin = f"{path}: {obj.get('name')}.{prop.get('name')}"
+                        if target not in local_names:
+                            raise ValueError(f"{origin} has no local link target {target!r}")
+                        if any("?" in sub.get("value", "") for sub in link.findall("Sub")):
+                            raise ValueError(f"{origin} contains an unresolved geometry reference")
+                    continue
+                relative = PureWindowsPath(filename)
+                target_path = (path.parent / relative.as_posix()).resolve()
+                dependencies.add(target_path)
+                if check:
+                    origin = f"{path}: {obj.get('name')}.{prop.get('name')}"
+                    if relative.anchor or not target_path.is_relative_to(cad.resolve()):
+                        raise ValueError(f"{origin} links outside the CAD library: {filename}")
+                    if not target_path.is_file():
+                        raise ValueError(f"{origin} links to missing file {filename}")
+                    if target_path not in object_names:
+                        tree = read_document(target_path)
+                        object_names[target_path] = {o.get("name") for o in tree.findall("Objects/Object")}
+                    if target not in object_names[target_path]:
+                        raise ValueError(f"{origin} links to missing object {filename}#{target}")
+    return dependencies
 
 
 def check_cross_reference(path, paths_by_number):
@@ -78,12 +123,15 @@ def render(cad, *, check_references=False):
         lines.append("")
     if check_references:
         check_cross_reference(cad / "solidworks-index.csv", paths_by_number)
+        object_names = {}
+        for path in assembly_files(cad):
+            assembly_dependencies(path, check=True, cad=cad, object_names=object_names)
     return "\n".join(lines).rstrip() + "\n"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="check the catalog and SolidWorks cross-reference")
+    parser.add_argument("--check", action="store_true", help="check the catalog, cross-reference and assembly links")
     args = parser.parse_args()
     index = CAD / "README.md"
     try:

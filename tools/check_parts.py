@@ -1,27 +1,41 @@
-"""Check FreeCAD parts and optionally compare their imported base features with upstream."""
+"""Check FreeCAD parts and assemblies, including assemblies that use a selected part."""
 
 import argparse
+import importlib
+import json
 import math
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-try:
-    import FreeCAD as App
-except ImportError:
-    # Ask the installed FreeCAD where its Python modules are.
+def freecad_module(name):
+    try:
+        return importlib.import_module(name)
+    except ModuleNotFoundError:
+        pass
+    # Workbenches and their Python dependencies can live outside the library directory.
     freecad = shutil.which("freecadcmd") or shutil.which("FreeCADCmd")
     if freecad is None:
-        sys.exit("FreeCAD was not found. Install it and put freecadcmd on your PATH.")
-    sys.path.append(subprocess.run(
-        [freecad, "-c", "import FreeCAD; print(FreeCAD.getLibraryDir())"],
-        capture_output=True, text=True, check=True).stdout.split()[-1])
-    import FreeCAD as App
+        sys.exit(f"Cannot load {name}. Install FreeCAD and put freecadcmd on your PATH.")
+    query = "import FreeCAD, json, sys; print(json.dumps([sys.version_info[:2], FreeCAD.getLibraryDir(), *sys.path]))"
+    result = subprocess.run([freecad, "-c", query], capture_output=True, text=True, check=True)
+    version, *paths = json.loads(result.stdout.strip().splitlines()[-1])
+    if tuple(version) != sys.version_info[:2]:
+        if __name__ != "__main__":
+            raise ImportError("Use FreeCAD's Python interpreter to import its native modules.")
+        command = (f"import sys; sys.path.insert(0, {str(Path(__file__).resolve().parent)!r}); "
+                   f"from check_parts import main; main({sys.argv[1:]!r})")
+        raise SystemExit(subprocess.run([freecad, "-c", command]).returncode)
+    sys.path.extend(p for p in paths if p and p not in sys.path)
+    return importlib.import_module(name)
+
+
+App = freecad_module("FreeCAD")
 import Mesh
 import Part
 
-from parts_index import model_files, model_properties
+from parts_index import CAD, assembly_dependencies, assembly_files, model_files, model_properties, read_document
 from prepare_solidworks import SOLIDWORKS_METHODS
 
 
@@ -128,13 +142,61 @@ def check_import(doc, reference):
         compare_shapes(obj.Shape, source, f"{doc.Label}.{obj.Name}")
 
 
+def check_objects(doc):
+    for obj in doc.Objects:
+        if obj.TypeId == "App::Link" and obj.LinkedObject is None:
+            raise ValueError(f"{doc.Label}: {obj.Label} has no linked object")
+        if hasattr(obj, "JointType"):
+            if obj.Proxy is None:
+                raise ValueError(f"{doc.Label}: could not load the Assembly workbench for {obj.Label}")
+            for side in ("Reference1", "Reference2"):
+                ref = getattr(obj, side)
+                if not ref or ref[0] is None or not ref[1]:
+                    raise ValueError(f"{doc.Label}: {obj.Label}.{side} has no reference")
+                for element in ref[1]:
+                    if element and ("?" in element or ref[0].getSubObject(element) is None):
+                        raise ValueError(f"{doc.Label}: {obj.Label}.{side} cannot resolve {ref[0].Label}.{element}")
+        if not obj.isValid():
+            raise ValueError(f"{doc.Label}: {obj.Label}: {obj.getStatusString()}")
+
+
+def check_assembly(doc, assembly):
+    placements = {obj: obj.Placement for obj in doc.Objects if obj.TypeId == "App::Link"}
+    doc.recompute(None, True)
+    # FreeCAD skips broken joints when solving and can still return success.
+    check_objects(doc)
+    if any(hasattr(obj, "JointType") and not obj.Suppressed for obj in doc.Objects):
+        status = assembly.solve()
+        if status != 0:
+            raise ValueError(f"{doc.Label}: assembly solver returned {status}")
+        doc.recompute()
+        check_objects(doc)
+        for obj, saved in placements.items():
+            if not saved.isSame(obj.Placement, 1e-5):
+                raise ValueError(f"{doc.Label}: solving moves {obj.Label} from its saved placement")
+    for sketch in doc.findObjects("Sketcher::SketchObject"):
+        if sketch.solve() != 0:
+            raise ValueError(f"{doc.Label}: sketch solver failed for {sketch.Label}")
+    for obj in {link.LinkedObject for link in placements}:
+        if not obj.isValid() or (hasattr(obj, "Shape") and (obj.Shape.isNull() or not obj.Shape.isValid())):
+            raise ValueError(f"{doc.Label}: invalid geometry in linked model {obj.Label}")
+
+
 def check_document(path, reference=None):
+    tree = read_document(path)
+    is_assembly = tree.find("Objects/Object[@type='Assembly::AssemblyObject']") is not None
+    if is_assembly:
+        freecad_module("AssemblyApp")
+        freecad_module("JointObject")
+    previous = set(App.listDocuments())
     doc = App.openDocument(str(path))
     try:
+        if is_assembly:
+            for assembly in doc.findObjects("Assembly::AssemblyObject"):
+                check_assembly(doc, assembly)
+            return
         doc.recompute()
-        invalid = [o.Label for o in doc.Objects if "Invalid" in o.State]
-        if invalid:
-            raise ValueError(f"{path}: recompute failed for {', '.join(invalid)}")
+        check_objects(doc)
         roots = [o for o in doc.RootObjects if o.isDerivedFrom("App::Part") or o.isDerivedFrom("PartDesign::Body")]
         if not roots:
             roots = [o for o in doc.RootObjects if hasattr(o, "Shape") and o.Shape.Solids]
@@ -149,25 +211,40 @@ def check_document(path, reference=None):
             check_import(doc, reference)
     finally:
         App.closeDocument(doc.Name)
+        for name in set(App.listDocuments()) - previous:
+            App.closeDocument(name)
 
 
-def main():
+def files_to_check(selected, cad=CAD):
+    assemblies = assembly_files(cad)
+    if not selected:
+        return [*model_files(cad), *assemblies]
+    paths = dict.fromkeys(path.resolve() for path in selected)
+    dependencies = {path: assembly_dependencies(path) for path in assemblies}
+    while True:
+        affected = [path for path, refs in dependencies.items() if path not in paths and refs.intersection(paths)]
+        if not affected:
+            return list(paths)
+        paths.update(dict.fromkeys(affected))
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("parts", nargs="*", type=Path, help="FreeCAD files (default: all library parts)")
+    parser.add_argument("parts", nargs="*", type=Path, help="FreeCAD files (default: all parts and assemblies)")
     parser.add_argument("--source", type=Path, help="upstream modules/rpo_hardware/V2.0 directory")
     parser.add_argument("--converted", type=Path, help="intermediates from prepare_solidworks.py")
-    args = parser.parse_args()
-    paths = args.parts or list(model_files())
-    if not paths:
-        parser.error("no FreeCAD parts found")
-    for path in paths:
-        reference = None
-        if args.source:
-            props = model_properties(path)
-            if props.get("Source"):
-                reference = source_shapes(props, args.source, args.converted)
-        check_document(path.resolve(), reference)
-        print(f"Checked {path.name}", flush=True)
+    args = parser.parse_args(argv)
+    try:
+        for path in files_to_check(args.parts):
+            reference = None
+            if args.source:
+                props = model_properties(path)
+                if props.get("Source"):
+                    reference = source_shapes(props, args.source, args.converted)
+            check_document(path.resolve(), reference)
+            print(f"Checked {path.name}", flush=True)
+    except (OSError, ValueError, RuntimeError) as error:
+        parser.exit(1, f"{error}\n")
 
 
 if __name__ == "__main__":

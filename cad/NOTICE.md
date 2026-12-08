@@ -8,12 +8,15 @@ The FreeCAD versions of RoboParty designs in this library are licensed under
 - Revision used by Czesio: [roboto_origin at d94afba45ef029c5f77a268751ee638cc64c84d0](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0).
 - Modified source location: <https://github.com/machinekind/humanoid-construction>
 - Modification, 2026-12-07: individual parts converted to FreeCAD and
-  simplified component models created. Later changes are in the Git history.
+  simplified component models created.
+- Modification, 2026-12-08: the chest, both arm assemblies, the positioning
+  layout and the populated RBE board converted to FreeCAD.
 
 RoboParty's [licence map](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/LICENSES.md)
 and [third-party notices](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/THIRD_PARTY_NOTICES.md)
-separate its own designs from supplier models. The component models in this
-library use independently built geometry, and each model names the reference
-used for its dimensions. CERN-OHL-W-2.0 also covers these component models.
-Suppliers keep the rights to their own drawings and models. Product names
-only identify the component that a model represents.
+separate its own designs from supplier models. The simplified component
+models in this library use independently built geometry, and each names the
+reference for its dimensions. CERN-OHL-W-2.0 also covers these simplified
+models. The electronic packages in the populated RBE board were imported
+from the original assembly. Suppliers keep the rights to their own drawings
+and models. Product names identify the component that a model represents.

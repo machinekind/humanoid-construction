@@ -14,8 +14,11 @@ have a `Source` property instead.
 | Electronics | The RDK X5 has a `MountFrame` at one of its mounting holes. For the RBE board, see [RBE board fit](#rbe-board-fit). Allow room for connectors, cables and cooling. |
 | Panel fittings | The origin is at a bottom corner. The model gives the overall size only, so measure the real part before you design its cutout. |
 
-The actuator models omit plugs and cables, so allow room for them. Take the
-mass and inertia of a motor from the manufacturer's data or measure them.
+The actuator models omit plugs and cables, so allow room for them. The
+DM-J4340P-2EC model is a plain cylinder. In the assemblies it overlaps the
+arm links and shoulder brackets that hold it, so compare a clash there with
+the real housing before you change a part. Take the mass and inertia of a
+motor from the manufacturer's data or measure them.
 
 ## RBE board fit
 

@@ -13,3 +13,13 @@ jobs:
         with:
           lfs: true
       - run: python3 tools/parts_index.py --check
+      - name: Check the parts and assemblies in FreeCAD 1.1.4
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --silent --show-error --retry 3 -o FreeCAD.AppImage \
+            https://github.com/FreeCAD/FreeCAD/releases/download/1.1.4/FreeCAD_1.1.4-Linux-x86_64-py311.AppImage
+          echo 'f6dc6ba676e5ac96a565ebc8d657232f94c6158e85b4352141bd1a46f6b43434  FreeCAD.AppImage' | sha256sum --check
+          chmod +x FreeCAD.AppImage
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/FreeCAD.AppImage" --appimage-extract-and-run freecadcmd -c \
+            "import sys; sys.path.insert(0, 'tools'); from check_parts import main; main([])"
