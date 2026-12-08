@@ -110,6 +110,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 - [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd)
 - [SHCS-M3x10 — Socket head screw M3 x 10](components/fasteners/SHCS-M3x10.FCStd)
 - [SHCS-M3x12 — Socket head screw M3 x 12](components/fasteners/SHCS-M3x12.FCStd)
+- [SHCS-M3x14 — Socket head screw M3 x 14](components/fasteners/SHCS-M3x14.FCStd)
 - [SHCS-M3x16 — Socket head screw M3 x 16](components/fasteners/SHCS-M3x16.FCStd)
 - [SHCS-M3x6 — Socket head screw M3 x 6](components/fasteners/SHCS-M3x6.FCStd)
 - [SHCS-M3x8 — Socket head screw M3 x 8](components/fasteners/SHCS-M3x8.FCStd)

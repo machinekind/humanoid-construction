@@ -5,7 +5,7 @@ DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC,Mounting geometry
 GB╱T 4605-2003[推力滚针和保持架组件AXK6085].sldprt,AXK6085,Simplified geometry
 GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,Simplified geometry
 GB╱T 70.1-2008[内六角圆柱头螺钉M3×12].SLDPRT,SHCS-M3x12,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x16,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x14,14 mm shank in source geometry
 GB╱T 70.1-2008[内六角圆柱头螺钉M3×6].SLDPRT,SHCS-M3x6,Simplified geometry
 GB╱T 70.1-2008[内六角圆柱头螺钉M3×8].SLDPRT,SHCS-M3x8,Simplified geometry
 GB╱T 70.1-2008[内六角圆柱头螺钉M4×10].sldprt,SHCS-M4x10,Simplified geometry
@@ -62,7 +62,7 @@ m4x22.SLDPRT,Pin-4x22,Dowel identified in the kit BOM
 脚踝横滚连接件.SLDPRT,Ankle-Roll-design,SolidWorks design variant
 镜向DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC,Mounting geometry
 镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,Simplified geometry
-镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x16,Simplified geometry
+镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x14,14 mm shank in source geometry
 镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×8].SLDPRT,SHCS-M3x8,Simplified geometry
 镜向RB000152_02_手臂1.SLDPRT,RB000152_02-mirror,Mirrored design part
 镜向RB000153_02_手臂2.SLDPRT,RB000153_02-mirror,Mirrored design part
