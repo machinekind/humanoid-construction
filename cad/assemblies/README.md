@@ -5,7 +5,7 @@ These documents come from RoboParty's
 
 | Open in FreeCAD | Original SolidWorks file |
 | --- | --- |
-| [Full robot](Roboto.FCStd) · [solver status](#full-robot) | `ATOM01总装配体重装.SLDASM` |
+| [Full robot](Roboto.FCStd), [not finished](#full-robot) | `ATOM01总装配体重装.SLDASM` |
 | [Chest](Chest.FCStd) | `ATOM01胸椎装配体.SLDASM` |
 | [Right arm](Right-Arm.FCStd) | `ATOM01手臂装配体（右）装配体.SLDASM` |
 | [Mirrored arm](Mirrored-Arm.FCStd) | `镜向ATOM01手臂装配体（右）装配体.SLDASM` |
@@ -17,28 +17,37 @@ To compare the documents with the originals or to rebuild them, see
 
 ## Full robot
 
-Open `Roboto.FCStd` to inspect the robot in its saved SolidWorks position.
-It links to the chest, both arms, the populated RBE board and the component
-library. The tree contains 656 direct component occurrences and 1,228
-including the contents of the subassemblies.
+`Roboto.FCStd` shows the whole robot in the position saved in SolidWorks.
+It links to the chest, both arms, the populated RBE board and the library
+parts: 656 components at the top level, and 1,228 with the contents of the
+subassemblies.
 
-The full-assembly solve is still under review. To reproduce the failure in
-FreeCAD 1.1.4, open the robot and run this in the Python console:
+The document is not finished. It holds all 545 SolidWorks mates as joints,
+but FreeCAD 1.1.4 cannot solve them together. Many of the mates repeat a
+constraint that other mates already give, and the solver stops with an
+error while it removes the repeated equations. To see the failure, open the
+robot and run this in the Python console. It returns `-1`:
 
 ```python
 App.ActiveDocument.Assembly.solve()
 ```
 
-OndselSolver fails while processing redundant constraints and returns
-`-1`. The two grounded occurrences and all 545 source mate definitions
-are present. Three mates locate spherical screw heads on rod axes. Each
-uses two planes through the bore to preserve axial travel and rotation.
+For the same reason, the [model check](../migration.md#checking-the-models)
+fails on the robot and on every part that the robot uses.
 
-Two saved mate references, `同心1` and `重合1`, name the missing right-arm
-occurrence `RB000152_02_手臂1-2`. Their connectors use the recorded frames
-relative to the arm assembly. The original paths are in **Source Reference**.
-Two screws in `局部圆周阵列14` have individual offsets in the saved source
-configuration. Their **Instance Offset** properties preserve those positions.
+What differs from the SolidWorks file:
+
+- The 403 pattern and mirror copies follow their original component through
+  expressions. The patterns are in the **Component patterns** group.
+- Mates `同心106`, `同心107` and `同心108` put the centre of a spherical screw
+  head on the axis of a rod bore. FreeCAD's joint for a point on a line does
+  not hold the point, so each mate is two joints that keep the centre in two
+  planes through the axis.
+- Mates `同心1` and `重合1` refer to a part that is no longer in the right arm,
+  `RB000152_02_手臂1-2`. Their joints hold the arm as a whole at the saved
+  position, and **Source Reference** keeps the original path.
+- In pattern `局部圆周阵列14`, two screws are saved away from their regular
+  positions. **Instance Offset** on these screws keeps the saved positions.
 
 ## Chest and arms
 

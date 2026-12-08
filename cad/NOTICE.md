@@ -11,8 +11,8 @@ The FreeCAD versions of RoboParty designs in this library are licensed under
   simplified component models created.
 - Modification, 2026-12-08: the chest, both arm assemblies, the positioning
   layout and the populated RBE board converted to FreeCAD.
-- Modification, 2026-12-08: the full robot linked in FreeCAD at its saved
-  SolidWorks position.
+- Modification, 2026-12-08: the full robot assembly converted to FreeCAD, in
+  its saved SolidWorks position.
 
 RoboParty's [licence map](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/LICENSES.md)
 and [third-party notices](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/THIRD_PARTY_NOTICES.md)

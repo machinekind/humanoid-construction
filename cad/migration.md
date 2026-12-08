@@ -106,7 +106,9 @@ For a part, the check recomputes the model and tests that the result is a
 valid solid. For an assembly, it also tests the links and joint references,
 solves the joints and confirms that no part leaves its saved position.
 Without arguments, it checks the whole library. The script needs
-`freecadcmd` on your `PATH`.
+`freecadcmd` on your `PATH`. The check fails on the
+[full robot](assemblies/README.md#full-robot), which FreeCAD cannot solve
+yet, and so on every part that the robot uses.
 
 A second check needs no FreeCAD. `python3 tools/parts_index.py --check`
 reports a catalog that is out of date, a part number that is used twice, a
@@ -157,13 +159,15 @@ the repository root.
 python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --check
 ```
 
-The comparison covers the parts and their positions, mates, grounds,
-component patterns, layout geometry and board packages. It needs
-`freecadcmd`. Use `--assembly Roboto` to compare just the full robot. Its
-source geometry comparison runs before the [full-assembly solve](assemblies/README.md#full-robot).
+The comparison covers the parts and their positions, the mates, the grounded
+parts, the component patterns, the layout geometry and the board packages.
+It needs `freecadcmd`. To compare one assembly, add `--assembly` and its
+file name without the extension, for example `--assembly Chest`.
 
-To rebuild one of the checked assemblies in another directory, for example
-the chest, run:
+For the full robot, the comparison with SolidWorks passes, but the command
+then ends with an error, because FreeCAD
+[cannot solve the robot yet](assemblies/README.md#full-robot). For the same
+reason, rebuild the other assemblies one at a time, for example the chest:
 
 ```sh
 python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --assembly Chest --output ../rebuilt-assemblies
