@@ -512,8 +512,9 @@ def run(transfer, directory, check):
         index = {r["source_filename"].casefold(): r["part_number"] for r in csv.DictReader(stream)}
     library = {model_properties(p).get("PartNumber", p.stem): p.resolve() for p in model_files()}
     Preferences.preferences().SetBool("SolveOnRecompute", False)
+    # Apply all source dimensions before the explicit full-assembly solve.
+    Preferences.preferences().SetBool("SolveInJointCreation", False)
     if not check:
-        Preferences.preferences().SetBool("SolveInJointCreation", False)
         App.ParamGet("User parameter:BaseApp/Preferences/Document").SetInt("CountBackupFiles", 0)
     for name, source in documents.items():
         path = Path(directory) / (name + ".FCStd")
