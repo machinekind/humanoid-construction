@@ -120,12 +120,11 @@ def artwork_owner(g, projections):
     return min(available, key=distance)
 
 
-def tangent_diameter(doc, model, view, source, physical, dim):
+def tangent_diameter(doc, model, view, source, physical, dim, measurement):
     match, _, _, _ = dimension_text(dim["formatted"])
     if not match or match["prefix"] not in ("", "⌀") or match["suffix"].strip():
         return None
-    resolved = physical.dimension(dim)
-    if resolved and resolved[0] != "Diameter":
+    if measurement and measurement[0] != "Diameter":
         return None
     segments = [g for g in dim["graphics"] if g["kind"] == "Segment"]
     arrows = [g for g in dim["graphics"] if g["kind"] == "Polygone"]
@@ -158,8 +157,7 @@ def tangent_diameter(doc, model, view, source, physical, dim):
             candidates.append((edge.Length, i))
     if not candidates:
         return None
-    # The arm drawing dimensions the full generating circle. On the trimmed
-    # model neither of its theoretical tangent points is a silhouette vertex.
+    # The witnesses dimension the full generating circle of a trimmed arc.
     index = max(candidates)[1]
     obj = doc.addObject("Part::Line", "TheoreticalDiameter")
     obj.Label = "Tangent points of the generating circle"
@@ -174,14 +172,14 @@ def tangent_diameter(doc, model, view, source, physical, dim):
                 f"{axis}{end}",
                 f"{curve}.Center.{axis.lower()} + ({component * sign:.12g}) * {curve}.Radius",
             )
-    # Put the drafting line in front of the solid so HLR keeps both ends.
-    # This displacement is along the projection axis and does not change
-    # either witness on the sheet.
-    obj.Placement = App.Placement(
-        view.Direction * model.LinkedObject.Shape.BoundBox.DiagonalLength, App.Rotation()
-    )
     obj.Visibility = False
-    return obj, ends
+    obj.recompute()
+    axis = "Distance"
+    if abs(direction[1]) < 0.00002:
+        axis = "DistanceX"
+    elif abs(direction[0]) < 0.00002:
+        axis = "DistanceY"
+    return axis, obj
 
 
 def add_artwork(doc, page, views, physical, decorations):
@@ -370,7 +368,7 @@ def tolerance_format(number):
     return f"%{sign}.{decimals(number)}f"
 
 
-def add_dimension(page, view, di, result, targets):
+def add_dimension(page, view, di, result, targets, datum):
     kind, refs, _ = result
     match, bare, upper, lower = dimension_text(di["formatted"])
     text = next(g for g in di["graphics"] if g["kind"] == "Texte" and g["texte"])
@@ -399,6 +397,11 @@ def add_dimension(page, view, di, result, targets):
         dim = page.Document.addObject("TechDraw::DrawViewDimension", "Dimension")
         dim.Type = kind
         dim.References2D = [(view, refs)]
+        if datum is not None:
+            # The view supplies the projection, the 3D endpoints supply the
+            # measurement. HLR vertex numbers can change after a model edit.
+            dim.References3D = [(datum, ["Vertex1", "Vertex2"])]
+            dim.MeasureType = "True"
         page.addView(dim)
     source_property(dim, di)
     prefix = match["prefix"]
@@ -511,31 +514,6 @@ def build(sheet, target, scratch, svg=None):
         sources = sheet["views"]
         views = projections(doc, page, model, sources)
         physical = [Projection(source, geometry(view)) for source, view in zip(sources, views)]
-        for i, (view, source) in enumerate(zip(views, sources)):
-            theory = [
-                line
-                for di in source["dimensions"]
-                if (line := tangent_diameter(doc, model, view, source, physical[i], di))
-            ]
-            if theory:
-                view.Source = [model, *(line for line, _ in theory)]
-                doc.recompute()
-                wait_views([view])
-                physical[i] = Projection(source, geometry(view))
-                view.X, view.Y = physical[i].origin
-                # The endpoints supply the witnesses. The diameter itself is
-                # not an outline of the solid and is not printed.
-                for _, ends in theory:
-                    for j, edge in enumerate(physical[i].edges):
-                        if (
-                            edge[0] == "line"
-                            and len(edge[-1]) == 2
-                            and all(min(math.dist(p, q) for q in edge[-1]) < 0.0001 for p in ends)
-                        ):
-                            view.formatGeometricEdge(j, 0, 0.18, (0.0, 0.0, 0.0), False)
-                            break
-                    else:
-                        raise ValueError(f"{number}: tangent witnesses were not projected")
         decorations = [[] for _ in views]
         targets = []
         for g in sheet["extra"]:
@@ -559,7 +537,14 @@ def build(sheet, target, scratch, svg=None):
             used = {}
             resolved = []
             for di in source["dimensions"]:
-                result = physical[i].dimension(di) or proj.dimension(di)
+                measurement = physical[i].dimension(di)
+                tangent = tangent_diameter(doc, model, view, source, physical[i], di, measurement)
+                datum = None
+                if tangent:
+                    axis, datum = tangent
+                    result = axis, [""], None
+                else:
+                    result = measurement or proj.dimension(di)
                 if result is None and (number, di["number"]) == ("RB000155_01", 239):
                     result = "NominalRadius", [], None
                 if result is None:
@@ -574,12 +559,12 @@ def build(sheet, target, scratch, svg=None):
                             used[j] = f"Vertex{known + len(used)}"
                         ref = used[j]
                     final.append(ref)
-                resolved.append((di, (kind, final, actual)))
+                resolved.append((di, (kind, final, actual), datum))
             if used:
                 doc.recompute()
                 wait_views([view])
-            for di, result in resolved:
-                add_dimension(page, view, di, result, targets)
+            for di, result, datum in resolved:
+                add_dimension(page, view, di, result, targets, datum)
         doc.recompute()
         Gui.activeDocument().getObject(page.Name).show()
         for _ in range(15):

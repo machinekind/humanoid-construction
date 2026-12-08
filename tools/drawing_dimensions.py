@@ -173,15 +173,6 @@ class Projection:
                             [f"Edge{j}" for j in same],
                             span,
                         )
-                    # The drawing can dimension the full generating circle
-                    # past the end of a trimmed arc. Its model-driven tangent
-                    # points are supplied by a projected construction line.
-                    for j, edge in enumerate(self.edges):
-                        if edge[0] != "line" or len(edge[-1]) != 2:
-                            continue
-                        a, b = edge[-1]
-                        if all(min(math.dist(p, a), math.dist(p, b)) < 0.0001 for p in ends[:2]):
-                            return "ExtentX" if axis == 0 else "ExtentY", [f"Edge{j}"], value
             return (
                 "Thread" if thread else expected,
                 [f"Edge{i}"],

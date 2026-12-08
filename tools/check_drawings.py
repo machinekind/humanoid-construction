@@ -139,8 +139,23 @@ def compare(doc, path, sheet):
         refs = obj.Source if obj.TypeId == "TechDraw::DrawViewDimExtent" else obj.References2D
         if not refs or any(owner != view or not subs for owner, subs in refs):
             raise ValueError(f"{label}: dimension is attached to the wrong view")
+        if obj.MeasureType == "True":
+            support = obj.References3D
+            if len(support) != 1 or tuple(support[0][1]) != ("Vertex1", "Vertex2"):
+                raise ValueError(f"{label}: missing tangent points")
+            datum = support[0][0]
+            if (
+                datum.TypeId != "Part::Line"
+                or datum.Profile[0] != doc.Model
+                or not datum.ExpressionEngine
+            ):
+                raise ValueError(
+                    f"{label}: tangent points are not linked to the generating profile"
+                )
         for owner, subs in refs:
             for name in subs:
+                if not name and obj.MeasureType == "True":
+                    continue
                 if name.startswith("Edge"):
                     owner.getEdgeByIndex(int(name[4:]))
                 elif name.startswith("Vertex"):
