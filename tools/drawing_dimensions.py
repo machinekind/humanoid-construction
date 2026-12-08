@@ -4,6 +4,12 @@ import math
 import re
 
 
+def model_number(number):
+    # All three RB000155 projections include the fillets present in the CNC
+    # package's SolidWorks part and absent from its released STEP file.
+    return number + "-design" if number == "RB000155_01" else number
+
+
 def sub(a, b):
     return (a[0] - b[0], a[1] - b[1])
 
@@ -60,7 +66,6 @@ def dimension_text(text):
 
 class Projection:
     def __init__(self, view, geometry):
-        self.center = geometry["center"]
         self.origin = source_origin(view, geometry["center"])
         self.scale = view["scale"]
         self.vertices = geometry["vertices"]
@@ -168,6 +173,15 @@ class Projection:
                             [f"Edge{j}" for j in same],
                             span,
                         )
+                    # The drawing can dimension the full generating circle
+                    # past the end of a trimmed arc. Its model-driven tangent
+                    # points are supplied by a projected construction line.
+                    for j, edge in enumerate(self.edges):
+                        if edge[0] != "line" or len(edge[-1]) != 2:
+                            continue
+                        a, b = edge[-1]
+                        if all(min(math.dist(p, a), math.dist(p, b)) < 0.0001 for p in ends[:2]):
+                            return "ExtentX" if axis == 0 else "ExtentY", [f"Edge{j}"], value
             return (
                 "Thread" if thread else expected,
                 [f"Edge{i}"],
