@@ -23,9 +23,11 @@ simplified model replaces a purchased component. This hand-maintained table
 covers the folder `01_SW_Project/roboto_origin_2.0`. For purchased
 components, see the [mounting references](components/README.md).
 
-The models do not show threads or tolerances. To order a CNC part, use the
+The models do not show threads or tolerances. The
+[FreeCAD drawings](drawings/README.md) show them for the 27 CNC parts that
+RoboParty drew. To order a CNC part, use RoboParty's
 [CNC production package](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/02_Manufacturing/CNC_Machining).
-The drawing gives threads and tolerances, and the BOM gives material, finish
+Its drawing gives threads and tolerances, and its BOM gives material, finish
 and quantity. Two entries need attention:
 
 - `RB000152_02` (arm link 1): the BOM lists two pieces and the drawing four.
@@ -67,6 +69,8 @@ them must redo the work, so agree with the team before you start.
    reports a broken reference, open that assembly, edit the named joint and
    select the face or axis again. Then solve, inspect the fit, save and
    repeat the check.
+5. If the part has a drawing, update it: see
+   [After you change a model](drawings/README.md#after-you-change-a-model).
 
 The [catalog](README.md) is generated. Run `python3 tools/parts_index.py`
 from the repository root after you add, remove, move or renumber a model, or
@@ -95,8 +99,8 @@ publishes them as STL files in its [appearance archive](https://github.com/Robop
 ## Checking the models
 
 Run the model check from the repository root on the file that you changed.
-This example checks the shoulder bracket, then the chest assembly and the
-full robot, which use it. The robot takes a few minutes:
+This example checks the shoulder bracket, then its drawing, the chest
+assembly and the full robot, which use it. The robot takes a few minutes:
 
 ```sh
 python3 tools/check_parts.py cad/parts/cnc/RB000160_02.FCStd
@@ -104,7 +108,10 @@ python3 tools/check_parts.py cad/parts/cnc/RB000160_02.FCStd
 
 For a part, the check recomputes the model and tests that the result is a
 valid solid. For an assembly, it also tests the links and joint references,
-solves the joints and confirms that no part leaves its saved position.
+solves the joints and confirms that no part leaves its saved position. For
+a drawing, it tests the link to the model, the views and that every
+dimension is attached to them. It cannot tell whether a dimension is on the
+edge that you intend.
 Without arguments, it checks the whole library. The script needs
 `freecadcmd` on your `PATH`. In the [full robot](assemblies/README.md#full-robot),
 it also measures every SolidWorks mate, suppressed or not, before and after
@@ -177,3 +184,30 @@ The rebuild starts the FreeCAD GUI, because only the GUI saves the display
 data of the model tree and the joints. It compares the new documents with
 the source before it writes them. Their links point to the parts and
 components of this checkout.
+
+## Reproducing the drawings
+
+`tools/import_drawings.py` reads the SolidWorks drawings of the CNC
+production package and either compares them with the
+[FreeCAD drawings](drawings/README.md) or rebuilds those. It needs the setup
+of the assembly comparison above and starts the FreeCAD GUI. Run it from the
+repository root.
+
+```sh
+python tools/import_drawings.py --source "$V2" --opensw "$OPENSW" --check
+```
+
+The comparison covers the sheet size and the title block, the name, scale,
+direction and position of each view, and the value, limits and text of each
+dimension and callout. A drawing fails it at the dimensions of a model that
+you changed. To compare one drawing, add `--part` and its number, for
+example `--part RB000155_01`.
+
+To rebuild a drawing from its SolidWorks original, for example arm link 4,
+run:
+
+```sh
+python tools/import_drawings.py --source "$V2" --opensw "$OPENSW" --part RB000155_01 --output cad/drawings
+```
+
+The new drawing replaces the file only after it passes the comparison.
