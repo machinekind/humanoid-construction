@@ -32,6 +32,12 @@ and quantity. Two entries need attention:
   Confirm the quantity before you order.
 - `RB000165_01` (sole plate): it has a drawing but no BOM entry.
 
+For the arm screws, use `SHCS-M3x14` to reproduce the SolidWorks geometry.
+Each arm has 30 instances of a screw named M3×16 whose modeled shank measures
+14 mm. For kit quantities use RoboParty's [kit parts list, V1.1.3](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs).
+It specifies 80 M3×16 screws and no M3×14 screws. The library includes
+`SHCS-M3x16` for the nominal kit size.
+
 ## Adapting a part
 
 Git cannot merge `.FCStd` files. If two people change the same model, one of
@@ -54,8 +60,12 @@ them must redo the work, so agree with the team before you start.
    model is parametric: edit its sketches and feature dimensions. Before you
    change a carrier for the RBE board, read
    [RBE board fit](components/README.md#rbe-board-fit).
-4. Recompute and save the model, then run the
-   [geometry check](#checking-the-models).
+4. Recompute and save the model, then run the [model check](#checking-the-models)
+   on the edited file. It also checks the assemblies that link to the part.
+   Adding a feature can remove or renumber a face used by a joint. If the
+   check reports a broken reference, open the named assembly and edit that
+   joint. Select the intended mounting face or axis on the indicated
+   occurrence, solve, inspect the fit and save. Run the same check again.
 
 The [catalog](README.md) is generated. Run `python3 tools/parts_index.py`
 from the repository root after you add, remove, move or renumber a model, or
@@ -83,20 +93,24 @@ publishes them as STL files in its [appearance archive](https://github.com/Robop
 
 ## Checking the models
 
-After a change, run the geometry check on your file from the repository
-root. It opens the model, recomputes it and checks that the result is a valid
-solid.
+From the repository root, pass the file you changed. For example, to check
+the shoulder bracket and the chest assembly that uses it:
 
 ```sh
-python3 tools/check_parts.py path/to/your-part.FCStd
+python3 tools/check_parts.py cad/parts/cnc/RB000160_02.FCStd
 ```
 
-The script finds the FreeCAD modules through `freecadcmd`, which must be on
-your `PATH`. Without a file argument, the check covers the whole library.
+You can also pass an assembly directly. The checker recomputes the document
+and checks its links and joint references. For assemblies with active joints,
+it solves and compares the result with the saved placements. For the
+positioning layout it checks the sketches. Run it without arguments to
+check the whole library. It uses FreeCAD's installed Python modules through
+`freecadcmd` on your `PATH`.
 
 `python3 tools/parts_index.py --check` reports a catalog that is out of
-date, a part number that is used twice and a cross-reference row that points
-to a missing part. CI runs it on every pull request.
+date, duplicate part numbers, missing cross-reference targets and broken
+assembly links to files or model objects. CI runs this check on every pull
+request without starting FreeCAD.
 
 ## Comparing a part with its original geometry
 

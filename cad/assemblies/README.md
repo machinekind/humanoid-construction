@@ -22,13 +22,24 @@ records which library model corresponds to each source file.
 Expand **Joints** to inspect or edit a mate. For comparison with SolidWorks,
 the joint label retains the original mate number and its description retains
 the original component names. Recompute the document and use **Solve Assembly**
-in the Assembly workbench after editing a joint.
+in the Assembly workbench after editing a joint. Then run the
+[model check](../migration.md#checking-the-models). FreeCAD can report a
+successful solve after skipping a joint with a broken reference.
 
 In the right arm, **Circular patterns** holds the five patterns that position
 the repeated screws. Move the seed or edit the pattern to move its copies.
 **Lock 1** fixes a motor to arm link 3. **Coincident 143** and
 **Concentric 211** are present but suppressed in FreeCAD because they constrain
-the same two occurrences already fixed by the lock.
+the same two occurrences already fixed by the lock. Twelve screws are mated
+only to other screws and one has no mate. Solving after dragging one of
+these screws can leave it away from its saved position.
+
+The mirrored arm has one occurrence of link 2 (`RB000153_02-mirror`) and
+omits link 5 (`RB000179_01`), as in its SolidWorks file. Most of its movable
+parts can leave their saved positions. In particular, a group of nine
+occurrences, including a motor and links 2–4, has no connection to a
+grounded part. Reopen the saved model to recover the source pose after
+experimenting with it.
 
 ## Board and positioning layout
 
@@ -36,8 +47,10 @@ The populated board links to the shared [bare board](../components/electronics/R
 Its electronic packages retain their original placements and subassembly
 hierarchy. Repeated packages share geometry in the **Package models** group.
 
-The layout contains four editable sketches on their datum planes. It retains
-the construction lines, circles and reference axis at their saved positions.
+Use the positioning layout to measure distances between circle centres and
+offsets between sketch planes in the original design. Its four editable
+sketches retain the construction lines, circles and reference axis at their
+saved positions.
 Moving a sketch element in FreeCAD can change its relationship to the others.
 The original SolidWorks sketch dimensions and geometric constraints were not
 recovered.
