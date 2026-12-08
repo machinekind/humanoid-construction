@@ -120,7 +120,7 @@ def artwork_owner(g, projections):
     return min(available, key=distance)
 
 
-def tangent_diameter(doc, model, view, source, physical, dim, measurement):
+def generating_edge(model, view, source, physical, dim, measurement):
     match, _, _, _ = dimension_text(dim["formatted"])
     if not match or match["prefix"] not in ("", "⌀") or match["suffix"].strip():
         return None
@@ -157,29 +157,9 @@ def tangent_diameter(doc, model, view, source, physical, dim, measurement):
             candidates.append((edge.Length, i))
     if not candidates:
         return None
-    # The witnesses dimension the full generating circle of a trimmed arc.
-    index = max(candidates)[1]
-    obj = doc.addObject("Part::Line", "TheoreticalDiameter")
-    obj.Label = "Tangent points of the generating circle"
-    obj.addProperty(
-        "App::PropertyLinkSub", "Profile", "Drawing", "Circular profile supplying centre and radius"
-    )
-    obj.Profile = model, [f"Edge{index}"]
-    curve = f"Model.LinkedObject.Shape.Edge{index}.Curve"
-    for axis, component in zip("XYZ", u):
-        for end, sign in ((1, 1), (2, -1)):
-            obj.setExpression(
-                f"{axis}{end}",
-                f"{curve}.Center.{axis.lower()} + ({component * sign:.12g}) * {curve}.Radius",
-            )
-    obj.Visibility = False
-    obj.recompute()
-    axis = "Distance"
-    if abs(direction[1]) < 0.00002:
-        axis = "DistanceX"
-    elif abs(direction[0]) < 0.00002:
-        axis = "DistanceY"
-    return axis, obj
+    # SolidWorks dimensions the generating circle beyond the trimmed arc.
+    # A true TechDraw diameter tracks that arc in the finished Body.
+    return f"Edge{max(candidates)[1]}"
 
 
 def add_artwork(doc, page, views, physical, decorations):
@@ -368,7 +348,7 @@ def tolerance_format(number):
     return f"%{sign}.{decimals(number)}f"
 
 
-def add_dimension(page, view, di, result, targets, datum):
+def add_dimension(page, view, di, result, targets, profile):
     kind, refs, _ = result
     match, bare, upper, lower = dimension_text(di["formatted"])
     text = next(g for g in di["graphics"] if g["kind"] == "Texte" and g["texte"])
@@ -400,10 +380,8 @@ def add_dimension(page, view, di, result, targets, datum):
         dim = page.Document.addObject("TechDraw::DrawViewDimension", "Dimension")
         dim.Type = kind
         dim.References2D = [(view, refs)]
-        if datum is not None:
-            # The view supplies the projection, the 3D endpoints supply the
-            # measurement. HLR vertex numbers can change after a model edit.
-            dim.References3D = [(datum, ["Vertex1", "Vertex2"])]
+        if profile:
+            dim.References3D = [(page.Document.Model, [profile])]
             dim.MeasureType = "True"
         page.addView(dim)
     source_property(dim, di)
@@ -414,7 +392,13 @@ def add_dimension(page, view, di, result, targets, datum):
         # A depth or pattern note following stacked limits belongs after the
         # limits. TechDraw places native tolerances after the whole FormatSpec.
         suffix = suffix.removesuffix(tail).rstrip()
-    dim.FormatSpec = prefix + f"%.{decimals(match['number'])}f" + suffix
+    format_spec = prefix + f"%.{decimals(match['number'])}f" + suffix
+    if profile:
+        # TechDraw otherwise prints zero if the referenced arc is removed.
+        dim.setExpression("Arbitrary", "References3D[0][1][0][0] == <<?>> ? 1 : 0")
+        dim.setExpression("FormatSpec", f"Arbitrary ? <<MISSING PROFILE>> : <<{format_spec}>>")
+    else:
+        dim.FormatSpec = format_spec
     dim.ShowUnits = False
     dim.ViewObject.Font = FONT
     dim.ViewObject.Fontsize = 2.25
@@ -430,6 +414,9 @@ def add_dimension(page, view, di, result, targets, datum):
     x, y = dimension_position(di)
     dim.X = x - view.X.Value
     dim.Y = y - view.Y.Value
+    if profile and page.Document.Model.Label == "RB000179_01":
+        # Keep the diameter tolerances clear of the protruding pin.
+        text = {**text, "x": text["x"] - 7}
     targets.append((dim, text))
     if tail:
         g = runs[0]
@@ -541,11 +528,9 @@ def build(sheet, target, scratch, svg=None):
             resolved = []
             for di in source["dimensions"]:
                 measurement = physical[i].dimension(di)
-                tangent = tangent_diameter(doc, model, view, source, physical[i], di, measurement)
-                datum = None
-                if tangent:
-                    axis, datum = tangent
-                    result = axis, [""], None
+                profile = generating_edge(model, view, source, physical[i], di, measurement)
+                if profile:
+                    result = "Diameter", [""], None
                 else:
                     result = measurement or proj.dimension(di)
                 if result is None and (number, di["number"]) == ("RB000155_01", 239):
@@ -562,12 +547,12 @@ def build(sheet, target, scratch, svg=None):
                             used[j] = f"Vertex{known + len(used)}"
                         ref = used[j]
                     final.append(ref)
-                resolved.append((di, (kind, final, actual), datum))
+                resolved.append((di, (kind, final, actual), profile))
             if used:
                 doc.recompute()
                 wait_views([view])
-            for di, result, datum in resolved:
-                add_dimension(page, view, di, result, targets, datum)
+            for di, result, profile in resolved:
+                add_dimension(page, view, di, result, targets, profile)
         doc.recompute()
         Gui.activeDocument().getObject(page.Name).show()
         for _ in range(15):

@@ -1,6 +1,7 @@
 """Compare native TechDraw sheets, live dimension references and manufacturing callouts."""
 
 import math
+import re
 import time
 from pathlib import Path
 from zipfile import ZipFile
@@ -8,6 +9,37 @@ from zipfile import ZipFile
 from drawing_dimensions import dimension_text, model_number, plain_text, source_origin
 from drawing_layout import trailing_text
 from drawing_template import field_name
+
+
+def check_profile(dim, model, path):
+    import Part
+
+    refs = dim.References3D
+    if len(refs) != 1:
+        raise ValueError(f"{path}: {dim.Label} has no generating profile")
+    owner, names = refs[0]
+    # Older sheets measured the endpoints of a line with a separate Profile link.
+    if owner is not None and owner.TypeId == "Part::Line" and "Profile" in owner.PropertiesList:
+        if tuple(names) != ("Vertex1", "Vertex2") or not owner.ExpressionEngine:
+            raise ValueError(f"{path}: {dim.Label} has no linked tangent points")
+        owner, names = owner.Profile or (None, ())
+    elif dim.Type != "Diameter":
+        raise ValueError(f"{path}: {dim.Label} has no diameter reference")
+    name = names[0] if len(names) == 1 else ""
+    if owner != model or not re.fullmatch(r"Edge[1-9][0-9]*", name):
+        raise ValueError(f"{path}: {dim.Label} has an unresolved generating profile {name!r}")
+    edge = owner.getSubObject(name)
+    try:
+        circular = (
+            edge is not None
+            and not edge.isNull()
+            and edge.ShapeType == "Edge"
+            and isinstance(edge.Curve, Part.Circle)
+        )
+    except TypeError:  # Degenerate edges have no 3D curve.
+        circular = False
+    if not circular:
+        raise ValueError(f"{path}: {dim.Label} needs a circular profile at {name}")
 
 
 def check_page(doc, path):
@@ -34,10 +66,11 @@ def check_page(doc, path):
         if Path(frame).name != frame or frame not in archive.namelist():
             raise ValueError(f"{path}: title block needs an external template")
     for obj in page.Views:
-        if obj.isDerivedFrom("TechDraw::DrawViewDimension") and (
-            not obj.References2D or obj.Arbitrary or obj.ArbitraryTolerances
-        ):
-            raise ValueError(f"{path}: missing measurement for {obj.Label}")
+        if obj.isDerivedFrom("TechDraw::DrawViewDimension"):
+            if obj.MeasureType == "True":
+                check_profile(obj, doc.Model, path)
+            if not obj.References2D or obj.Arbitrary or obj.ArbitraryTolerances:
+                raise ValueError(f"{path}: missing measurement for {obj.Label}")
         if not obj.isValid():
             raise ValueError(f"{path}: {obj.Label} is invalid")
     return page, views
@@ -141,19 +174,6 @@ def compare(doc, path, sheet):
         refs = obj.Source if obj.TypeId == "TechDraw::DrawViewDimExtent" else obj.References2D
         if not refs or any(owner != view or not subs for owner, subs in refs):
             raise ValueError(f"{label}: dimension is attached to the wrong view")
-        if obj.MeasureType == "True":
-            support = obj.References3D
-            if len(support) != 1 or tuple(support[0][1]) != ("Vertex1", "Vertex2"):
-                raise ValueError(f"{label}: missing tangent points")
-            datum = support[0][0]
-            if (
-                datum.TypeId != "Part::Line"
-                or datum.Profile[0] != doc.Model
-                or not datum.ExpressionEngine
-            ):
-                raise ValueError(
-                    f"{label}: tangent points are not linked to the generating profile"
-                )
         for owner, subs in refs:
             for name in subs:
                 if not name and obj.MeasureType == "True":
