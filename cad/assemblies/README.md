@@ -46,11 +46,14 @@ experimenting with it.
 The populated board links to the shared [bare board](../components/electronics/RBE-Board-design.FCStd).
 Its electronic packages retain their original placements and subassembly
 hierarchy. Repeated packages share geometry in the **Package models** group.
+The [hardware notice](../NOTICE.md) covers the embedded third-party models.
 
 Use the positioning layout to measure distances between circle centres and
-offsets between sketch planes in the original design. Its four editable
-sketches retain the construction lines, circles and reference axis at their
-saved positions.
+offsets between sketch planes in the original design. It contains four
+editable sketches and a datum axis.
 Moving a sketch element in FreeCAD can change its relationship to the others.
 The original SolidWorks sketch dimensions and geometric constraints were not
 recovered.
+
+To compare these documents with the originals, see
+[Reproducing the assemblies](../migration.md#reproducing-the-assemblies).

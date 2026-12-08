@@ -143,3 +143,18 @@ models, add their paths to the command.
 invalid face, so the converter uses the unmirrored design part, after
 checking that the faces and vertices of both files agree. The checker mirrors
 the result, `RB000155_01-mirror-master.step`, across the XY plane.
+
+## Reproducing the assemblies
+
+Use the RoboParty revision, OpenSW checkout and Python environment specified
+above. Set `OPENSW` to that checkout and `V2` to the upstream
+`modules/rpo_hardware/V2.0` directory. From the repository root, compare the
+five [FreeCAD assemblies](assemblies/README.md) with their SolidWorks files:
+
+```sh
+python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --check
+```
+
+This checks the occurrence hierarchy and placements, mechanical mates,
+grounded components, circular pattern membership, layout geometry and
+embedded PCB packages. It uses `freecadcmd`.
