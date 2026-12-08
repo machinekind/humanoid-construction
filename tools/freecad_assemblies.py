@@ -499,6 +499,9 @@ def compare(path, source, index, library, work):
     else:
         compare_mechanical(doc.Assembly, source, index, library)
     check_assembly(doc, doc.Assembly)
+    if path.stem == "Roboto":
+        from check_robot_joints import check_edited_robot
+        check_edited_robot(doc.Assembly, source)
     print(f"Compared {path.stem} with {source['file']}", flush=True)
 
 

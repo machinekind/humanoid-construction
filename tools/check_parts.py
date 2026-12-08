@@ -168,16 +168,18 @@ def check_assembly(doc, assembly):
     joints = doc.getObject("Joints")
     robot_mounts = joints and any("SourceMates" in j.PropertiesList for j in joints.Group)
     if robot_mounts:
-        from check_robot_joints import check_residuals
+        from check_robot_joints import check_residuals, recompute_patterns
         check_residuals(joints)
     if any(hasattr(obj, "JointType") and not obj.Suppressed for obj in doc.Objects):
         status = assembly.solve()
         if status != 0:
             raise ValueError(f"{doc.Label}: assembly solver returned {status}")
-        doc.recompute()
-        check_objects(doc)
         if robot_mounts:
+            recompute_patterns(doc, placements)
             check_residuals(joints)
+        else:
+            doc.recompute()
+        check_objects(doc)
         for obj, saved in placements.items():
             if not saved.isSame(obj.Placement, 1e-5):
                 raise ValueError(f"{doc.Label}: solving moves {obj.Label} from its saved placement")

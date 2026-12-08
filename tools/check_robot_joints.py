@@ -2,7 +2,7 @@
 
 import math
 
-from freecad_assemblies import V, Z, require
+from freecad_assemblies import P, R, V, Z, require
 from robot_connections import connection_plan, describe, mounting_mates
 
 
@@ -56,6 +56,21 @@ def check_residuals(group):
                 f"{joint.Label}: mate residual {distance:.8g} mm, angular residual {angle:.8g}")
 
 
+def recompute_patterns(doc, placements_before_solve):
+    # FreeCAD 1.1.4 clears the touched flag on occurrences moved by the solver.
+    # Mark those occurrences for recompute so their copies see the solved poses.
+    for obj, before in placements_before_solve.items():
+        if not before.isSame(obj.Placement, 1e-7):
+            obj.touch()
+    doc.recompute()
+    for obj in doc.Assembly.Group:
+        if "SourceOccurrence" in obj.PropertiesList:
+            for name, expression in obj.ExpressionEngine:
+                if name in ("Placement", "LinkPlacement"):
+                    require(obj.Placement.isSame(obj.evalExpression(expression), 1e-5),
+                            f"{obj.Label}: pattern still shows the pose before solving")
+
+
 def check_motion_space(group):
     """Compare the source and active tangent spaces as a cross-check on the geometric constructions."""
     import numpy as np
@@ -101,5 +116,75 @@ def check_motion_space(group):
     source_rank = rank(original)
     require(rank(active) == source_rank and rank([*original, *active]) == source_rank,
             "Native joints and source mates allow different instantaneous motions")
-    print(f"Compared {len(original)} source and {len(active)} native equations "
-          f"at rank {source_rank} ({6*len(free)-source_rank} free motions)", flush=True)
+    print(f"Compared {len(original)} original and {len(active)} reduced solver equations "
+          f"including mirror connections, rank {source_rank} ({6*len(free)-source_rank} free motions)", flush=True)
+
+
+def check_edited_robot(assembly, source):
+    """Exercise the board slide and a patterned fastener in the complete mechanism."""
+    doc = assembly.Document
+    seat, gap = doc.Coincident87, doc.Distance1
+    hinge, = seat.SolverJoints
+    base, bolt = hinge.Reference1[0], hinge.Reference2[0]
+    original = bolt.Placement
+    relative = base.Placement.inverse() * original
+    axis = describe(hinge).frames[0]
+    local_axis = base.Placement.Rotation.inverted().multVec(axis.Rotation.multVec(Z))
+    links = {o.SourceOccurrence: o for o in assembly.Group if "SourceOccurrence" in o.PropertiesList}
+    pattern = doc.CircularPattern14
+    circular, mirrored = {}, []
+    for feature in source["features"]:
+        for member in feature["members"]:
+            if member["seed"] != bolt.SourceOccurrence:
+                continue
+            copy = links[member["name"]]
+            if feature["kind"] == "Mirror":
+                mirrored.append((copy, copy.Placement))
+            else:
+                require(feature["name"] == pattern.Label2, "Unexpected circular pattern for the thigh screw")
+                circular[member["ordinal"]] = (copy, copy.Placement)
+    require(len(circular) == 9 and len(mirrored) == 1, "Missing members of the thigh screw patterns")
+    support = pattern.SupportFrame
+    # Infer a single step from two archived instances. This also tests the
+    # two screws with individual offsets without reusing the import formula.
+    step = support.inverse() * circular[1][1] * original.inverse() * support
+    plane = source["mirror_plane"]
+    point, normal = V(*plane[:3])*1000, V(*plane[3:])
+
+    def reflect(p):
+        return p - normal * (2 * normal.dot(p-point))
+
+    # The comparison opens the document just for this check and closes it
+    # without saving. All production joints remain in their normal state.
+    gap.Distance = 16.5
+    seat.Distance = 0.6
+    turned = axis * P(V(), R(Z, 17)) * axis.inverse() * original
+    turned.move(axis.Rotation.multVec(V(0.4, 0, 0)))
+    bolt.Placement = turned
+    doc.recompute()
+    placements = {o: o.Placement for o in links.values()}
+    require(assembly.solve() == 0, "Full robot did not solve after the mounting edits")
+    recompute_patterns(doc, placements)
+    check_residuals(doc.Joints)
+    for joint, expected in ((gap, 16.5), (seat, 0.6)):
+        first, second = describe(joint).frames
+        measured = (second.Base-first.Base).dot(first.Rotation.multVec(Z))
+        require(abs(measured-expected) < 1e-5, f"{joint.Label}: expected {expected} mm, measured {measured} mm")
+    now = base.Placement.inverse() * bolt.Placement
+    rotation = now.Rotation*relative.Rotation.inverted()
+    angle = math.degrees(math.remainder(rotation.Angle, 2*math.pi)) * rotation.Axis.dot(local_axis)
+    require(abs(angle-17) < 0.05, f"The free screw rotated by {angle:.5g} degrees after solving")
+
+    current = pattern.SupportFrame
+    move = current.inverse() * bolt.Placement * original.inverse() * support
+    for ordinal, (copy, before) in circular.items():
+        indexed = step.pow(ordinal)
+        expected = current * indexed * move * indexed.inverse() * support.inverse() * before
+        require(copy.Placement.isSame(expected, 1e-5), f"{copy.Label}: wrong motion in circular pattern")
+    motion = bolt.Placement * original.inverse()
+    for copy, before in mirrored:
+        for p in (V(), V(10, 0, 0), V(0, 20, 0)):
+            expected = reflect(motion.multVec(reflect(before.multVec(p))))
+            require((copy.Placement.multVec(p)-expected).Length < 1e-5, f"{copy.Label}: wrong mirrored motion")
+    print(f"Compared edited board gap, screw seating, {angle:.3f}-degree rotation and ten pattern copies",
+          flush=True)
