@@ -76,12 +76,14 @@ def restore(view, projection, marks, examples, size):
             a, b = map(projection.local, span)
             if math.dist(a, b) < 0.00001:
                 continue
-            for elt, p in zip(obj.findall("Points/Point"), (a, b), strict=True):
-                point(elt, p)
+            # TechDraw persists lines and full circles in Qt coordinates (Y
+            # down). Circular arcs store their OCC coordinates (Y up).
+            for elt, (x, y) in zip(obj.findall("Points/Point"), (a, b), strict=True):
+                point(elt, (x, -y))
         else:
             c = projection.local((g["cx"], g["cy"]))
             radius = g["r"] / projection.scale
-            point(obj.find("Center"), c)
+            point(obj.find("Center"), c if kind == "Arc" else (c[0], -c[1]))
             obj.find("Radius").set("value", repr(radius))
             if kind == "Arc":
                 start = g["a0"] % math.tau
