@@ -147,7 +147,7 @@ the result, `RB000155_01-mirror-master.step`, across the XY plane.
 
 ## Reproducing the assemblies
 
-`tools/import_assemblies.py` reads the five SolidWorks assemblies and either
+`tools/import_assemblies.py` reads the SolidWorks assemblies and either
 compares them with the [FreeCAD assemblies](assemblies/README.md) or rebuilds
 those. It needs the setup of the part comparison above: `V2`, Python 3.13
 with `olefile==0.47`, and the OpenSW checkout, here in `OPENSW`. Run it from
@@ -157,14 +157,16 @@ the repository root.
 python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --check
 ```
 
-The comparison covers the parts and their positions, the mates, the grounded
-parts, the circular patterns, the layout geometry and the board packages. It
-needs `freecadcmd`.
+The comparison covers the parts and their positions, mates, grounds,
+component patterns, layout geometry and board packages. It needs
+`freecadcmd`. Use `--assembly Roboto` to compare just the full robot. Its
+source geometry comparison runs before the [full-assembly solve](assemblies/README.md#full-robot).
 
-To rebuild the five documents in another directory, run:
+To rebuild one of the checked assemblies in another directory, for example
+the chest, run:
 
 ```sh
-python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --output ../rebuilt-assemblies
+python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --assembly Chest --output ../rebuilt-assemblies
 ```
 
 The rebuild starts the FreeCAD GUI, because only the GUI saves the display

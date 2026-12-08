@@ -1,12 +1,11 @@
 # FreeCAD assemblies
 
-These five documents come from RoboParty's
+These documents come from RoboParty's
 [V2.0 SolidWorks project](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/01_SW_Project/roboto_origin_2.0).
-The project also has a top-level assembly of the whole robot, which is not
-converted.
 
 | Open in FreeCAD | Original SolidWorks file |
 | --- | --- |
+| [Full robot](Roboto.FCStd) · [solver status](#full-robot) | `ATOM01总装配体重装.SLDASM` |
 | [Chest](Chest.FCStd) | `ATOM01胸椎装配体.SLDASM` |
 | [Right arm](Right-Arm.FCStd) | `ATOM01手臂装配体（右）装配体.SLDASM` |
 | [Mirrored arm](Mirrored-Arm.FCStd) | `镜向ATOM01手臂装配体（右）装配体.SLDASM` |
@@ -15,6 +14,31 @@ converted.
 
 To compare the documents with the originals or to rebuild them, see
 [Reproducing the assemblies](../migration.md#reproducing-the-assemblies).
+
+## Full robot
+
+Open `Roboto.FCStd` to inspect the robot in its saved SolidWorks position.
+It links to the chest, both arms, the populated RBE board and the component
+library. The tree contains 656 direct component occurrences and 1,228
+including the contents of the subassemblies.
+
+The full-assembly solve is still under review. To reproduce the failure in
+FreeCAD 1.1.4, open the robot and run this in the Python console:
+
+```python
+App.ActiveDocument.Assembly.solve()
+```
+
+OndselSolver fails while processing redundant constraints and returns
+`-1`. The two grounded occurrences and all 545 source mate definitions
+are present. Three mates locate spherical screw heads on rod axes. Each
+uses two planes through the bore to preserve axial travel and rotation.
+
+Two saved mate references, `同心1` and `重合1`, name the missing right-arm
+occurrence `RB000152_02_手臂1-2`. Their connectors use the recorded frames
+relative to the arm assembly. The original paths are in **Source Reference**.
+Two screws in `局部圆周阵列14` have individual offsets in the saved source
+configuration. Their **Instance Offset** properties preserve those positions.
 
 ## Chest and arms
 
