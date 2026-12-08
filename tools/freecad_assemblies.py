@@ -489,13 +489,16 @@ def compare_board(assembly, source, library, work):
 def compare(path, source, index, library, work):
     doc = App.openDocument(str(path))
     require(doc.Assembly.Source == source["file"], f"{path.name}: wrong SolidWorks source")
-    check_assembly(doc, doc.Assembly)
-    if path.stem == BOARD:
+    if path.stem == "Roboto":
+        from freecad_robot import compare_robot
+        compare_robot(doc.Assembly, source, index, library, path.parent)
+    elif path.stem == BOARD:
         compare_board(doc.Assembly, source, library, work)
     elif path.stem == LAYOUT:
         compare_layout(doc, source)
     else:
         compare_mechanical(doc.Assembly, source, index, library)
+    check_assembly(doc, doc.Assembly)
     print(f"Compared {path.stem} with {source['file']}", flush=True)
 
 
@@ -505,9 +508,9 @@ def run(transfer, directory, check):
     with (CAD / "solidworks-index.csv").open(encoding="utf-8", newline="") as stream:
         index = {r["source_filename"].casefold(): r["part_number"] for r in csv.DictReader(stream)}
     library = {model_properties(p).get("PartNumber", p.stem): p.resolve() for p in model_files()}
+    Preferences.preferences().SetBool("SolveOnRecompute", False)
     if not check:
         Preferences.preferences().SetBool("SolveInJointCreation", False)
-        Preferences.preferences().SetBool("SolveOnRecompute", False)
         App.ParamGet("User parameter:BaseApp/Preferences/Document").SetInt("CountBackupFiles", 0)
     for name, source in documents.items():
         path = Path(directory) / (name + ".FCStd")
@@ -518,6 +521,9 @@ def run(transfer, directory, check):
                 build(path, source, work, index, library)
         finally:
             # Release the assembly before the external documents it opened.
+            for obj in list(App.listDocuments().values()):
+                if Path(obj.FileName) == path:
+                    App.closeDocument(obj.Name)
             for obj in list(App.listDocuments().values()):
                 if obj.getObject("Assembly"):
                     App.closeDocument(obj.Name)

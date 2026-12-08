@@ -144,7 +144,7 @@ def check_import(doc, reference):
 
 def check_objects(doc):
     for obj in doc.Objects:
-        if obj.TypeId == "App::Link" and obj.LinkedObject is None:
+        if obj.TypeId in ("App::Link", "Assembly::AssemblyLink") and obj.LinkedObject is None:
             raise ValueError(f"{doc.Label}: {obj.Label} has no linked object")
         if hasattr(obj, "JointType"):
             if obj.Proxy is None:
@@ -161,7 +161,7 @@ def check_objects(doc):
 
 
 def check_assembly(doc, assembly):
-    placements = {obj: obj.Placement for obj in doc.Objects if obj.TypeId == "App::Link"}
+    placements = {obj: obj.Placement for obj in doc.Objects if obj.TypeId in ("App::Link", "Assembly::AssemblyLink")}
     doc.recompute(None, True)
     # FreeCAD skips broken joints when solving and can still return success.
     check_objects(doc)

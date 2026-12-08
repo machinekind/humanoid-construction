@@ -206,13 +206,19 @@ def run_freecad(work, destination, check):
             f"from freecad_assemblies import run; run({str(work)!r}, {str(destination)!r}, {check!r})")
     command = [executable, "-u", str(work / "user.cfg"), "-s", str(work / "system.cfg")]
     if check:
+        complete = work / "comparison-complete"
+        complete.unlink(missing_ok=True)
+        code += f"; from pathlib import Path; Path({str(complete)!r}).touch()"
         result = subprocess.run([*command, "-c", code], stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True, errors="replace")
-        if result.returncode:
-            raise ValueError(result.stdout.strip() or f"FreeCAD exited with status {result.returncode}")
-        for line in result.stdout.splitlines():
+        lines = result.stdout.splitlines()
+        for line in lines:
             if line.strip().startswith("Compared "):
                 print(line.strip())
+        if result.returncode or not complete.exists():
+            errors = [line.strip() for line in lines if "Solve failed:" in line or "<class '" in line]
+            raise ValueError("\n".join(errors) or result.stdout.strip()[-2000:] or
+                             f"FreeCAD exited with status {result.returncode}")
         return
     # A GUI session saves the native joint view providers as well as the model.
     macro = work / "build.FCMacro"

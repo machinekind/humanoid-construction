@@ -86,10 +86,17 @@ def component_paths(source, links, index, *, set_visibility=False):
             return
         children = [o for o in obj.Group if o.TypeId in ("App::Part", "App::Link", "Assembly::AssemblyLink")]
         for child, ref in zip(children, model["occurrences"], strict=True):
-            original = getattr(child, "SourceOccurrence", None)
-            if original:
-                require(original == ref["name"] and child.SourceConfiguration == ref["config"],
+            # AssemblyLink instances have local links to the source occurrence.
+            origin = child if hasattr(child, "SourceOccurrence") else getattr(child, "LinkedObject", None)
+            if getattr(origin, "SourceOccurrence", None):
+                require(origin.SourceOccurrence == ref["name"] and origin.SourceConfiguration == ref["config"],
                         f"{'/'.join(path)}: nested occurrence or configuration differs")
+            elif source["models"][ref["model"]]["part"]:
+                package = source["models"][ref["model"]]["name"]
+                target = child.getLinkedObject(True)
+                require(target.Label == package or (package.startswith("Board~")
+                        and getattr(target, "PartNumber", None) == "RBE-Board-design"),
+                        f"{'/'.join(path)}: wrong board package {package}")
             else:
                 require(child.Label == ref["name"], f"{'/'.join(path)}: embedded component differs")
             visit((*path, ref["name"]), child, prefix + child.Name + ".", world, ref)
@@ -524,3 +531,125 @@ def build_robot(assembly, source, index, library, directory):
     paths = component_paths(source, links, index, set_visibility=True)
     component_patterns(assembly, source, links, paths)
     robot_mates(assembly, source, paths)
+
+
+def selected_surface(ref):
+    shape = ref[0].getSubObject(ref[1][0])
+    if shape.ShapeType == "Vertex":
+        return Surface("", "point", shape.Point, Z, 0, shape.Point)
+    if shape.ShapeType == "Edge":
+        curve = shape.Curve
+        if isinstance(curve, Part.Line):
+            return Surface("", "line", curve.Location, curve.Direction, 0, curve.Location)
+        if isinstance(curve, Part.Circle):
+            return Surface("", "circle", curve.Center, curve.Axis, curve.Radius, curve.Center)
+    if shape.ShapeType == "Face":
+        face = shape.Surface
+        if isinstance(face, Part.Plane):
+            return Surface("", "plane", face.Position, face.Axis, 0, face.Position)
+        if isinstance(face, Part.Cylinder):
+            return Surface("", "cylinder", face.Center, face.Axis, face.Radius, face.Center)
+        if isinstance(face, Part.Cone):
+            return Surface("", "cone", face.Apex, face.Axis, 0, face.Apex)
+    raise ValueError(f"{ref[0].Label}: unsupported mounting element {ref[1][0]}")
+
+
+def check_robot_mates(doc, source, paths):
+    by_label = {}
+    for joint in doc.Joints.Group:
+        if hasattr(joint, "JointType") and joint.Label2:
+            by_label.setdefault(joint.Label2, []).append(joint)
+    require(by_label.keys() == {m["label"] for m in source["mates"]}, "Source mate list differs")
+    geometry = geometric_references(source, paths)
+    for mate in source["mates"]:
+        frames = resolved_operands(mate, source, paths, geometry)
+        kind, roles = mate_roles(mate, frames)
+        expected, distance = joint_frames(mate, frames, roles, kind)
+        joints = by_label[mate["label"]]
+        require(len(joints) == (2 if "point" in roles else 1), f"{mate['name']}: joint count differs")
+        bore_normals = []
+        for joint in joints:
+            require(not joint.Suppressed and joint.JointType == kind, f"{joint.Label}: mate type or state differs")
+            if kind == "Distance":
+                require(abs(joint.Distance.Value-distance) < 1e-7, f"{joint.Label}: distance differs")
+            for i, (op, frame, role, target) in enumerate(zip(mate["operands"], frames, roles, expected), 1):
+                ref = getattr(joint, f"Reference{i}")
+                path = current_path(op["path"])
+                require(ref[0] == paths[path[:1]].root, f"{joint.Label}: wrong occurrence")
+                if missing_arm_reference(op):
+                    require(ref[1][0] == "" and getattr(joint, f"SourceReference{i}") == "/".join(op["path"]),
+                            f"{joint.Label}: saved arm reference differs")
+                else:
+                    require(ref[1][0].startswith(paths[path].prefix), f"{joint.Label}: wrong nested occurrence")
+                    actual = selected_surface(ref)
+                    if "point" in roles:
+                        if role == "line":
+                            require(actual.kind == "plane" and abs(actual.direction.dot(frame.direction)) < 1e-6
+                                    and abs((frame.point-actual.point).dot(actual.direction)) < 0.002,
+                                    f"{joint.Label}: datum plane misses the rod bore")
+                            bore_normals.append(actual.direction)
+                        else:
+                            require(actual.kind == "point" and (actual.point-frame.point).Length < 0.002,
+                                    f"{joint.Label}: spherical centre differs")
+                        continue
+                    if role == "plane":
+                        require(actual.kind == "plane" and same_plane(actual, frame), f"{joint.Label}: wrong face")
+                    else:
+                        require(actual.kind != "plane" and same_axis(actual, frame), f"{joint.Label}: wrong axis")
+                world = UtilsAssembly.getJcsGlobalPlc(getattr(joint, f"Placement{i}"), ref)
+                require((world.Base-target.Base).Length < 1e-5
+                        and world.Rotation.multVec(Z).dot(target.Rotation.multVec(Z)) > 1-1e-9,
+                        f"{joint.Label}: connector differs from the SolidWorks frame")
+        if bore_normals:
+            require(abs(bore_normals[0].dot(bore_normals[1])) < 1e-6, f"{mate['name']}: bore planes are parallel")
+
+
+def compare_robot(assembly, source, index, library, directory):
+    doc = assembly.Document
+    require(assembly.SourceConfiguration == source["config"], "Robot configuration differs")
+    links = {o.SourceOccurrence: o for o in assembly.Group if "SourceOccurrence" in o.PropertiesList}
+    occurrences = source["models"][source["root"]]["occurrences"]
+    require(len(links) == len(occurrences), "Robot occurrence count differs")
+    for occ in occurrences:
+        link = links[occ["name"]]
+        model = source["models"][occ["model"]]
+        require(link.SourceConfiguration == occ["config"], f"{link.Label}: wrong active configuration")
+        expected, number = library_object(model, index, library, directory)
+        require(link.LinkedObject == expected, f"{link.Label}: link does not point to {number}")
+        if not model["part"]:
+            require(link.TypeId == "Assembly::AssemblyLink" and link.Rigid, f"{link.Label}: invalid subassembly")
+    paths = component_paths(source, links, index)
+    for inst in paths.values():
+        number = index.get(inst.filename.casefold())
+        if number:
+            require(inst.object.PartNumber == number and Path(inst.object.Document.FileName).resolve() == library[number],
+                    f"{inst.filename}: wrong linked library file")
+    ground = {g.ObjectToGround.SourceOccurrence for g in doc.Joints.Group if hasattr(g, "ObjectToGround")}
+    require(ground == set(source["fixed"]), "Robot grounded occurrences differ")
+    check_robot_mates(doc, source, paths)
+
+    features = {o.Label2: o for o in doc.ComponentPatterns.Group if "Pattern" in o.Name}
+    require(features.keys() == {f["name"] for f in source["features"]}, "Robot pattern list differs")
+    patterned = set()
+    mated = {o["path"][0] for m in source["mates"] for o in m["operands"]}
+    driven = {j.Reference2[0]: j for j in doc.Joints.Group if j.Name.startswith("MirrorRelation")}
+    for feature in source["features"]:
+        obj = features[feature["name"]]
+        for member in feature["members"]:
+            copy, seed = links[member["name"]], links[member["seed"]]
+            patterned.add(copy)
+            expr, = copy.ExpressionEngine
+            require(seed.Name+".Placement" in expr[1] and obj.Name+"." in expr[1], f"{copy.Label}: wrong pattern seed")
+            if feature["kind"] == "Mirror":
+                require(obj.Plane == doc.MirrorPlane, f"{copy.Label}: wrong mirror plane")
+                if member["name"] in mated:
+                    relation = driven.pop(copy)
+                    require(not relation.Suppressed and seed in relation.OutList and obj in relation.OutList,
+                            f"{copy.Label}: solver connection does not follow its mirror")
+            else:
+                support = paths[tuple(feature["support"])]
+                require(obj.SupportFrame.isSame(support.placement, 1e-5), f"{obj.Label}: wrong support")
+    require(not driven and patterned == {link for link in links.values() if link.ExpressionEngine},
+            "Robot pattern membership differs")
+    print(f"Compared robot geometry: {len(paths)} occurrences, {len(source['mates'])} mates, "
+          f"{len(patterned)} pattern instances", flush=True)
