@@ -34,8 +34,8 @@ and quantity. Two entries need attention:
 
 For the arm screws, use `SHCS-M3x14` to reproduce the SolidWorks geometry.
 Each arm has 30 instances of a screw named M3×16 whose modeled shank measures
-14 mm. For kit quantities use RoboParty's [kit parts list, V1.1.3](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs).
-It specifies 80 M3×16 screws and no M3×14 screws. The library includes
+14 mm. The V1.1.3 kit parts list in RoboParty's [mechanical documentation](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs)
+specifies 80 M3×16 screws and no M3×14 screws. The library includes
 `SHCS-M3x16` for the nominal kit size.
 
 ## Adapting a part
@@ -93,8 +93,8 @@ publishes them as STL files in its [appearance archive](https://github.com/Robop
 
 ## Checking the models
 
-From the repository root, pass the file you changed. For example, to check
-the shoulder bracket and the chest assembly that uses it:
+From the repository root, pass the file you changed. This command checks
+the shoulder bracket and the chest assembly that uses it.
 
 ```sh
 python3 tools/check_parts.py cad/parts/cnc/RB000160_02.FCStd
@@ -146,10 +146,11 @@ the result, `RB000155_01-mirror-master.step`, across the XY plane.
 
 ## Reproducing the assemblies
 
-Use the RoboParty revision, OpenSW checkout and Python environment specified
-above. Set `OPENSW` to that checkout and `V2` to the upstream
-`modules/rpo_hardware/V2.0` directory. From the repository root, compare the
-five [FreeCAD assemblies](assemblies/README.md) with their SolidWorks files:
+Use the RoboParty and OpenSW revisions specified above and Python 3.13
+with `olefile==0.47`. Set `OPENSW` to the OpenSW checkout and `V2` to the upstream
+`modules/rpo_hardware/V2.0` directory. Run this command from the repository
+root to compare the five [FreeCAD assemblies](assemblies/README.md) with
+their SolidWorks files.
 
 ```sh
 python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --check
@@ -158,3 +159,14 @@ python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --check
 This checks the occurrence hierarchy and placements, mechanical mates,
 grounded components, circular pattern membership, layout geometry and
 embedded PCB packages. It uses `freecadcmd`.
+
+This command rebuilds all five documents in a separate directory.
+
+```sh
+python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --output ../rebuilt-assemblies
+```
+
+The importer uses the FreeCAD GUI to save the model tree and joint view
+providers. It compares the rebuilt documents with the source before writing
+them to the output directory. Their links point to this checkout's parts
+and components.

@@ -38,8 +38,8 @@ The mirrored arm has one occurrence of link 2 (`RB000153_02-mirror`) and
 omits link 5 (`RB000179_01`), as in its SolidWorks file. Most of its movable
 parts can leave their saved positions. In particular, a group of nine
 occurrences, including a motor and links 2–4, has no connection to a
-grounded part. Reopen the saved model to recover the source pose after
-experimenting with it.
+grounded part. After a drag experiment, close the file without saving and
+reopen it to recover the stored pose.
 
 ## Board and positioning layout
 
@@ -55,5 +55,5 @@ Moving a sketch element in FreeCAD can change its relationship to the others.
 The original SolidWorks sketch dimensions and geometric constraints were not
 recovered.
 
-To compare these documents with the originals, see
+To compare these documents with the originals or regenerate them, see
 [Reproducing the assemblies](../migration.md#reproducing-the-assemblies).

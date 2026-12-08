@@ -2,12 +2,17 @@
 
 import csv
 import json
+import re
+from collections import defaultdict
 from pathlib import Path
 
 import FreeCAD as App
 import AssemblyApp  # registers the native assembly document objects
 import JointObject
 import Part
+import Preferences
+import Sketcher
+import UtilsAssembly
 
 from check_parts import check_assembly, compare_shapes
 from parts_index import CAD, model_files, model_properties
@@ -46,8 +51,189 @@ def library_frame(number):
     return P()
 
 
+def source_property(obj, name, value):
+    obj.addProperty("App::PropertyString", name, "Source")
+    setattr(obj, name, value)
+
+
+def analytic_faces(body):
+    faces = []
+    for i, face in enumerate(body.Shape.Faces, 1):
+        surface = face.Surface
+        if isinstance(surface, Part.Plane):
+            kind, centre, radius = "plane", surface.Position, 0
+        elif isinstance(surface, Part.Cylinder):
+            kind, centre, radius = "cylinder", surface.Center, surface.Radius
+        elif isinstance(surface, Part.Cone):
+            kind, centre, radius = "cone", surface.Apex, 0
+        else:
+            continue
+        faces.append((f"Face{i}", kind, centre, surface.Axis, radius, face.CenterOfMass))
+    return faces
+
+
+def mounting_face(link, faces, operand, first_frame):
+    kind, frame = operand["kind"], operand["frame"]
+    if kind == "lock":
+        return next(face[0] for face in faces if face[1] == "plane")
+    point = V(*frame[:3]) * 1000
+    normal = V(*frame[3:6]).normalize()
+    inverse = link.Placement.inverse()
+    if kind == "circle":
+        # The edge belongs to a coplanar mate. One copy has a stale cached circle
+        # centre. Locate the original 29 mm edge on the partner's saved plane.
+        axis = inverse.Rotation.multVec(V(*first_frame[3:6]))
+        origin = inverse.multVec(V(*first_frame[:3]) * 1000)
+        matches = []
+        for edge in link.LinkedObject.Shape.Edges:
+            circle = edge.Curve
+            if (isinstance(circle, Part.Circle) and abs(circle.Radius - frame[6]*1000) < 1e-4
+                    and axis.cross(circle.Axis).Length < 1e-6 and abs((circle.Center-origin).dot(axis)) < 0.002):
+                matches.append(((circle.Center-origin).Length, circle.Center))
+        require(matches, f"{link.Label}: source circle missing")
+        point = link.Placement.multVec(min(matches, key=lambda match: match[0])[1])
+        normal = V(*first_frame[3:6])
+        kind = "plane"
+    point = inverse.multVec(point)
+    normal = inverse.Rotation.multVec(normal)
+    choices = []
+    if kind == "cone" and not any(face[1] == "cone" for face in faces):
+        kind = "cylinder"
+    if kind == "cylinder" and link.LinkedObject.PartNumber == "DM-J4340P-2EC":
+        motor = link.LinkedObject.Document
+        for sketch in (motor.OutputMount, motor.CaseFront, motor.CaseRear):
+            for i, edge in enumerate(sketch.Shape.Edges, 1):
+                circle = edge.Curve
+                delta = point - circle.Center
+                distance = delta.cross(circle.Axis).Length
+                if distance < 0.001 and abs(normal.dot(circle.Axis)) > 1 - 1e-8:
+                    score = (0, round(distance, 4), round(abs(circle.Radius-frame[6]*1000), 3), delta.Length, i)
+                    choices.append((score, f"{sketch.Name}.Edge{i}"))
+    for name, face_kind, centre, axis, radius, centroid in faces:
+        if face_kind != kind:
+            continue
+        delta = point - centre
+        distance = abs(delta.dot(axis)) if kind == "plane" else delta.cross(axis).Length
+        radial = abs(radius - frame[6]*1000) if kind == "cylinder" else 0
+        score = (round(1-abs(axis.dot(normal)), 7), round(distance, 4), round(radial, 3),
+                 (centroid-point).Length, int(name[4:]))
+        choices.append((score, name))
+    require(choices, f"{link.Label}: no mounting {kind}")
+    return min(choices)[1]
+
+
+def add_mate(group, mate, links, faces):
+    label, joint_type = JOINTS[mate["type"]]
+    number = re.search(r"\d+", mate["name"])[0]
+    joint = group.newObject("App::FeaturePython", label + number)
+    JointObject.Joint(joint, JointObject.JointTypes.index(joint_type))
+    joint.Label = f"{label} {number}"
+    joint.Label2 = mate["label"]
+    first = mate["operands"][0]
+    if joint_type == "Fixed":
+        world = links[first["name"]].Placement
+    else:
+        frame = first["frame"]
+        normal = V(*frame[3:6]).normalize()
+        # A common point on both planes or axes avoids unnecessary solver residuals.
+        world = P(V(*(round(x*1000, 8) for x in frame[:3])), R(Z, V(*(round(x, 11) for x in normal))))
+    refs = []
+    for side, operand in enumerate(mate["operands"], 1):
+        link = links[operand["name"]]
+        element = mounting_face(link, faces[link.LinkedObject.PartNumber], operand, first["frame"])
+        ref = (link, [element, element])
+        parent = link.Placement
+        if "." in element:
+            sketch = link.LinkedObject.Document.getObject(element.split(".")[0])
+            parent = parent * sketch.Placement
+        raw = UtilsAssembly.findPlacement(ref, joint_type == "Distance")
+        setattr(joint, f"Offset{side}", raw.inverse() * (parent.inverse() * world))
+        refs.append(ref)
+    joint.Reference1, joint.Reference2 = refs
+    JointObject.ViewProviderJoint(joint.ViewObject)
+    joint.Visibility = False
+
+
+def pattern_seeds(patterns, links):
+    groups = defaultdict(dict)
+    for name, (feature, seed_group, ordinal) in patterns.items():
+        groups[feature, seed_group][ordinal] = links[name]
+    for (feature, _), copies in sorted(groups.items()):
+        # Recover the unpatterned seed with the same model one step before copy 1.
+        step = copies[2].Placement * copies[1].Placement.inverse()
+        expected = step.inverse() * copies[1].Placement
+        seeds = [link for name, link in links.items() if name not in patterns
+                 and link.LinkedObject == copies[1].LinkedObject and link.Placement.isSame(expected, 1e-5)]
+        require(len(seeds) == 1, f"Ambiguous seed of circular pattern {feature}")
+        yield feature, seeds[0], copies
+
+
+def add_patterns(assembly, source, links):
+    group = assembly.newObject("App::DocumentObjectGroup", "Patterns")
+    group.Label = "Circular patterns"
+    patterns = {}
+    for feature, seed, copies in pattern_seeds(source["patterns"], links):
+        support = links["RB000155_01_手臂4-2" if feature == 552 else "RB000153_02_手臂2-3"]
+        step = support.Placement.inverse() * copies[1].Placement * seed.Placement.inverse() * support.Placement
+        if feature not in patterns:
+            pattern = group.newObject("App::FeaturePython", f"Pattern{feature}")
+            pattern.Label = f"Circular pattern {len(patterns) + 1}"
+            pattern.addProperty("App::PropertyPlacement", "Step", "Pattern",
+                                "One rotation in the support coordinate system")
+            pattern.Step = step
+            pattern.addProperty("App::PropertyLinkGlobal", "Support", "Pattern")
+            pattern.Support = support
+            patterns[feature] = pattern
+        pattern = patterns[feature]
+        require(pattern.Step.isSame(step, 1e-5), f"{pattern.Label}: seed rotations disagree")
+        for ordinal, link in copies.items():
+            support_ref = f"{pattern.Name}.Support.Placement"
+            expression = (f"{support_ref} * ({pattern.Name}.Step ^ {ordinal}) * "
+                          f"minvert({support_ref}) * {seed.Name}.Placement")
+            link.setExpression("LinkPlacement", expression)
+
+
 def part_number(source, occurrence, index):
     return index[source["models"][occurrence["model"]]["file"].casefold()]
+
+
+def build_mechanical(assembly, source, index, library):
+    group = assembly.newObject("Assembly::JointGroup", "Joints")
+    links, bodies, faces = {}, {}, {}
+    occurrences = source["models"][source["root"]]["occurrences"]
+    for occ in occurrences:
+        number = part_number(source, occ, index)
+        if number not in bodies:
+            bodies[number] = App.openDocument(str(library[number]), True).Body
+            faces[number] = analytic_faces(bodies[number])
+        link = assembly.newObject("App::Link", "Occurrence" + occ["id"])
+        link.LinkedObject = bodies[number]
+        link.Label = f"{number} ({occ['number']})"
+        source_property(link, "SourceOccurrence", occ["name"])
+        source_property(link, "SourceConfiguration", occ["config"])
+        link.Placement = occurrence_placement(occ["transform"]) * library_frame(number)
+        links[occ["name"]] = link
+    App.setActiveDocument(assembly.Document.Name)
+    assembly.Document.recompute()
+    for name in source["fixed"]:
+        ground = group.newObject("App::FeaturePython", "GroundJoint")
+        JointObject.GroundedJoint(ground, links[name])
+        JointObject.ViewProviderGroundedJoint(ground.ViewObject)
+        ground.Label = "Ground " + links[name].Label
+        ground.Visibility = False
+    for mate in source["mates"]:
+        add_mate(group, mate, links, faces)
+    if source["patterns"]:
+        # Lock 1 fixes the same two occurrences in the original right arm.
+        lock = assembly.Document.Lock1
+        locked = {lock.Reference1[0], lock.Reference2[0]}
+        for joint in (assembly.Document.Coincident143, assembly.Document.Concentric211):
+            require({joint.Reference1[0], joint.Reference2[0]} == locked, f"{joint.Label} differs from Lock 1")
+            joint.Suppressed = True
+        add_patterns(assembly, source, links)
+    assembly.Document.recompute()
+    for occ in occurrences:
+        links[occ["name"]].Visibility = occ["visible"]
 
 
 def sketch_plane(sketch):
@@ -69,9 +255,108 @@ def sketch_geometry(segment):
     return Part.Circle(point(segment["centre"]), Z, segment["radius"]*1000)
 
 
+def build_layout(assembly, source):
+    doc = assembly.Document
+    sketches = source["sketches"]
+    placements = {n: sketch_plane(sketch) for n, sketch in zip(LAYOUT_PLANES, sketches, strict=True)}
+    placements[3] = P()
+    for n, placement in sorted(placements.items()):
+        plane = assembly.newObject("PartDesign::Plane", f"DatumPlane{n}")
+        plane.Label = f"基准面{n}"
+        if n in (1, 2, 3):
+            plane.AttachmentSupport = [(doc.XY_Plane if n == 3 else doc.XZ_Plane, "")]
+            plane.MapMode = "ObjectXY"
+            doc.recompute()
+            plane.AttachmentOffset = plane.Placement.inverse() * placement
+        else:
+            plane.Placement = placement
+        plane.Visibility = False
+    axis = assembly.newObject("PartDesign::Line", "DatumAxis1")
+    axis.Label = "基准轴1"
+    start, end = V(*source["axis"][:3]), V(*source["axis"][3:])
+    axis.Placement = P(start*1000, R(Z, end-start))
+    axis.Visibility = False
+    for i, (n, src) in enumerate(zip(LAYOUT_PLANES, sketches), 1):
+        sketch = assembly.newObject("Sketcher::SketchObject", f"Sketch{i}")
+        sketch.Label = src["name"]
+        sketch.AttachmentSupport = [(doc.getObject(f"DatumPlane{n}"), "")]
+        sketch.MapMode = "ObjectXY"
+        for segment in src["segments"]:
+            sketch.addGeometry(sketch_geometry(segment), segment["construction"])
+    doc.recompute()
+
+
 def package_geometry(model, work):
     shapes = [Part.read(str(work / filename)) for filename in model["steps"]]
     return shapes[0] if len(shapes) == 1 else Part.makeCompound(shapes)
+
+
+def build_board(assembly, source, library, work):
+    models = source["models"]
+    doc = assembly.Document
+    definitions = doc.addObject("App::DocumentObjectGroup", "PackageModels")
+    definitions.Label = "Package models"
+    parts = {}
+    for key, model in models.items():
+        if not model["part"]:
+            continue
+        if model["name"].startswith("Board~"):
+            parts[key] = App.openDocument(str(library["RBE-Board-design"]), True).Body
+        else:
+            package = definitions.newObject("Part::Feature", "Package")
+            package.Label = model["name"]
+            package.Shape = package_geometry(model, work)
+            package.Visibility = False
+            parts[key] = package
+    def populate(parent, key):
+        for occ in models[key]["occurrences"]:
+            child = occ["model"]
+            if child in parts:
+                obj = parent.newObject("App::Link", "Component")
+                obj.LinkedObject = parts[child]
+            else:
+                obj = parent.newObject("App::Part", "Subassembly")
+                populate(obj, child)
+            obj.Label = occ["name"]
+            obj.Placement = occurrence_placement(occ["transform"])
+            obj.Visibility = occ["visible"]
+    populate(assembly, source["root"])
+    definitions.Visibility = False
+
+
+def build(path, source, work, index, library):
+    import FreeCADGui as Gui
+
+    titles = {BOARD: "RBE board assembly", LAYOUT: "Positioning layout",
+              "Right-Arm": "Right arm", "Mirrored-Arm": "Mirrored arm", "Chest": "Chest"}
+    doc = App.newDocument(path.stem.replace("-", ""))
+    doc.Label = titles[path.stem]
+    assembly = doc.addObject("Assembly::AssemblyObject", "Assembly")
+    assembly.Label = doc.Label
+    assembly.Type = "Assembly"
+    source_property(assembly, "Source", source["file"])
+    if path.stem != BOARD:
+        source_property(assembly, "SourceConfiguration", source["config"])
+    doc.Company = "RoboParty (original design)"
+    doc.License = "CERN-OHL-W-2.0"
+    doc.LicenseURL = "https://ohwr.org/cern_ohl_w_v2.txt"
+    doc.Comment = "RoboParty ROBOTO_ORIGIN V2.0. See cad/NOTICE.md for sources and licence."
+    if path.stem == BOARD:
+        doc.Comment = ("CERN-OHL-W-2.0 covers the RoboParty design and its FreeCAD assembly. "
+                       "Embedded third-party package models retain their original terms. See cad/NOTICE.md.")
+    doc.saveAs(str(path))  # The document needs a location before FreeCAD can create relative links.
+    if path.stem == BOARD:
+        build_board(assembly, source, library, work)
+    elif path.stem == LAYOUT:
+        build_layout(assembly, source)
+    else:
+        build_mechanical(assembly, source, index, library)
+    doc.recompute()
+    App.setActiveDocument(doc.Name)
+    view = Gui.activeDocument().activeView()
+    view.viewAxonometric()
+    view.fitAll()
+    doc.save()
 
 
 def compare_mechanical(assembly, source, index, library):
@@ -186,16 +471,23 @@ def compare(path, source, index, library, work):
     print(f"Compared {path.stem} with {source['file']}", flush=True)
 
 
-def run(transfer, directory):
+def run(transfer, directory, check):
     work = Path(transfer)
     documents = json.loads((work / "source.json").read_text(encoding="utf-8"))
     with (CAD / "solidworks-index.csv").open(encoding="utf-8", newline="") as stream:
         index = {r["source_filename"].casefold(): r["part_number"] for r in csv.DictReader(stream)}
     library = {model_properties(p).get("PartNumber", p.stem): p.resolve() for p in model_files()}
+    if not check:
+        Preferences.preferences().SetBool("SolveInJointCreation", False)
+        Preferences.preferences().SetBool("SolveOnRecompute", False)
+        App.ParamGet("User parameter:BaseApp/Preferences/Document").SetInt("CountBackupFiles", 0)
     for name, source in documents.items():
         path = Path(directory) / (name + ".FCStd")
         try:
-            compare(path, source, index, library, work)
+            if check:
+                compare(path, source, index, library, work)
+            else:
+                build(path, source, work, index, library)
         finally:
             # Release the assembly before the external documents it opened.
             for obj in list(App.listDocuments().values()):

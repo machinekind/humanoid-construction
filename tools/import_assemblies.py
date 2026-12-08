@@ -1,4 +1,4 @@
-"""Compare the five RoboParty V2.0 subassemblies using the original SolidWorks files."""
+"""Rebuild or compare the five RoboParty V2.0 subassemblies using the original SolidWorks files."""
 
 import argparse
 import json
@@ -191,33 +191,62 @@ def read_sources(source, work):
     (work / "source.json").write_text(json.dumps(documents, ensure_ascii=False), encoding="utf-8")
 
 
-def run_freecad(work, destination):
-    executable = shutil.which("freecadcmd") or shutil.which("FreeCADCmd")
+def run_freecad(work, destination, check):
+    program = ("freecadcmd", "FreeCADCmd") if check else ("freecad", "FreeCAD")
+    executable = next((path for name in program if (path := shutil.which(name))), None)
     if not executable:
-        raise ValueError("Put freecadcmd on your PATH")
+        raise ValueError(f"Put {program[0]} on your PATH")
     code = (f"import sys; sys.path.insert(0, {str(Path(__file__).resolve().parent)!r}); "
-            f"from freecad_assemblies import run; run({str(work)!r}, {str(destination)!r})")
-    result = subprocess.run([executable, "-u", str(work / "user.cfg"), "-s", str(work / "system.cfg"), "-c", code],
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
-    if result.returncode:
-        raise ValueError(result.stdout.strip() or f"FreeCAD exited with status {result.returncode}")
-    for line in result.stdout.splitlines():
-        if line.strip().startswith("Compared "):
-            print(line.strip())
+            f"from freecad_assemblies import run; run({str(work)!r}, {str(destination)!r}, {check!r})")
+    command = [executable, "-u", str(work / "user.cfg"), "-s", str(work / "system.cfg")]
+    if check:
+        result = subprocess.run([*command, "-c", code], stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, errors="replace")
+        if result.returncode:
+            raise ValueError(result.stdout.strip() or f"FreeCAD exited with status {result.returncode}")
+        for line in result.stdout.splitlines():
+            if line.strip().startswith("Compared "):
+                print(line.strip())
+        return
+    # A GUI session saves the native joint view providers as well as the model.
+    macro = work / "build.FCMacro"
+    macro.write_text(
+        "from pathlib import Path\nfrom PySide import QtCore\nimport traceback\ntry:\n    " + code +
+        f"\n    Path({str(work / 'complete')!r}).touch()\nexcept Exception:\n"
+        f"    Path({str(work / 'error')!r}).write_text(traceback.format_exc(), encoding='utf-8')\n"
+        "finally:\n    for name in reversed(list(App.listDocuments())):\n        App.closeDocument(name)\n"
+        "    QtCore.QTimer.singleShot(0, Gui.getMainWindow().close)\n", encoding="utf-8")
+    subprocess.run([*command, str(macro)], check=True)
+    if not (work / "complete").is_file():
+        error = work / "error"
+        raise ValueError(error.read_text(encoding="utf-8") if error.is_file() else "FreeCAD did not finish")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path, help="upstream modules/rpo_hardware/V2.0 directory")
     parser.add_argument("--opensw", required=True, type=Path, help="OpenSW checkout (revision in cad/migration.md)")
-    parser.add_argument("--check", action="store_true", required=True, help="compare repository assemblies with SolidWorks")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path, help="write the five rebuilt documents to this directory")
+    mode.add_argument("--check", action="store_true", help="compare the repository assemblies with SolidWorks")
     args = parser.parse_args()
     sys.path.insert(0, str(args.opensw.resolve() / "src"))
     try:
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
             read_sources(args.source, work)
-            run_freecad(work, CAD / "assemblies")
+            if args.check:
+                run_freecad(work, CAD / "assemblies", True)
+            else:
+                destination = args.output.resolve()
+                destination.mkdir(parents=True, exist_ok=True)
+                # A sibling directory gives the rebuilt files the same relative library links.
+                with tempfile.TemporaryDirectory(dir=destination.parent) as staged:
+                    run_freecad(work, Path(staged), False)
+                    run_freecad(work, Path(staged), True)
+                    for name in SOURCES:
+                        filename = name + ".FCStd"
+                        (Path(staged) / filename).replace(destination / filename)
     except (OSError, ValueError, ImportError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
 
