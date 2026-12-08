@@ -22,6 +22,10 @@ def assembly_files(cad=CAD):
     return sorted((cad / "assemblies").rglob("*.FCStd"))
 
 
+def drawing_files(cad=CAD):
+    return sorted((cad / "drawings").glob("*-drawing.FCStd"))
+
+
 def read_document(path):
     try:
         with ZipFile(path) as archive, archive.open("Document.xml") as stream:
@@ -97,6 +101,12 @@ def render(cad, *, check_references=False):
              "[cross-reference](solidworks-index.csv).", "",
              "[Choosing a model](migration.md#choosing-a-model) ·",
              "[Mounting references for components](components/README.md)", ""]
+    object_names = {}
+    drawings_by_model = {}
+    for drawing in drawing_files(cad):
+        models = assembly_dependencies(drawing, check=check_references, cad=cad, object_names=object_names)
+        for model in models:
+            drawings_by_model.setdefault(model, []).append(drawing)
     paths_by_number = {}
     current_section = None
     for folder, paths in groupby(model_files(cad), key=lambda path: path.parent):
@@ -119,11 +129,13 @@ def render(cad, *, check_references=False):
             title = label if number in label else f"{number} — {label}"
             title = " ".join(title.splitlines()).replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
             target = quote(path.relative_to(cad).as_posix())
-            lines.append(f"- [{title}]({target})")
+            entry = f"- [{title}]({target})"
+            for drawing in drawings_by_model.get(path.resolve(), []):
+                entry += f" · [Drawing]({quote(drawing.relative_to(cad).as_posix())})"
+            lines.append(entry)
         lines.append("")
     if check_references:
         check_cross_reference(cad / "solidworks-index.csv", paths_by_number)
-        object_names = {}
         for path in assembly_files(cad):
             assembly_dependencies(path, check=True, cad=cad, object_names=object_names)
     return "\n".join(lines).rstrip() + "\n"
@@ -131,7 +143,7 @@ def render(cad, *, check_references=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="check the catalog, cross-reference and assembly links")
+    parser.add_argument("--check", action="store_true", help="check the catalog, cross-reference and CAD links")
     args = parser.parse_args()
     index = CAD / "README.md"
     try:
