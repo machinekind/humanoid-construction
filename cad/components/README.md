@@ -15,10 +15,10 @@ have a `Source` property instead.
 | Panel fittings | The origin is at a bottom corner. The model gives the overall size only, so measure the real part before you design its cutout. |
 
 The actuator models omit plugs and cables, so allow room for them. The
-cylindrical housing of the DM-J4340P-2EC overlaps arm links and shoulder
-brackets in their original assembly positions. Check a reported clash there
-against the actual housing profile before changing a part. Take the mass and
-inertia of a motor from the manufacturer's data or measure them.
+DM-J4340P-2EC model is a plain cylinder. In the assemblies it overlaps the
+arm links and shoulder brackets that hold it, so compare a clash there with
+the real housing before you change a part. Take the mass and inertia of a
+motor from the manufacturer's data or measure them.
 
 ## RBE board fit
 

@@ -9,8 +9,8 @@ The FreeCAD versions of RoboParty designs in this library are licensed under
 - Modified source location: <https://github.com/machinekind/humanoid-construction>
 - Modification, 2026-12-07: individual parts converted to FreeCAD and
   simplified component models created.
-- On 2026-12-08 the chest, both arm assemblies, positioning layout and
-  populated RBE board were transferred to FreeCAD.
+- Modification, 2026-12-08: the chest, both arm assemblies, the positioning
+  layout and the populated RBE board converted to FreeCAD.
 
 RoboParty's [licence map](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/LICENSES.md)
 and [third-party notices](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/THIRD_PARTY_NOTICES.md)

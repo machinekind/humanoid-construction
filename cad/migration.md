@@ -32,11 +32,12 @@ and quantity. Two entries need attention:
   Confirm the quantity before you order.
 - `RB000165_01` (sole plate): it has a drawing but no BOM entry.
 
-For the arm screws, use `SHCS-M3x14` to reproduce the SolidWorks geometry.
-Each arm has 30 instances of a screw named M3×16 whose modeled shank measures
-14 mm. The V1.1.3 kit parts list in RoboParty's [mechanical documentation](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs)
-specifies 80 M3×16 screws and no M3×14 screws. The library includes
-`SHCS-M3x16` for the nominal kit size.
+The arm screws also need attention. Each arm assembly has 30 screws that
+SolidWorks names M3×16, but their modelled shank is 14 mm long, so the
+assemblies use `SHCS-M3x14`. The kit parts list (V1.1.3, in RoboParty's
+[mechanical documentation](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs))
+has 80 M3×16 screws and no M3×14. `SHCS-M3x16` is the model of the kit size.
+Confirm the length before you order.
 
 ## Adapting a part
 
@@ -61,11 +62,11 @@ them must redo the work, so agree with the team before you start.
    change a carrier for the RBE board, read
    [RBE board fit](components/README.md#rbe-board-fit).
 4. Recompute and save the model, then run the [model check](#checking-the-models)
-   on the edited file. It also checks the assemblies that link to the part.
-   Adding a feature can remove or renumber a face used by a joint. If the
-   check reports a broken reference, open the named assembly and edit that
-   joint. Select the intended mounting face or axis on the indicated
-   occurrence, solve, inspect the fit and save. Run the same check again.
+   on it. The check also opens the assemblies that use the part, because a
+   new feature can remove or renumber a face that a joint refers to. If it
+   reports a broken reference, open that assembly, edit the named joint and
+   select the face or axis again. Then solve, inspect the fit, save and
+   repeat the check.
 
 The [catalog](README.md) is generated. Run `python3 tools/parts_index.py`
 from the repository root after you add, remove, move or renumber a model, or
@@ -93,24 +94,24 @@ publishes them as STL files in its [appearance archive](https://github.com/Robop
 
 ## Checking the models
 
-From the repository root, pass the file you changed. This command checks
-the shoulder bracket and the chest assembly that uses it.
+Run the model check from the repository root on the file that you changed.
+This example checks the shoulder bracket and the chest assembly that uses
+it:
 
 ```sh
 python3 tools/check_parts.py cad/parts/cnc/RB000160_02.FCStd
 ```
 
-You can also pass an assembly directly. The checker recomputes the document
-and checks its links and joint references. For assemblies with active joints,
-it solves and compares the result with the saved placements. For the
-positioning layout it checks the sketches. Run it without arguments to
-check the whole library. It uses FreeCAD's installed Python modules through
+For a part, the check recomputes the model and tests that the result is a
+valid solid. For an assembly, it also tests the links and joint references,
+solves the joints and confirms that no part leaves its saved position.
+Without arguments, it checks the whole library. The script needs
 `freecadcmd` on your `PATH`.
 
-`python3 tools/parts_index.py --check` reports a catalog that is out of
-date, duplicate part numbers, missing cross-reference targets and broken
-assembly links to files or model objects. CI runs this check first, then opens
-the models in FreeCAD 1.1.4 and runs the full part and assembly check.
+A second check needs no FreeCAD. `python3 tools/parts_index.py --check`
+reports a catalog that is out of date, a part number that is used twice, a
+cross-reference row that points to a missing part and an assembly link to a
+missing file or object. CI runs both checks, with FreeCAD 1.1.4.
 
 ## Comparing a part with its original geometry
 
@@ -146,27 +147,27 @@ the result, `RB000155_01-mirror-master.step`, across the XY plane.
 
 ## Reproducing the assemblies
 
-Use the RoboParty and OpenSW revisions specified above and Python 3.13
-with `olefile==0.47`. Set `OPENSW` to the OpenSW checkout and `V2` to the upstream
-`modules/rpo_hardware/V2.0` directory. Run this command from the repository
-root to compare the five [FreeCAD assemblies](assemblies/README.md) with
-their SolidWorks files.
+`tools/import_assemblies.py` reads the five SolidWorks assemblies and either
+compares them with the [FreeCAD assemblies](assemblies/README.md) or rebuilds
+those. It needs the setup of the part comparison above: `V2`, Python 3.13
+with `olefile==0.47`, and the OpenSW checkout, here in `OPENSW`. Run it from
+the repository root.
 
 ```sh
 python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --check
 ```
 
-This checks the occurrence hierarchy and placements, mechanical mates,
-grounded components, circular pattern membership, layout geometry and
-embedded PCB packages. It uses `freecadcmd`.
+The comparison covers the parts and their positions, the mates, the grounded
+parts, the circular patterns, the layout geometry and the board packages. It
+needs `freecadcmd`.
 
-This command rebuilds all five documents in a separate directory.
+To rebuild the five documents in another directory, run:
 
 ```sh
 python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --output ../rebuilt-assemblies
 ```
 
-The importer uses the FreeCAD GUI to save the model tree and joint view
-providers. It compares the rebuilt documents with the source before writing
-them to the output directory. Their links point to this checkout's parts
-and components.
+The rebuild starts the FreeCAD GUI, because only the GUI saves the display
+data of the model tree and the joints. It compares the new documents with
+the source before it writes them. Their links point to the parts and
+components of this checkout.

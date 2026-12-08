@@ -1,8 +1,9 @@
 # FreeCAD assemblies
 
-These are the five subassembly and layout documents from the RoboParty
+These five documents come from RoboParty's
 [V2.0 SolidWorks project](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/01_SW_Project/roboto_origin_2.0).
-RoboParty's top-level robot assembly is still in the SolidWorks project.
+The project also has a top-level assembly of the whole robot, which is not
+converted.
 
 | Open in FreeCAD | Original SolidWorks file |
 | --- | --- |
@@ -12,48 +13,55 @@ RoboParty's top-level robot assembly is still in the SolidWorks project.
 | [Populated RBE board](RBE-Board-Assembly.FCStd) | `三合一(1).SLDASM` |
 | [Positioning layout](Positioning-Layout.FCStd) | `定位尺寸.SLDASM` |
 
+To compare the documents with the originals or to rebuild them, see
+[Reproducing the assemblies](../migration.md#reproducing-the-assemblies).
+
 ## Chest and arms
 
-Select a part occurrence in the model tree. **Linked Object** leads to its
-library model. **Source Occurrence** and **Source Configuration** identify
-the instance in SolidWorks. The [parts cross-reference](../solidworks-index.csv)
-records which library model corresponds to each source file.
+Each part in the model tree is a link to a library model. Select it and open
+the **Data** tab. **Linked Object** gives the model. **Source Occurrence** and
+**Source Configuration** give the same instance in SolidWorks. The
+[cross-reference](../solidworks-index.csv) maps SolidWorks files to library
+models.
 
-Expand **Joints** to inspect or edit a mate. For comparison with SolidWorks,
-the joint label retains the original mate number and its description retains
-the original component names. Recompute the document and use **Solve Assembly**
-in the Assembly workbench after editing a joint. Then run the
-[model check](../migration.md#checking-the-models). FreeCAD can report a
-successful solve after skipping a joint with a broken reference.
+The **Joints** group holds the SolidWorks mates. The label of a joint keeps
+the mate number, and its description keeps the SolidWorks component names.
+After you edit a joint, recompute the document and use **Solve Assembly** in
+the Assembly workbench. Then run the
+[model check](../migration.md#checking-the-models), because FreeCAD reports a
+successful solve even when it skips a joint with a broken reference.
 
-In the right arm, **Circular patterns** holds the five patterns that position
-the repeated screws. Move the seed or edit the pattern to move its copies.
-**Lock 1** fixes a motor to arm link 3. **Coincident 143** and
-**Concentric 211** are present but suppressed in FreeCAD because they constrain
-the same two occurrences already fixed by the lock. Twelve screws are mated
-only to other screws and one has no mate. Solving after dragging one of
-these screws can leave it away from its saved position.
+Some parts are not held by joints. They stay in their saved positions until
+you drag them. If you drag parts to try something, close the file without
+saving.
 
-The mirrored arm has one occurrence of link 2 (`RB000153_02-mirror`) and
-omits link 5 (`RB000179_01`), as in its SolidWorks file. Most of its movable
-parts can leave their saved positions. In particular, a group of nine
-occurrences, including a motor and links 2–4, has no connection to a
-grounded part. After a drag experiment, close the file without saving and
-reopen it to recover the stored pose.
+In the right arm:
+
+- **Circular patterns** holds five patterns of screws. Move the first screw
+  of a pattern or edit the pattern, and its copies follow.
+- **Lock 1** fixes a motor to arm link 3. **Coincident 143** and
+  **Concentric 211** are suppressed, because they constrain the same two
+  parts as the lock.
+- Eleven screws are mated only to other screws, and one screw has no mate.
+
+In the mirrored arm:
+
+- There is one link 2 (`RB000153_02-mirror`) and no link 5 (`RB000179_01`),
+  as in the SolidWorks file.
+- Most parts are not held by joints. A group of nine parts, including a motor
+  and links 2–4, has no connection to a grounded part.
 
 ## Board and positioning layout
 
-The populated board links to the shared [bare board](../components/electronics/RBE-Board-design.FCStd).
-Its electronic packages retain their original placements and subassembly
-hierarchy. Repeated packages share geometry in the **Package models** group.
-The [hardware notice](../NOTICE.md) covers the embedded third-party models.
+The populated board shows the RBE board with its electronic packages. The
+bare board is a link to the library model
+[RBE-Board-design](../components/electronics/RBE-Board-design.FCStd). The
+packages keep their original positions and grouping, and identical packages
+share one model in the **Package models** group. These models come from third
+parties: see the [hardware notice](../NOTICE.md).
 
-Use the positioning layout to measure distances between circle centres and
-offsets between sketch planes in the original design. It contains four
-editable sketches and a datum axis.
-Moving a sketch element in FreeCAD can change its relationship to the others.
-The original SolidWorks sketch dimensions and geometric constraints were not
-recovered.
-
-To compare these documents with the originals or regenerate them, see
-[Reproducing the assemblies](../migration.md#reproducing-the-assemblies).
+The positioning layout holds four sketches and a datum axis from the
+original design. Use it to measure distances between circle centres and
+offsets between the sketch planes. The SolidWorks dimensions and constraints
+could not be recovered, so moving one sketch element does not move the
+others.
