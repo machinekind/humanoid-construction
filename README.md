@@ -1,11 +1,12 @@
 # Czesio mechanical design
 
 Czesio is a humanoid robot based on the RoboParty ROBOTO_ORIGIN V2.0. This
-repository holds its mechanical design as FreeCAD models: the robot's parts,
-simplified models of purchased components and the calibration fixtures.
+repository holds its mechanical design in FreeCAD. It includes the chest and
+arm assemblies, the populated RBE board, a positioning layout, individual
+parts and calibration fixtures.
 
-The models give the shape of each part. Threads, tolerances, quantities and
-assembly steps are in RoboParty's drawings and manuals, linked below.
+Use RoboParty's drawings for threads and tolerances, its bills of materials
+for quantities and its assembly manual for the installation sequence.
 
 ## Getting started
 
@@ -17,8 +18,9 @@ git lfs install --local
 git lfs pull
 ```
 
-Find a part in the [catalog](cad/README.md) and open its `.FCStd` file in
-FreeCAD.
+Open a model from the [parts catalog](cad/README.md) or the
+[assembly index](cad/assemblies/README.md) in FreeCAD. Open assemblies from
+inside your clone so FreeCAD can find the parts they reference.
 
 ## Common tasks
 
