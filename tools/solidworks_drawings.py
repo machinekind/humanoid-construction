@@ -20,6 +20,8 @@ def strings(data):
 def graphic(item, data, at):
     result = asdict(item)
     result["kind"] = type(item).__name__
+    if item.couleur:
+        result["color"] = item.couleur
     if isinstance(item, drawing.Texte):
         for offset in (36, 40):
             entry = drawing._cstring(data, at + 8 + offset)
