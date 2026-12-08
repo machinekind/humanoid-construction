@@ -120,9 +120,17 @@ def component_features(doc, config, features):
         if i and new_class:
             handle += 1
         handles[handle] = name
-        record = config[a:end-4]
-        if i+1 < len(starts) and config[end-4:end-2] == b"_c":
-            record = record.removesuffix(b"\xff\xff\x01\x00\x14\x00moReferencePattern")
+        header_size = 4
+        if i+1 < len(starts) and config[end-22:end-2] == b"moReferencePattern_c":
+            header_size = 28  # New class header, class name and moNodeName_c reference.
+        record = config[a:end-header_size]
+        # Config-0 stores the resolved placement independently of the XML tree.
+        rotated = config[b+144]
+        rotation = struct.unpack_from("<9d", config, b+145) if rotated else (1,0,0, 0,1,0, 0,0,1)
+        translation = struct.unpack_from("<4d", config, b+145+72*rotated)
+        matrix = [*rotation[:3], 0, *rotation[3:6], 0, *rotation[6:], 0, *translation]
+        if rotated not in (0, 1) or any(abs(x-y) > 1e-8 for x, y in zip(matrix, occurrences[name]["transform"])):
+            raise ValueError(f"{name}: binary configuration and XML placements disagree")
         cfg = next(pos for pos, _, text in _strings(record) if text == occurrences[name]["config"])
         if struct.unpack_from("<H", record, cfg-6)[0]:
             fixed.append(name)
@@ -161,3 +169,60 @@ def read_robot(doc, streams):
         raise ValueError("Expected one mirror midplane")
     doc["mirror_plane"] = struct.unpack_from("<6d", features, features.index(tag) + len(tag))
 
+    # Both selected panel faces follow the two component-reference chains in
+    # the midplane feature. The evaluated frames are in assembly coordinates.
+    start, = [a for a, _, name in _strings(features) if name == "镜像面"]
+    end = next(a for a, _, name in _strings(features) if a > start and FEATURE_NAME.fullmatch(name))
+    record = features[start:end]
+    refs = [t for _, _, t in _strings(record) if t.startswith("RB000157_01_侧板横板-")]
+    if len(refs) != 2:
+        raise ValueError("Expected the two chest panel references of the mirror midplane")
+    doc["mirror_supports"] = [{"path": ["ATOM01胸椎装配体-1", ref], "kind": "plane",
+                               "frame": struct.unpack_from("<6d", record, offset)}
+                              for ref, offset in zip(refs, (2639, 4320))]
+
+
+def read_circular_edges(doc, folder, work):
+    """Retrieve actual part edges. A composite-curve selector can retain an earlier robot pose."""
+    from sldprt.carve import carve_sections
+    from sldprt.container import open_container
+    from sldprt.load import load_model
+
+    models = doc["models"]
+    required = defaultdict(set)
+    for mate in doc["mates"]:
+        for ref in mate["operands"]:
+            if ref["kind"] != "circle":
+                continue
+            model = models[doc["root"]]
+            for name in ref["path"]:
+                occ, = [o for o in model["occurrences"] if o["name"] == name]
+                model = models[occ["model"]]
+            required[model["file"]].add(ref["frame"][6])
+    files = {p.name.casefold(): p for p in folder.iterdir()}
+    circles = {}
+    for filename, radii in required.items():
+        if filename.casefold().endswith((".stp.sldprt", ".step.sldprt")):
+            # The design STEP itself is used in the native library.
+            continue
+        path = files[filename.casefold()]
+        def edges(model):
+            for edge in model.of_type("EDGE"):
+                curve = model.curve_of(edge)
+                if curve and curve.name == "CIRCLE":
+                    v = curve.values
+                    if any(abs(v["radius"]-r) < 1e-7 for r in radii):
+                        yield (*v["centre"], *v["normal"], v["radius"])
+        model = load_model(path)
+        matches = list(edges(model))
+        if not matches:
+            body_streams = [b for b in open_container(path).blobs if b.name.endswith("/LocalBodies")]
+            for blob in body_streams:
+                for region in carve_sections(blob.data):
+                    part = work / "robot-reference.x_b"
+                    part.write_bytes(region.data)
+                    matches.extend(edges(load_model(part)))
+        if not matches:
+            raise ValueError(f"{filename}: no source circular edges of the requested radii")
+        circles[filename] = list(dict.fromkeys(matches))
+    doc["circular_edges"] = circles

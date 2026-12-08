@@ -177,8 +177,9 @@ def read_sources(source, work, names):
         doc = read_tree(streams["swXmlContents/COMPINSTANCETREE"])
         doc["file"] = path.name
         if name == "Roboto":
-            from solidworks_robot import read_robot
+            from solidworks_robot import read_circular_edges, read_robot
             read_robot(doc, streams)
+            read_circular_edges(doc, path.parent, work)
         elif name in MECHANICAL:
             occurrences = {o["name"]: o for o in doc["models"][doc["root"]]["occurrences"]}
             doc["mates"] = read_mates(streams, occurrences, MECHANICAL[name][1])
