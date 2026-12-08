@@ -23,6 +23,11 @@ it was drawn:
   `RB000160_02`, the five `⌀3` and `⌀4` hole callouts on `RB000167_03`, and
   the three `15°` on `RB000179_01`.
 
+Four rim diameters measure an arc of the model directly: `37.50` on
+`RB000152_02` and `RB000179_01`, `⌀165` on `RB000159_02` and `⌀120` on
+`RB000167_03`. They are drawn as the diameter of that arc. RoboParty's
+drawings show them between two tangent lines.
+
 `RB000155_01-drawing` projects `RB000155_01-design`, because RoboParty's
 drawing shows the outline of the design part. Its rim radius
 `R28.50 −0.10/−0.20` is therefore a note: the released part `RB000155_01` has
@@ -36,9 +41,12 @@ this radius, and the design part does not.
    move to another edge and show the size of that edge, without an error.
    Select such a dimension and attach it again with
    **Repair Dimension References**.
-3. Move the arrows of the thread callouts whose holes moved, and correct the
+3. A rim diameter that reads `MISSING PROFILE` has lost its arc, because
+   your change cut or removed it. Repair it in the same way, and pick the
+   new arc on the model in the 3D view.
+4. Move the arrows of the thread callouts whose holes moved, and correct the
    text and limits that no longer apply.
-4. Save the drawing and run the
+5. Save the drawing and run the
    [model check](../migration.md#checking-the-models) on it.
 
 To compare the drawings with the SolidWorks originals or to rebuild them,

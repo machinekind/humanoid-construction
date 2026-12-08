@@ -110,8 +110,8 @@ For a part, the check recomputes the model and tests that the result is a
 valid solid. For an assembly, it also tests the links and joint references,
 solves the joints and confirms that no part leaves its saved position. For
 a drawing, it tests the link to the model, the views and that every
-dimension is attached to them. It cannot tell whether a dimension is on the
-edge that you intend.
+dimension is attached to them, and it reports a `MISSING PROFILE` dimension.
+It cannot tell whether a dimension is on the edge that you intend.
 Without arguments, it checks the whole library. The script needs
 `freecadcmd` on your `PATH`. In the [full robot](assemblies/README.md#full-robot),
 it also measures every SolidWorks mate, suppressed or not, before and after
