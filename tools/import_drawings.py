@@ -82,6 +82,17 @@ def main():
                 json.dumps(sheets, ensure_ascii=False), encoding="utf-8"
             )
             if args.check:
+                if not args.part:
+                    saved = {
+                        p.stem.removesuffix("-drawing")
+                        for p in (CAD / "drawings").glob("*-drawing.FCStd")
+                    }
+                    if saved != sheets.keys():
+                        missing = sorted(sheets.keys() - saved)
+                        extra = sorted(saved - sheets.keys())
+                        raise ValueError(
+                            f"Different sheet inventory: missing {missing}, extra {extra}"
+                        )
                 freecad(work, CAD / "drawings", True)
             else:
                 destination = args.output.resolve()
