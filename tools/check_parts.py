@@ -1,4 +1,4 @@
-"""Check FreeCAD parts and assemblies, including assemblies that use a selected part."""
+"""Check FreeCAD parts, assemblies and drawings, including those that use a selected part."""
 
 import argparse
 import importlib
@@ -35,7 +35,7 @@ App = freecad_module("FreeCAD")
 import Mesh
 import Part
 
-from parts_index import CAD, assembly_dependencies, assembly_files, model_files, model_properties, read_document
+from parts_index import CAD, assembly_dependencies, assembly_files, drawing_files, model_files, model_properties, read_document
 from prepare_solidworks import SOLIDWORKS_METHODS
 
 
@@ -194,12 +194,20 @@ def check_assembly(doc, assembly):
 def check_document(path, reference=None):
     tree = read_document(path)
     is_assembly = tree.find("Objects/Object[@type='Assembly::AssemblyObject']") is not None
+    is_drawing = tree.find("Objects/Object[@type='TechDraw::DrawPage']") is not None
+    if is_drawing:
+        freecad_module("TechDraw")
     if is_assembly:
         freecad_module("AssemblyApp")
         freecad_module("JointObject")
     previous = set(App.listDocuments())
     doc = App.openDocument(str(path))
     try:
+        if is_drawing:
+            from check_drawings import check_page
+            doc.recompute()
+            check_page(doc, path)
+            return
         if is_assembly:
             for assembly in doc.findObjects("Assembly::AssemblyObject"):
                 check_assembly(doc, assembly)
@@ -225,7 +233,7 @@ def check_document(path, reference=None):
 
 
 def files_to_check(selected, cad=CAD):
-    assemblies = assembly_files(cad)
+    assemblies = [*assembly_files(cad), *drawing_files(cad)]
     if not selected:
         return [*model_files(cad), *assemblies]
     paths = dict.fromkeys(path.resolve() for path in selected)
@@ -239,7 +247,7 @@ def files_to_check(selected, cad=CAD):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("parts", nargs="*", type=Path, help="FreeCAD files (default: all parts and assemblies)")
+    parser.add_argument("parts", nargs="*", type=Path, help="FreeCAD files (default: all library documents, assemblies and drawings)")
     parser.add_argument("--source", type=Path, help="upstream modules/rpo_hardware/V2.0 directory")
     parser.add_argument("--converted", type=Path, help="intermediates from prepare_solidworks.py")
     args = parser.parse_args(argv)
