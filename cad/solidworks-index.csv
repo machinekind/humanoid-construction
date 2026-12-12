@@ -60,7 +60,7 @@ m4x22.SLDPRT,Pin-4x22,Dowel identified in the kit BOM
 头下仅板材增高.step.SLDPRT,Head-Lower,Imported design STEP
 平头M4x12螺丝.SLDPRT,LowHead-M4x12,Simplified geometry
 平头M4x8螺丝.SLDPRT,LowHead-M4x8,Simplified geometry
-把手.SLDPRT,Carry-Handle-Envelope,Overall dimensions
+把手.SLDPRT,Carry-Handle-Envelope,Grip profile and counterbored mounting holes
 滚动轴承.SLDPRT,Bearing-130x165x18,Simplified geometry
 理线盖.SLDPRT,Cable-Guide-Cover,All three source bodies
 脚踝横滚连接件.SLDPRT,Ankle-Roll-design,SolidWorks design variant

@@ -128,7 +128,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 
 ### Panel
 
-- [Carry-Handle-Envelope — Metal carry handle envelope](components/panel/Carry-Handle-Envelope.FCStd)
+- [Carry-Handle-Envelope — Carry handle with recessed M6 seats](components/panel/Carry-Handle-Envelope.FCStd)
 - [GX16-Envelope — GX16 panel connector envelope](components/panel/GX16-Envelope.FCStd)
 - [LB16A-Envelope — LB16A-P11-E panel switch envelope](components/panel/LB16A-Envelope.FCStd)
 - [LB22SA2M1-Envelope — LB22SA2M1-M10 stop button envelope](components/panel/LB22SA2M1-Envelope.FCStd)

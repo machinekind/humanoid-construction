@@ -11,7 +11,7 @@ includes and omits. The RBE substrate records its STEP file in `Source`.
 | Bearings and universal joint cross | The bore of a bearing lies on the Z axis. The arms of the cross lie on the X and Y axes. |
 | Screws and dowel pins | The origin of a screw is under its head, and the shank points towards −Z. A dowel pin starts at the origin and extends towards +Z. |
 | Electronics | The RDK X5 has a `MountFrame` at one of its mounting holes. For the RBE board, see [RBE board fit](#rbe-board-fit). Allow room for connectors, cables and cooling. |
-| Panel fittings | The origin is at a bottom corner. The model gives the overall size only, so measure the real part before you design its cutout. |
+| Panel fittings | The origin is at a bottom corner. The handle includes the grip profile and two recessed M6 seats on 100 mm centres. The switches and charging socket show overall dimensions only. |
 
 ## Actuators
 
