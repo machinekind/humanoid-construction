@@ -67,6 +67,12 @@ RoboParty drew. To order a CNC part, use RoboParty's
 Its drawing gives threads and tolerances, and its BOM gives material and
 finish.
 
+For mass estimates, CNC bodies with a material specification use FreeCAD's
+standard 6061-T6, 7075-T6 and 1C45 cards at 2700, 2810 and 7800 kg/m³,
+respectively. These cards supply nominal densities. The purchasing grade
+comes from `MaterialSpecification`. The cards do not establish the temper
+or heat treatment of a supplied part.
+
 ## Adapting a part
 
 Git cannot merge `.FCStd` files. If two people change the same model, one of
