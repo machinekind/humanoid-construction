@@ -29,6 +29,13 @@ groove that omits the under-head radius. When designing a new seat, set
 the body tip to the first feature to check the full profile. Allow R0.2
 for M4 and M5 and R0.25 for M6.
 
+The same workbench supplies the ISO 7380-1 M4×8 button head
+(Ø7.6 × 2.2 mm) and ISO 8734 dowels for kit items 82 and 83
+(Ø4 × 18 and Ø4 × 22 mm). The button head uses the same removable
+groove for the ankle rod seats. Each pin starts at Z = 0 and points up.
+The `LowHead` screws retain their Ø8 × 1.2 mm mounting envelope.
+A DIN 7984 M4 head is 2.8 mm high and would change the available clearance.
+
 ## Actuators
 
 Link the housing (`Body`) and one output flange per drive. The
