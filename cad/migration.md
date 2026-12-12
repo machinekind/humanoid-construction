@@ -11,6 +11,11 @@ The robot uses the released CNC parts on both sides. A part number such as
 `RB000155_01` matches its manufacturing drawing. Suffixes `-design` and
 `-mirror` identify reference geometry from the original SolidWorks project.
 
+The [catalog](README.md#cnc) counts parts fitted to the robot. Use one
+`RB000152_02` elbow yoke per arm and two `RB000155_01` flanges per arm.
+Each foot uses `RB000161_01` with a rubber pad, as in steps 9–11 of the
+assembly manual. The separate `RB000165_01` sole plate is a reference.
+
 If you start from a filename in the SolidWorks project, the
 [cross-reference](solidworks-index.csv) gives the local part number. Its
 `relationship` column says how the model relates to the file: for example, a
