@@ -558,6 +558,8 @@ def selected_surface(ref):
 
 
 def check_robot_mates(doc, source, paths):
+    from robot_connections import describe
+
     by_label = {}
     for joint in doc.Joints.Group:
         if hasattr(joint, "JointType") and joint.Label2:
@@ -573,6 +575,7 @@ def check_robot_mates(doc, source, paths):
         bore_normals = []
         for joint in joints:
             require(joint.JointType == kind, f"{joint.Label}: mate type differs")
+            connectors = describe(joint).frames
             if kind == "Distance":
                 require(abs(joint.Distance.Value-distance) < 1e-7, f"{joint.Label}: distance differs")
             for i, (op, frame, role, target) in enumerate(zip(mate["operands"], frames, roles, expected), 1):
@@ -599,9 +602,9 @@ def check_robot_mates(doc, source, paths):
                         require(actual.kind == "plane" and same_plane(actual, frame), f"{joint.Label}: wrong face")
                     else:
                         require(actual.kind != "plane" and same_axis(actual, frame), f"{joint.Label}: wrong axis")
-                world = UtilsAssembly.getJcsGlobalPlc(getattr(joint, f"Placement{i}"), ref)
-                require((world.Base-target.Base).Length < 1e-5
-                        and world.Rotation.multVec(Z).dot(target.Rotation.multVec(Z)) > 1-1e-9,
+                connector = connectors[i-1]
+                require((connector.Base-target.Base).Length < 1e-5
+                        and connector.Rotation.multVec(Z).dot(target.Rotation.multVec(Z)) > 1-1e-9,
                         f"{joint.Label}: connector differs from the SolidWorks frame")
         if bore_normals:
             require(abs(bore_normals[0].dot(bore_normals[1])) < 1e-6, f"{mate['name']}: bore planes are parallel")

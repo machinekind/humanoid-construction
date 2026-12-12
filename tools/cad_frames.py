@@ -19,6 +19,12 @@ def in_source_frame(shape, part):
     return shape.transformed(source_frame(part).inverse().toMatrix())
 
 
+def robot_axes():
+    """Map the complete SolidWorks robot (up, right, forward) to forward, left, up."""
+    # Half a turn about the XZ bisector maps (x, y, z) to (z, -y, x).
+    return App.Placement(App.Vector(), App.Rotation(App.Vector(1, 0, 1), 180))
+
+
 def fit_model(view):
     """Look from the front left with the vertical axis upright."""
     # setCameraOrientation animates the transition. A save during that

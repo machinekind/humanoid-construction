@@ -38,7 +38,10 @@ def describe(joint):
             kind = "Line in plane"
         else:
             kind = "Plane"
-    frames = tuple(UtilsAssembly.getJcsGlobalPlc(getattr(joint, f"Placement{i}"), r)
+    # Native connectors include the outer assembly rotation. Occurrences,
+    # mirror planes and the source mate operands all use assembly coordinates.
+    local = joint.Document.Assembly.Placement.inverse()
+    frames = tuple(local * UtilsAssembly.getJcsGlobalPlc(getattr(joint, f"Placement{i}"), r)
                    for i, r in enumerate(refs, 1))
     return Mate(joint, kind, tuple(r[0] for r in refs), frames)
 
