@@ -35,3 +35,14 @@ The [RBE V2.0 assembly](../assemblies/RBE-Board-Assembly.FCStd) uses the
 holes are on an 87.084 × 49.208 mm pattern. Edit `Dimensions.CN2X` and
 `Dimensions.CN2Y` in the substrate to move the two XT60 drills and the
 linked connector together.
+
+## Designing an RDK X5 mount
+
+The [torso](../assemblies/Chest.FCStd) leaves the RDK X5 position open.
+Link the [board outline](electronics/RDK-X5-PCB.FCStd) into your design
+and move the link to try a location. Its `MountFrame` is at the first
+of four Ø2.5 mm holes on a 49 × 58 mm pattern. The board is 56 × 85 mm.
+Allow extra space for the connectors, cables and cooler.
+
+The [V4 adapter](../parts/printed/PCB-Adapter-V4.FCStd) is available
+separately as a reference.

@@ -126,6 +126,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 - [SHCS-M6x10 — Socket head screw M6 x 10](components/fasteners/SHCS-M6x10.FCStd)
 - [SHCS-M6x12 — Socket head screw M6 x 12](components/fasteners/SHCS-M6x12.FCStd)
 - [SHCS-M6x16 — Socket head screw M6 x 16](components/fasteners/SHCS-M6x16.FCStd)
+- [Standoff-M3x15 — Brass standoff, 15 mm body and 3 mm stud](components/fasteners/Standoff-M3x15.FCStd)
 
 ### Panel
 
