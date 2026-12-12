@@ -51,7 +51,7 @@ them must redo the work, so agree with the team before you start.
    and `Source` or `Reference` says where its geometry comes from. Imported
    parts keep the coordinate system of the original file, so the origin can
    lie outside the part.
-2. A correction keeps the file and the part number. If Czesio needs both
+2. A correction keeps the file and the part number. If you need both
    the RoboParty part and your version, use **Save As** to create a new file
    next to the original. Name the file and its `PartNumber` after the
    original, with a short suffix for the change, for example
