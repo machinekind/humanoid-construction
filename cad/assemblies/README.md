@@ -5,6 +5,7 @@
 | Open | What to edit |
 | --- | --- |
 | [RBE V2.0](RBE-Board-Assembly.FCStd) | PCB, connector positions and package envelopes |
+| [Torso](Chest.FCStd) | Shoulder drives, head, battery, controls and electronics tray |
 
 ## Imported assembly
 
