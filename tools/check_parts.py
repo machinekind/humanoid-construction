@@ -36,6 +36,7 @@ App = freecad_module("FreeCAD")
 import Mesh
 import Part
 
+from cad_frames import in_source_frame
 from parts_index import CAD, assembly_dependencies, assembly_files, drawing_files, model_files, model_properties, read_document
 from prepare_solidworks import SOLIDWORKS_METHODS
 
@@ -165,6 +166,7 @@ def check_rbe_connector(doc):
 
 def check_import(doc, reference):
     solids, sheets = reference
+    root = next(o for o in doc.Objects if hasattr(o, "PartNumber"))
     bases = [o for o in doc.Objects if o.Name.startswith("BaseGeometry") and o.TypeId == "PartDesign::Feature"]
     if len(bases) != len(solids):
         raise ValueError(f"{doc.Label}: source body count differs")
@@ -175,10 +177,11 @@ def check_import(doc, reference):
     if sheets is not None:
         pairs.append((surfaces, sheets))
     for obj, source in pairs:
-        compare_shapes(obj.Shape, source, f"{doc.Label}.{obj.Name}")
+        original = in_source_frame(obj.Shape, root)
+        compare_shapes(original, source, f"{doc.Label}.{obj.Name}")
         # A relocated hole can leave the area, volume and bounding box unchanged.
         if (getattr(obj.getParentGeoFeatureGroup(), "SourceElement", "").startswith("product:Board~")
-                and board_cylinders(obj.Shape) != board_cylinders(source)):
+                and board_cylinders(original) != board_cylinders(source)):
             raise ValueError(f"{doc.Label}: PCB hole positions or diameters differ from the source")
 
 

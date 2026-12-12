@@ -44,7 +44,7 @@ def root_links(assembly, source, index, library, directory):
         link.Label = f"{number} ({occ['number']})"
         source_property(link, "SourceOccurrence", occ["name"])
         source_property(link, "SourceConfiguration", occ["config"])
-        link.Placement = occurrence_placement(occ["transform"]) * library_frame(number)
+        link.Placement = occurrence_placement(occ["transform"]) * library_frame(number, obj)
         link.Visibility = occ["visible"]
         links[occ["name"]] = link
     App.setActiveDocument(assembly.Document.Name)
@@ -77,7 +77,7 @@ def component_paths(source, links, index, *, set_visibility=False):
         expected = occurrence_placement(occ["transform"])
         result[path] = Instance(root, prefix, target, world, model["file"], parent * expected)
         if model["part"] and (number := index.get(model["file"].casefold())):
-            expected = expected * library_frame(number)
+            expected = expected * library_frame(number, target)
         require(obj.Placement.isSame(expected, 1e-5), f"{'/'.join(path)}: local placement differs")
         if set_visibility and obj.Document == root.Document:
             obj.Visibility = occ["visible"]
