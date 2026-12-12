@@ -4,6 +4,18 @@ The models in this library were converted from RoboParty's SolidWorks and
 STEP files, at the revision in the [hardware notice](NOTICE.md). This page
 explains how to choose a model, change it and check the result.
 
+## Units
+
+Use **Standard (mm, kg, s, °)** for models and assemblies and **Metric
+small parts & CNC (mm, mm/min)** for TechDraw sheets. Both use millimetres.
+Set the document's **Unit System** when creating a file. The importers
+set it independently of the user's FreeCAD preferences.
+
+Enter joint angles in degrees. FreeCAD's rotation API also uses radians
+for some operations, including reading `Rotation.Angle`. Convert lengths
+and angles once at the interface with software that uses metres and
+radians, such as [ROS](https://www.ros.org/reps/rep-0103.html).
+
 ## Choosing a model
 
 Use the [assembly guide](assemblies/README.md) to find the working model.

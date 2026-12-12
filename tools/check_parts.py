@@ -336,6 +336,9 @@ def check_document(path, reference=None):
     previous = set(App.listDocuments())
     doc = App.openDocument(str(path))
     try:
+        expected_units = "Metric small parts & CNC (mm, mm/min)" if is_drawing else "Standard (mm, kg, s, °)"
+        if doc.UnitSystem != expected_units:
+            raise ValueError(f"{path}: expected {expected_units}, found {doc.UnitSystem}")
         if is_drawing:
             from check_drawings import check_page
             doc.recompute()
