@@ -126,10 +126,16 @@ def mounting_face(link, faces, operand, first_frame):
     if kind == "cone" and not any(face[1] == "cone" for face in faces):
         kind = "cylinder"
     if kind == "cylinder" and link.LinkedObject.PartNumber == "DM-J4340P-2EC":
-        motor = link.LinkedObject.Document
-        for sketch in (motor.OutputMount, motor.CaseFront, motor.CaseRear):
+        # A SolidWorks occurrence has a single rigid link to the housing.
+        # The flange's sketches are only reachable through a separate rotor
+        # link. Use the housing geometry and the original joint offset here.
+        for sketch in link.LinkedObject.Group:
+            if sketch.TypeId != "Sketcher::SketchObject":
+                continue
             for i, edge in enumerate(sketch.Shape.Edges, 1):
                 circle = edge.Curve
+                if not isinstance(circle, Part.Circle):
+                    continue
                 delta = point - circle.Center
                 distance = delta.cross(circle.Axis).Length
                 if distance < 0.001 and abs(normal.dot(circle.Axis)) > 1 - 1e-8:

@@ -129,7 +129,7 @@ def compare_shapes(actual, source, name):
             raise ValueError(f"{name}: {bound} differs from the source")
 
 
-def board_cylinders(shape):
+def vertical_cylinders(shape):
     """Return each vertical cylinder once, even when STEP splits its wall into two faces."""
     return {(round(s.Center.x, 5), round(s.Center.y, 5), round(s.Radius, 5))
             for face in shape.Faces if isinstance(s := face.Surface, Part.Cylinder)
@@ -151,8 +151,8 @@ def check_rbe_connector(doc):
     board, plug = boards[0], plugs[0]
     connector = plug.LinkedObject.Shape.copy()
     connector.Placement = placement(board).inverse() * placement(plug) * connector.Placement
-    pins = [(x, y) for x, y, r in board_cylinders(connector) if abs(r - 1.30) < 0.001]
-    holes = [(x, y) for x, y, r in board_cylinders(board.LinkedObject.Shape) if abs(r - 1.45) < 0.001]
+    pins = [(x, y) for x, y, r in vertical_cylinders(connector) if abs(r - 1.30) < 0.001]
+    holes = [(x, y) for x, y, r in vertical_cylinders(board.LinkedObject.Shape) if abs(r - 1.45) < 0.001]
     if substrate == "RBE-Board":
         # Check the footprint in the current design, including edits to the connector location.
         dimensions = board.LinkedObject.Document.Dimensions
@@ -181,7 +181,7 @@ def check_import(doc, reference):
         compare_shapes(original, source, f"{doc.Label}.{obj.Name}")
         # A relocated hole can leave the area, volume and bounding box unchanged.
         if (getattr(obj.getParentGeoFeatureGroup(), "SourceElement", "").startswith("product:Board~")
-                and board_cylinders(original) != board_cylinders(source)):
+                and vertical_cylinders(original) != vertical_cylinders(source)):
             raise ValueError(f"{doc.Label}: PCB hole positions or diameters differ from the source")
 
 
@@ -244,6 +244,26 @@ def mounting_frame(doc, name):
     if frame is None or frame.TypeId != "App::LocalCoordinateSystem":
         raise ValueError(f"{doc.Label}: missing {name}")
     return frame
+
+
+def check_drive(doc):
+    """A frame and its drill pattern must resolve through the same moving link."""
+    if mounting_frame(doc, "CaseFrame").getParentGeoFeatureGroup() != doc.Body:
+        raise ValueError(f"{doc.Label}: CaseFrame is not on the housing")
+    for prefix in ("", "Kit") if doc.getObject("KitRotor") else ("",):
+        body = doc.getObject(prefix + "Rotor")
+        frame = mounting_frame(doc, prefix + "OutputFrame")
+        sketch = doc.getObject(prefix + "OutputMount")
+        if not body or not sketch or any(o.getParentGeoFeatureGroup() != body for o in (frame, sketch)):
+            raise ValueError(f"{doc.Label}: {prefix} output references must belong to the flange")
+        if not frame.Placement.isIdentity() or not sketch.Placement.isSame(frame.Placement, 1e-6):
+            raise ValueError(f"{doc.Label}: {body.Label} output datum is off the mounting face")
+        holes = vertical_cylinders(body.Shape)
+        markers = {(round(c.Center.x, 5), round(c.Center.y, 5), round(c.Radius, 5))
+                   for c in sketch.Geometry if isinstance(c, Part.Circle)}
+        expected = 6 if doc.getObject("KitRotor") else 9
+        if len(markers) != expected or not markers.issubset(holes):
+            raise ValueError(f"{doc.Label}: {sketch.Name} does not match the output bores")
 
 
 def check_neutral_axes(robot):
@@ -407,9 +427,10 @@ def check_document(path, reference=None):
             raise ValueError(f"{path}: no solid part")
         for obj in roots:
             if hasattr(obj, "PartNumber"):
-                names = ("CaseFrame", "OutputFrame") if obj.PartNumber.startswith("DM-J") else ("MountFrame",)
-                for name in names:
-                    mounting_frame(doc, name)
+                if obj.PartNumber.startswith("DM-J"):
+                    check_drive(doc)
+                else:
+                    mounting_frame(doc, "MountFrame")
             shape = obj.Shape
             if (shape.isNull() or not shape.isValid() or not shape.Solids
                     or any(s.Volume <= 0 for s in shape.Solids)):
