@@ -15,7 +15,9 @@ The FreeCAD versions of RoboParty designs in this library are licensed under
   its saved SolidWorks position.
 - Modification, 2026-12-08: the drawings of the CNC parts converted to
   FreeCAD.
-- On 2026-12-12 the RBE model was updated using the
+- On 2026-12-12 the robot was rebuilt as jointed FreeCAD assemblies with
+  separate actuator outputs, articulated bearings and a revised arm link
+  drawing. The V4 adapter is a separate reference. The RBE model uses the
   [V2.0 production files](https://github.com/Roboparty/roboto_origin/tree/b5a13ed250d2a2da4342c362cc8519c5bb75a97f/V2.0/roboto_origin_pcb)
   for drill and component positions.
 
