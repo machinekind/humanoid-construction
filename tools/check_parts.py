@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+
 def freecad_module(name):
     try:
         return importlib.import_module(name)
@@ -127,6 +128,13 @@ def compare_shapes(actual, source, name):
             raise ValueError(f"{name}: {bound} differs from the source")
 
 
+def board_cylinders(shape):
+    """Return each vertical cylinder once, even when STEP splits its wall into two faces."""
+    return {(round(s.Center.x, 5), round(s.Center.y, 5), round(s.Radius, 5))
+            for face in shape.Faces if isinstance(s := face.Surface, Part.Cylinder)
+            and abs(s.Axis.z) > 1 - 1e-8}
+
+
 def check_import(doc, reference):
     solids, sheets = reference
     bases = [o for o in doc.Objects if o.Name.startswith("BaseGeometry") and o.TypeId == "PartDesign::Feature"]
@@ -140,6 +148,10 @@ def check_import(doc, reference):
         pairs.append((surfaces, sheets))
     for obj, source in pairs:
         compare_shapes(obj.Shape, source, f"{doc.Label}.{obj.Name}")
+        # A relocated hole can leave the area, volume and bounding box unchanged.
+        if (getattr(obj.getParentGeoFeatureGroup(), "SourceElement", "").startswith("product:Board~")
+                and board_cylinders(obj.Shape) != board_cylinders(source)):
+            raise ValueError(f"{doc.Label}: PCB hole positions or diameters differ from the source")
 
 
 def check_objects(doc):

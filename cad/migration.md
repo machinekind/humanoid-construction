@@ -146,8 +146,9 @@ python tools/check_parts.py --source "$V2" --converted /tmp/roboto-transfer
 ```
 
 The comparison looks only at the **Source geometry** feature of each model,
-so features that you added later do not affect it. To compare selected
-models, add their paths to the command.
+so features that you added later do not affect it. For the RBE substrates
+it also compares the hole centres and diameters with the respective STEP
+files. To compare selected models, add their paths to the command.
 
 `RB000155_01-mirror` is converted differently. Its SolidWorks file gave an
 invalid face, so the converter uses the unmirrored design part, after
