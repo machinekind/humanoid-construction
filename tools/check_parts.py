@@ -154,6 +154,7 @@ def check_rbe_connector(doc):
     pins = [(x, y) for x, y, r in vertical_cylinders(connector) if abs(r - 1.30) < 0.001]
     holes = [(x, y) for x, y, r in vertical_cylinders(board.LinkedObject.Shape) if abs(r - 1.45) < 0.001]
     if substrate == "RBE-Board":
+        check_rbe_sockets(doc, board, links)
         # Check the footprint in the current design, including edits to the connector location.
         dimensions = board.LinkedObject.Document.Dimensions
         x, y = dimensions.CN2X.Value, dimensions.CN2Y.Value
@@ -162,6 +163,36 @@ def check_rbe_connector(doc):
             raise ValueError(f"{doc.Label}: the drill pattern does not follow CN2")
     if len(pins) != 2 or len(holes) != 2 or any(math.dist(h, p) > 0.005 for h, p in zip(sorted(holes), sorted(pins))):
         raise ValueError(f"{doc.Label}: XT60 pins do not line up with the CN2 holes")
+
+
+def check_rbe_sockets(doc, board, links):
+    """Measure the four USB stakes and the seating planes in substrate coordinates."""
+    pcb = board.LinkedObject.Shape
+    top = pcb.optimalBoundingBox(False).ZMax
+    slots = vertical_cylinders(pcb)
+    offsets = {"USB1": 0, "CN3": 0.05, "U2": 0, "U3": 0, "U5": 0, "U6": 0}
+    for link in links:
+        ref = link.Label.split(" · ")[0]
+        if ref not in offsets:
+            continue
+        pose = board.Placement.inverse() * link.Placement
+        if abs(pose.Base.z - top - offsets.pop(ref)) > 0.001:
+            raise ValueError(f"{doc.Label}: {ref} is not seated on the PCB")
+        if ref == "USB1":
+            # The opening must face the board edge. A half turn can still fit the four slots.
+            if pose.Rotation.multVec(App.Vector(0, 1, 0)).y < 1 - 1e-6:
+                raise ValueError(f"{doc.Label}: USB1 faces into the board")
+            for x in (-4.32, 4.32):
+                for y in (0, -3.8):
+                    tab = pose.multVec(App.Vector(x, y, 0))
+                    for end in (-0.4, 0.4):
+                        if not any(math.dist((tab.x, tab.y + end, 0.35), slot) < 0.005 for slot in slots):
+                            raise ValueError(f"{doc.Label}: missing slot under USB1 tab at {tab}")
+        shape = link.LinkedObject.Shape.transformed(pose.toMatrix())
+        if sum(abs(s.Volume) for s in shape.common(pcb).Solids) > 0.0001:
+            raise ValueError(f"{doc.Label}: {ref} intersects the PCB")
+    if offsets:
+        raise ValueError(f"{doc.Label}: missing board connectors {sorted(offsets)}")
 
 
 def check_import(doc, reference):
