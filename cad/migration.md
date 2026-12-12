@@ -6,15 +6,10 @@ explains how to choose a model, change it and check the result.
 
 ## Choosing a model
 
-RoboParty's design files and production files do not always agree, so some
-parts have more than one model. The suffix of the part number tells them
-apart.
-
-| Part number | What the model is | When to use it |
-| --- | --- | --- |
-| No suffix, as in `RB000155_01` | The part as released for manufacturing. The CNC parts come from the STEP files in `A2_cnc_atom01_送加`. | You work from a RoboParty drawing. The part number is the drawing number. |
-| `-design` | The part as drawn in the SolidWorks project. It is kept only where it differs from the released part. `Ankle-Roll-design` is the design variant of `RB000163_01`. | You need a fit or a position from the SolidWorks assembly. |
-| `-mirror` | A mirrored arm link from the SolidWorks project. The suffix is ours. RoboParty has no production files for mirrored links: the CNC bill of materials (BOM) has one entry for each arm link, and the drawings of arm links 1–4 each call for four pieces. `RB000155_01-mirror` mirrors the `-design` variant. | As for `-design`. There is no drawing to order these parts from. |
+Use the [assembly guide](assemblies/README.md) to find the working model.
+The robot uses the released CNC parts on both sides. A part number such as
+`RB000155_01` matches its manufacturing drawing. Suffixes `-design` and
+`-mirror` identify reference geometry from the original SolidWorks project.
 
 If you start from a filename in the SolidWorks project, the
 [cross-reference](solidworks-index.csv) gives the local part number. Its
