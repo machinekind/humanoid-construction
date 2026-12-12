@@ -12,7 +12,7 @@ the midpoint of the two feet as the span changes.
 
 | Component | Origin and mounting geometry |
 | --- | --- |
-| Damiao actuators | `CaseFrame` marks the housing and `OutputFrame` the rotating output. The bolt patterns are in hidden sketches. Each sketch label gives the thread size and depth. |
+| Damiao actuators | `CaseFrame` belongs to the housing. Use `Rotor.OutputFrame` and `Rotor.OutputMount` on the rotating flange, or `KitRotor.KitOutputFrame` and `KitRotor.KitOutputMount` on the kit flange. Each sketch label gives the thread size and depth. |
 | Bearings and universal joint cross | The bore of a bearing lies on the Z axis. The arms of the cross lie on the X and Y axes. |
 | Screws and dowel pins | The origin of a screw is under its head, and the shank points towards −Z. A dowel pin starts at the origin and extends towards +Z. |
 | Electronics | The RDK X5 has a `MountFrame` at one of its mounting holes. For the RBE board, see [RBE board fit](#rbe-board-fit). Allow room for connectors, cables and cooling. |

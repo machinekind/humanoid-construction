@@ -32,8 +32,8 @@ Directional parts open in their neutral orientation. A part used on both
 sides takes one representative pose, usually the right side. Each link
 places it on its own seat. Use the hidden `MountFrame` to locate a part
 or fixture. Its Z axis can follow a bore even when that bore is horizontal.
-For a drive, choose `CaseFrame` or `OutputFrame` according to which side
-of the joint carries the new part.
+For a drive, use `CaseFrame` on the case link. On the moving side, select
+`OutputFrame` or `KitOutputFrame` through the installed flange link.
 
 On a reoriented import, `Body.SourceFrame` maps original points into the
 working part. To replace the source solid, apply this placement once to
