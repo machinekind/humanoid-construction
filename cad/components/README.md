@@ -16,7 +16,18 @@ the midpoint of the two feet as the span changes.
 | Bearings and universal joint cross | The bore of a bearing lies on the Z axis. The arms of the cross lie on the X and Y axes. |
 | Screws and dowel pins | The origin of a screw is under its head, and the shank points towards −Z. A dowel pin starts at the origin and extends towards +Z. |
 | Electronics | The RDK X5 has a `MountFrame` at one of its mounting holes. For the RBE board, see [RBE board fit](#rbe-board-fit). Allow room for connectors, cables and cooling. |
-| Panel fittings | The origin is at a bottom corner. The handle includes the grip profile and two recessed M6 seats on 100 mm centres. The switches and charging socket show overall dimensions only. |
+| Panel fittings | Use `MountFrame` on the outer face of the rear plate. The handle includes the grip profile and two recessed M6 seats on 100 mm centres. |
+
+The switch and socket profiles follow the stepped envelopes in the
+RoboParty display meshes. The barrels use the tap drill diameter through
+the 6 mm plate. Use the [rear plate drawing](../drawings/RB000170_02-drawing.FCStd)
+for the M22×1.5 and M16×1 threads. In the torso, the stop button's
+**Clocking** angle turns its contact block around the panel axis.
+At 18° the block clears the battery by 0.35 mm and the closest M3 screw
+by 0.23 mm in the nominal model. The printed [carrier](../parts/printed/PCB-Carrier.FCStd)
+has a local recess for the retaining key. Set the body's **Tip** to
+`BaseGeometry` to see the released shape before `KeyRelief`.
+Allow for tolerances and wire terminals when adapting this fit.
 
 ## Fasteners
 

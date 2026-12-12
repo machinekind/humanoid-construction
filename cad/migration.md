@@ -196,7 +196,7 @@ For comparison with that import, use these mounting references in the
 | Arms | Both arms use the same production links and six sets of six M3×16 screws per arm. The import follows the 14 mm shank in the source file. |
 | Knee | Locate the ten screws from the thigh counterbores. The two stops take M4×14 and the other eight seats take M4×8. |
 | Ankle | Locate each rod by the centres of its two spherical bearings. The centre distances are 180 mm and 110 mm. Check the [output flange](components/README.md#actuators) separately for boss clearance. |
-| Electronics tray | Use the [RBE V2.0 drill and connector pattern](components/README.md#rbe-board-fit) on the [production carrier](parts/printed/PCB-Carrier.FCStd). |
+| Electronics tray | Use the [RBE V2.0 drill and connector pattern](components/README.md#rbe-board-fit) on the [carrier](parts/printed/PCB-Carrier.FCStd) with clearance for the stop button key. |
 
 The working assemblies are maintained directly in FreeCAD. To inspect an
 original SolidWorks assembly, use the same source checkout as for the part

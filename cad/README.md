@@ -62,7 +62,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 - [Head-Upper — Upper head cover](parts/printed/Head-Upper.FCStd)
 - [PCB-Adapter-V4 — PCB adapter v4](parts/printed/PCB-Adapter-V4.FCStd)
 - [PCB-Adapter-design — PCB adapter, design version](parts/printed/PCB-Adapter-design.FCStd)
-- [PCB-Carrier — PCB carrier, manufacturing version](parts/printed/PCB-Carrier.FCStd)
+- [PCB-Carrier — PCB carrier with stop button clearance](parts/printed/PCB-Carrier.FCStd)
 - [PCB-Carrier-design — PCB carrier, design version](parts/printed/PCB-Carrier-design.FCStd)
 
 ## Calibration fixtures
