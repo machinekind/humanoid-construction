@@ -48,6 +48,14 @@ axis. Keep this attribution with redistributed copies. The licence does
 not permit distributing an adapted bearing. The source SHA-256 is stored
 on the body.
 
+The [waist bearing](components/bearings/Bearing-130x165x18.FCStd) uses
+the [BOLTSFC single-row radial bearing generator](https://github.com/boltsparts/BOLTSFC/blob/fab82338f1f6eb24813c8db9b4ed8698ff3e21d7/BOLTS/freecad/bearings/bearings.py)
+with the kit's 130 × 165 × 18 mm dimensions and an open
+[6826 profile](https://www.nsk.com/engineering/6826-apn.html). The generator
+is LGPL-2.1-or-later. The generated FreeCAD geometry, with the raceway
+shoulders cleared 0.01 mm beyond the ball sweep, is distributed under
+CERN-OHL-W-2.0. The rolling elements and internal clearance are schematic.
+
 ## Local supplier references
 
 The [import macro](components/README.md#local-supplier-models) reads the
