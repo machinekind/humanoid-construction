@@ -5,6 +5,12 @@ the **Data** tab. Under **Component reference**, `Reference` gives the source
 of the dimensions, `Frame` the origin and axes, and `Scope` what the model
 includes and omits. The RBE substrate records its STEP file in `Source`.
 
+Check `Representation` before editing. A `parametric` model has editable
+construction features. A `library` model is a fixed copy of a generated
+size, and `supplier` identifies a preserved manufacturer solid. On a
+`library-with-features` model only the operations after the copied solid
+are editable. Use another library size to change the underlying hardware.
+
 Show `MountFrame` in the tree to locate a component. Shared hardware has
 one local frame. Orient each instance with its link. The frame on a panel
 fitting follows the axis at the panel plane, and the handle frame follows
