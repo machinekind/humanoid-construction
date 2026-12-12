@@ -35,7 +35,7 @@ them must redo the work, so agree with the team before you start.
    and `Source` or `Reference` says where its geometry comes from. Imported
    parts keep the coordinate system of the original file, so the origin can
    lie outside the part.
-2. A correction keeps the file and the part number. If Czesio needs both
+2. A correction keeps the file and the part number. If you need both
    the RoboParty part and your version, use **Save As** to create a new file
    next to the original. Name the file and its `PartNumber` after the
    original, with a short suffix for the change, for example
@@ -47,12 +47,8 @@ them must redo the work, so agree with the team before you start.
    model is parametric: edit its sketches and feature dimensions. Before you
    change a carrier for the RBE board, read
    [RBE board fit](components/README.md#rbe-board-fit).
-4. Recompute and save the model, then run the [model check](#checking-the-models)
-   on it. The check also opens the assemblies that use the part, because a
-   new feature can remove or renumber a face that a joint refers to. If it
-   reports a broken reference, open that assembly, edit the named joint and
-   select the face or axis again. Then solve, inspect the fit, save and
-   repeat the check.
+4. Recompute and save. Check the fit and joint axes in the assemblies
+   that use the part. For repeatable checks, see [Checking the models](#checking-the-models).
 5. If the part has a drawing, update it: see
    [After you change a model](drawings/README.md#after-you-change-a-model).
 

@@ -18,3 +18,22 @@ Left and right are the robot’s own.
 Each limb moves as a unit in the robot. To bend an elbow, open the arm,
 switch to the **Assembly** workbench and double-click the assembly in the
 tree. Drag a face of **Elbow clevis** in the 3D view.
+
+Recompute the robot to see changes in a limb. Saving the limb stores its
+pose for every assembly using it.
+
+## Fit a new part
+
+1. Open the relevant [part](../README.md) and add features after the
+   imported solid. For a separate design, [make a copy](../migration.md#adapting-a-part)
+   and change the **Linked Object** of the intended occurrence.
+2. Put a fixed attachment in the **Part** group that carries it. Use the
+   link’s **Seat** offset where present, or **Placement** for an independent
+   link. A motor case and its output flange belong to different groups.
+3. For a moving attachment, create a separate group and connect it with
+   a joint. The joint offsets locate the axis in each group’s frame.
+   Recompute and check the motion.
+
+Use the [mounting references](../components/README.md) when designing
+around a purchased part. The solver enforces joint geometry. Inspect
+clearances separately, including the space for cables and tools.

@@ -5,7 +5,7 @@ The FreeCAD versions of RoboParty designs in this library are licensed under
 [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt).
 
 - Original source location: <https://github.com/Roboparty/rpo_hardware>
-- Revision used by Czesio: [roboto_origin at d94afba45ef029c5f77a268751ee638cc64c84d0](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0).
+- Mechanical source revision: [roboto_origin at d94afba45ef029c5f77a268751ee638cc64c84d0](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0).
 - Modified source location: <https://github.com/machinekind/humanoid-construction>
 - Modification, 2026-12-07: individual parts converted to FreeCAD and
   simplified component models created.
@@ -15,7 +15,9 @@ The FreeCAD versions of RoboParty designs in this library are licensed under
   its saved SolidWorks position.
 - Modification, 2026-12-08: the drawings of the CNC parts converted to
   FreeCAD.
-- On 2026-12-12 the RBE model was updated using the
+- On 2026-12-12 the robot was rebuilt as jointed FreeCAD assemblies with
+  separate actuator outputs, articulated bearings, a V4 electronics adapter
+  and a revised arm link drawing. The RBE model uses the
   [V2.0 production files](https://github.com/Roboparty/roboto_origin/tree/b5a13ed250d2a2da4342c362cc8519c5bb75a97f/V2.0/roboto_origin_pcb)
   for drill and component positions.
 
