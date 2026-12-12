@@ -200,6 +200,42 @@ def check_objects(doc):
             raise ValueError(f"{doc.Label}: {obj.Label}: {obj.getStatusString()}")
 
 
+SCREWS = ("SHCS-", "Button-", "LowHead-")
+
+
+def check_mount_clearances(assembly, links):
+    """Test mating surfaces with nominal bores. CNC tap drills intentionally overlap plain shanks."""
+    interfaces = (
+        (("Rotor", "KitRotor"), ("RB00", *SCREWS)),
+        (("Cable-Guide-Cover",), ("DM-J", *SCREWS)),
+        (("LowHead-",), ("DM-J",)),
+        (("Head-Upper",), ("Head-Lower",)),
+        (("Carry-Handle-Envelope",), ("SHCS-",)),
+    )
+    prefixes = tuple(prefix for pair in interfaces for side in pair for prefix in side)
+    parts = []
+    for link in links:
+        target = link.LinkedObject
+        number = getattr(target, "PartNumber", target.Name)
+        if not number.startswith(prefixes):
+            continue
+        # Link.Shape includes the link's own placement, but not its moving group.
+        shape = link.Shape.copy()
+        shape.Placement = link.getParentGeoFeatureGroup().getGlobalPlacement() * shape.Placement
+        parts.append((link.Label, number, shape, shape.BoundBox))
+
+    for left, right in interfaces:
+        for name, number, shape, box in parts:
+            if not number.startswith(left):
+                continue
+            for other, code, solid, bounds in parts:
+                if not code.startswith(right) or not box.intersect(bounds):
+                    continue
+                overlap = sum(abs(s.Volume) for s in shape.common(solid).Solids)
+                if overlap > 0.001:
+                    raise ValueError(f"{assembly.Label}: {name} and {other} overlap by {overlap:.3f} mm³")
+
+
 def check_mounts(assembly, links):
     """Check the moving groups and the installed fasteners in a native assembly."""
     members = [o for o in assembly.Group if o.TypeId in ("App::Part", "App::Link", "Assembly::AssemblyLink")]
@@ -214,7 +250,7 @@ def check_mounts(assembly, links):
         if parent is None:
             raise ValueError(f"{assembly.Label}: {link.Label} is outside the assembly")
         number = getattr(link.LinkedObject, "PartNumber", "")
-        if not number.startswith(("SHCS-", "Button-", "LowHead-")):
+        if not number.startswith(SCREWS):
             continue
         # A screw's local origin is the centre of its under-head bearing face.
         seat = tuple(round(v, 4) for v in parent.getGlobalPlacement().multVec(link.Placement.Base))
@@ -235,6 +271,7 @@ def check_assembly(doc, assembly):
     joints = doc.getObject("Joints")
     if not hasattr(assembly, "Source"):
         check_mounts(assembly, links)
+        check_mount_clearances(assembly, links)
     robot_mounts = joints and any("SourceMates" in j.PropertiesList for j in joints.Group)
     if robot_mounts:
         from check_robot_joints import check_residuals, recompute_patterns

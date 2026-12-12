@@ -113,9 +113,11 @@ a drawing, it tests the link to the model, the views and that every
 dimension is attached to them, and it reports a `MISSING PROFILE` dimension.
 It cannot tell whether a dimension is on the edge that you intend.
 Without arguments, it checks the whole library. The script needs
-`freecadcmd` on your `PATH`. In the [full robot](assemblies/README.md#full-robot),
-it also measures every SolidWorks mate, suppressed or not, before and after
-the solve.
+`freecadcmd` on your `PATH`. The check follows active joints to the
+grounded group and checks the RBE V2.0 connector against the drill
+pattern. It tests selected clearances at the drive flanges, cable
+guides, carry handle and head covers in the saved pose. Check the
+full motion of new parts separately.
 
 A second check needs no FreeCAD. `python3 tools/parts_index.py --check`
 reports a catalog that is out of date, a part number that is used twice, a
