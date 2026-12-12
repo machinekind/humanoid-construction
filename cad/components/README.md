@@ -28,8 +28,8 @@ set **Linked Object** to the `Body` of the other size. The head stays
 seated. To generate another size, turn **Thread** off and keep the
 under-head plane at Z = 0.
 
-Some holes have a sharp edge at the screw seat. The M4×8, M4×10, M5×10,
-M5×12, M5×16 and [M6×10](fasteners/SHCS-M6x10.FCStd) bodies end in a
+Some holes have a sharp edge at the screw seat. The M4×6, M4×8, M4×10,
+M5×8, M5×10, M5×12, M5×16 and [M6×10](fasteners/SHCS-M6x10.FCStd) bodies end in a
 groove that omits the under-head radius. When designing a new seat, set
 the body tip to the first feature to check the full profile. Allow R0.2
 for M4 and M5 and R0.25 for M6.
@@ -54,6 +54,14 @@ The [16 × 40 cross](bearings/Cross-16x40.FCStd) shows the two trunnion
 axes and omits the caps and retaining rings.
 
 ## Actuators
+
+The [J10010L drawing](https://github.com/dmBots/DM-J10010L-2EC/blob/8cb9a8878504b0ef120d860c2606ef676dc93e66/drawings/2d/dm-j10010l-2ec-2D%E5%B0%BA%E5%AF%B8%E5%9B%BE.pdf)
+specifies 5 mm of thread on both M4 case faces and on the M5 output.
+The plain bore in the STEP extends beyond the thread. Measure screw
+reach from the mating face. The working assembly uses 4 mm at the waist
+and hip cases, 3.5 mm at the hip outputs and 4.5 mm at the knee outputs.
+These are nominal dimensions for fit checks. Verify thread engagement
+and clamp load for the intended joint before manufacture.
 
 Link the housing (`Body`) and one output flange per drive. The
 [DM-J4340P-2EC](actuators/DM-J4340P-2EC.FCStd) offers two flange bodies.
