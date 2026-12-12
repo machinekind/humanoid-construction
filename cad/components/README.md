@@ -89,6 +89,11 @@ two XT60 drills and the linked connector together. For a variant, replace
 the **Linked Object** of the bare board with the copied substrate's
 `Body`. The connector reads the dimensions through that link.
 
+The XT60 body comes from the mechanical PCB STEP. The mounted version
+uses the straight portion of each slot as an envelope for the compressed
+spring tabs. The package library also holds `XT60Free` with the original
+tabs for checking insertion. The model does not simulate spring force.
+
 ## Designing an RDK X5 mount
 
 The [torso](../assemblies/Chest.FCStd) leaves the RDK X5 position open.
