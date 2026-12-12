@@ -140,6 +140,7 @@ def build(number, revision, url, digest, populate):
     doc = App.newDocument("SupplierModel")
     name = doc.Name
     try:
+        doc.UnitSystem = "Standard (mm, kg, s, °)"
         body = doc.addObject("App::Part", "Body")
         body.Label = f"{number} · {revision}"
         for key, value in (("PartNumber", number), ("Reference", url), ("Revision", revision),

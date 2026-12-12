@@ -351,6 +351,7 @@ def build(path, source, work, index, library):
     titles = {"Roboto": "RoboParty ROBOTO_ORIGIN V2.0", BOARD: "RBE board assembly", LAYOUT: "Positioning layout",
               "Right-Arm": "Right arm", "Mirrored-Arm": "Mirrored arm", "Chest": "Chest"}
     doc = App.newDocument(path.stem.replace("-", ""))
+    doc.UnitSystem = "Standard (mm, kg, s, °)"
     doc.Label = titles[path.stem]
     assembly = doc.addObject("Assembly::AssemblyObject", "Assembly")
     assembly.Label = doc.Label
