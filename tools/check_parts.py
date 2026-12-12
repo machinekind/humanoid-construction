@@ -129,6 +129,23 @@ def compare_shapes(actual, source, name):
             raise ValueError(f"{name}: {bound} differs from the source")
 
 
+def check_source_frame(actual, source, name):
+    """Detect a reversed part even when its envelope and volume are symmetric."""
+    if source.ShapeType == "Solid" and (actual.Solids[0].CenterOfMass - source.CenterOfMass).Length > 0.005:
+        raise ValueError(f"{name}: centre of mass differs in the source frame")
+
+    def points(shape):
+        return {tuple(round(x, 5) for x in v.Point) for v in shape.Vertexes}
+
+    # Most vertices match exactly after rounding. Keep the same 5 µm tolerance
+    # as the envelope check for points that straddle a rounding boundary.
+    a, b = points(actual), points(source)
+    for left, right in ((a, b), (b, a)):
+        for point in left - right:
+            if not any(math.dist(point, other) <= 0.005 for other in right):
+                raise ValueError(f"{name}: vertex {point} differs in the source frame")
+
+
 def vertical_cylinders(shape):
     """Return each vertical cylinder once, even when STEP splits its wall into two faces."""
     return {(round(s.Center.x, 5), round(s.Center.y, 5), round(s.Radius, 5))
@@ -221,7 +238,9 @@ def check_import(doc, reference):
         pairs.append((surfaces, sheets))
     for obj, source in pairs:
         original = in_source_frame(obj.Shape, root)
-        compare_shapes(original, source, f"{doc.Label}.{obj.Name}")
+        name = f"{doc.Label}.{obj.Name}"
+        compare_shapes(original, source, name)
+        check_source_frame(original, source, name)
         # A relocated hole can leave the area, volume and bounding box unchanged.
         if (getattr(obj.getParentGeoFeatureGroup(), "SourceElement", "").startswith("product:Board~")
                 and vertical_cylinders(original) != vertical_cylinders(source)):
