@@ -86,7 +86,7 @@
 
 <div class="box en">
   <span class="tag">Purpose of this page</span>
-  <p>This is the knowledge base for commissioning a brand‑new DAMIAO (达妙) joint motor: wiring it up, establishing serial/CAN communication with the vendor tool <strong>DM_Motor_Tool</strong>, running encoder and parameter calibration, assigning CAN IDs, saving the mechanical zero, and (if needed) updating firmware. The procedure was written by the original authors for the <strong>DM‑J4340P‑2EC (48 V)</strong>, firmware <code>6117</code>, DM_Motor_Tool <code>v1.8.0.1</code>. It applies to other DAMIAO motors with the caveats noted in each section.</p>
+  <p>This is the knowledge base for commissioning a brand‑new DAMIAO (达妙) joint motor: wiring it up, establishing serial/CAN communication with the vendor tool <strong>DM_Motor_Tool</strong>, running encoder and parameter calibration, assigning CAN IDs, saving the mechanical zero, and (if needed) updating firmware. The procedure was written by the original authors for the <strong>DM‑J4340P‑2EC (48 V)</strong>, firmware <code>6117</code>, DM_Motor_Tool <code>v1.8.0.1</code>. The screenshots and collapsible Chinese excerpts record that particular setup. Check the motor label, manual and actual settings before using the examples.</p>
 </div>
 
 <nav class="toc">
@@ -109,9 +109,9 @@
   <tr><td>Motor used in the source doc</td><td>DM‑J4340P‑2EC, rated <strong>DC 48 V</strong></td></tr>
   <tr><td>Vendor tool</td><td>DM_Motor_Tool <strong>v1.8.0.1</strong> (Windows). Source: <a href="https://gitee.com/kit-miao/dm-tools">gitee.com/kit-miao/dm-tools</a></td></tr>
   <tr><td>Firmware repository</td><td><a href="https://gitee.com/kit-miao/motor-firmware">gitee.com/kit-miao/motor-firmware</a></td></tr>
-  <tr><td>PC interface</td><td>USB‑to‑CAN adapter (vendor one); serial port settings <code>921600 baud, 8 data bits, no parity, 1 stop bit</code></td></tr>
-  <tr><td>Power</td><td>XT30 connector, adjustable bench PSU, <strong>current limit ≈ 3 A</strong>, never above rated voltage</td></tr>
-  <tr><td>CAN wiring</td><td>H↔H, L↔L. Default CAN bus speed shown in tool: 1000 kbps</td></tr>
+  <tr><td>Serial setup</td><td>GH1.25, 3-pin UART. The example uses <code>921600 baud, 8 data bits, no parity, 1 stop bit</code>.</td></tr>
+  <tr><td>Power</td><td>XT30 (2+2). Check the nameplate and set the bench supply voltage and current limit for this unit.</td></tr>
+  <tr><td>CAN</td><td>The two signal contacts on XT30 (2+2) carry CAN_H and CAN_L. The tool shows 1000 kbit/s in this example.</td></tr>
   <tr><td>ID rule</td><td><code>Master ID = Slave ID + 0x10</code>. Factory default Slave ID <code>0x01</code> (so Master <code>0x11</code>)</td></tr>
   <tr><td>LED meaning</td><td>Red = powered, disabled. Green = enabled (motor energised)</td></tr>
   <tr><td>Firmware naming</td><td>Version <code>6117</code> = model code <code>61</code> (DM‑J4340P‑2EC) + iteration <code>17</code>. Only flash files whose first two digits match the motor’s current firmware.</td></tr>
@@ -152,16 +152,17 @@
 <h3 id="s12">1.2 Hardware connection</h3>
 <div class="box en">
   <span class="tag">Context (EN)</span>
-  <p>The motor has two connectors: an <strong>XT30</strong> for DC power and a small signal connector carrying <strong>CAN H / CAN L</strong>. During bench commissioning the motor is powered from an adjustable lab PSU with the current limit engaged, so that a miswire or a short cannot deliver destructive current. The DM‑J4340P‑2EC is a 48 V motor; other DAMIAO motors are 24 V, so always read the label. Reverse power polarity or hot‑plugging under power can carbonise the connector and destroy the driver MCU, which the vendor considers unrepairable.</p>
+  <p>The <a href="https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf#page=3">DM-J4340P-2EC manual, p. 3</a> shows the two interfaces. The <strong>XT30 (2+2)</strong> cable carries DC power and both CAN lines. The three-pin <strong>GH1.25</strong> cable connects the debug UART to the serial adapter. Use UART for the startup banner and CAN for motor feedback.</p>
+  <p>Disconnect power before wiring. Check the supply polarity and identify the contacts from the connector drawing. The <a href="https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf#page=11">ratings table</a> lists both 24 V and 48 V units. The photograph and the 3 A bench setting in the original notes apply to one setup only. Secure the housing to a fixture before calibration and leave the unloaded output clear.</p>
 </div>
 <div class="box pl">
   <span class="tag">Instrukcja (PL)</span>
   <ol>
     <li><strong>Dane:</strong> podłącz adapter USB‑CAN do komputera.</li>
-    <li><strong>Zasilanie:</strong> podłącz zasilacz do złącza XT30 silnika.
-      <div class="box warn" style="margin:6px 0"><strong>⚠️ Zdecydowanie zalecane:</strong> na etapie uruchamiania używaj regulowanego zasilacza laboratoryjnego z <strong>włączonym ograniczeniem prądu</strong>, żeby zwarcie nie uszkodziło silnika.</div>
+    <li><strong>Zasilanie:</strong> podłącz zasilacz do złącza XT30 (2+2) silnika.
+      <div class="box warn" style="margin:6px 0"><strong>⚠️ Zdecydowanie zalecane:</strong> na etapie uruchamiania używaj regulowanego zasilacza laboratoryjnego z <strong>włączonym ograniczeniem prądu</strong>.</div>
     </li>
-    <li><strong>Napięcie:</strong> sprawdź napięcie znamionowe na etykiecie silnika (DM‑J4340P‑2EC: <strong>48 V</strong>). Nigdy nie przekraczaj napięcia znamionowego. Zalecane ograniczenie prądu: <strong>3 A</strong>.</li>
+    <li><strong>Napięcie:</strong> sprawdź napięcie znamionowe na etykiecie silnika. Nigdy nie przekraczaj napięcia znamionowego.</li>
     <li><strong>Kontrola okablowania:</strong>
       <ul>
         <li>Zasilanie: <strong>nigdy</strong> nie zamieniaj biegunów (+/−).</li>
@@ -178,8 +179,8 @@
   </div>
 </div>
 <figure class="tall">
-  <img src="images/02-hardware-wiring-usb-can-motor.jpg" alt="Bench photo: USB-to-CAN adapter board with USB cable, CAN wires going to the motor's small connector, XT30 power lead, DAMIAO motor lying on the table">
-  <figcaption>Fig. 2 — Bench wiring: USB‑to‑CAN adapter (left), CAN signal lead to the motor connector, XT30 power lead (top right). / Okablowanie stanowiska: adapter USB‑CAN, przewód CAN do silnika, zasilanie XT30.</figcaption>
+  <img src="images/02-hardware-wiring-usb-can-motor.jpg" alt="Bench photo of the adapter, motor and wiring">
+  <figcaption>Fig. 2 — The motor end of the XT30 (2+2) cable carries both power and CAN. The three-pin cable is for UART.</figcaption>
 </figure>
 <details><summary>Original Chinese (1.2)</summary><div class="zh">1.2 硬件连接
 1. 数据传输：将 USB 转 CAN 适配器插入 PC。
@@ -199,7 +200,7 @@
 <h3 id="s21">2.1 Establish communication</h3>
 <div class="box en">
   <span class="tag">Context (EN)</span>
-  <p>On power‑up the motor LED turns <strong>red</strong> (powered, disabled). The adapter enumerates as a virtual COM port; DM_Motor_Tool talks to it at 921600 baud. Once the port is opened, the motor firmware prints a banner into the console: driver version, firmware version/sub‑version, current‑sense offsets, encoder offsets, CAN ID / Master ID / CAN baud, measured phase resistance and inductance, flux linkage, bus voltage, the four control modes (MIT, position‑speed cascade, speed, hybrid) and the console commands (<code>m</code> motor mode, <code>s</code> setup mode, <code>esc</code> exit). This banner is the first health check and also where you later read the firmware version.</p>
+  <p>On power‑up the motor LED turns <strong>red</strong> (powered, disabled). Select the UART adapter’s COM port at 921600 baud in DM_Motor_Tool. Once the port is opened, the motor firmware prints a banner into the console: driver version, firmware version/sub‑version, current‑sense offsets, encoder offsets, CAN ID / Master ID / CAN baud, measured phase resistance and inductance, flux linkage, bus voltage, the four control modes (MIT, position‑speed cascade, speed, hybrid) and the console commands (<code>m</code> motor mode, <code>s</code> setup mode, <code>esc</code> exit). This banner is the first health check and also where you later read the firmware version.</p>
 </div>
 <div class="box pl">
   <span class="tag">Instrukcja (PL)</span>
@@ -208,7 +209,7 @@
     <li><strong>Wybór portu:</strong> w panelu <span class="ui">„通讯设定” (Communication settings)</span> kliknij <span class="ui">„刷新串口” (Refresh ports)</span> i wybierz właściwy port COM. Parametry: 921600 baud, 8 bitów danych, brak parzystości, 1 bit stopu (Fig. 4).
       <ul><li><em>Wskazówka:</em> przed uruchomieniem odłącz od komputera inne niepotrzebne urządzenia szeregowe, żeby nie pomylić portów.</li></ul>
     </li>
-    <li><strong>Otwarcie portu:</strong> kliknij <span class="ui">„打开串口” (Open serial port)</span>. W konsoli po prawej stronie pojawią się podstawowe dane silnika po włączeniu zasilania (Fig. 5). Jeśli nic się nie wyświetla – sprawdź okablowanie CAN (H/L) i zasilanie.</li>
+    <li><strong>Otwarcie portu:</strong> kliknij <span class="ui">„打开串口” (Open serial port)</span>. W konsoli po prawej stronie pojawią się podstawowe dane silnika po włączeniu zasilania (Fig. 5). Jeśli nic się nie wyświetla – sprawdź okablowanie UART (GH1.25) i zasilanie.</li>
   </ul>
 </div>
 <div class="row">
@@ -303,7 +304,7 @@ Imax: 10.261194
   <span class="tag">Instrukcja (PL)</span>
   <ul>
     <li><strong>Ścieżka:</strong> otwórz zakładkę <span class="ui">„参数设置” (Parameter settings)</span> i kliknij przycisk <span class="ui">„参数标定” (Parameter calibration)</span> (Fig. 10).</li>
-    <li><strong>Przygotowanie fizyczne – KLUCZOWE:</strong> podczas tej kalibracji silnik wykonuje szybkie obroty w przód i w tył. <strong>Trzymaj silnik mocno w dłoni albo zamocuj go w imadle</strong>, żeby nie „odleciał” ze stołu.</li>
+    <li><strong>Przygotowanie fizyczne – KLUCZOWE:</strong> podczas tej kalibracji silnik wykonuje szybkie obroty w przód i w tył. <strong>Silnik zamocowany</strong>.</li>
     <li><strong>Weryfikacja wyniku:</strong> po zakończeniu kluczowe parametry sterowania zostaną automatycznie wpisane do pól „电机参数” (Fig. 11): rezystancja fazy (R), indukcyjność fazy (L), strumień (λ), współczynnik tarcia lepkiego, moment bezwładności. Pola nie mogą być puste ani zerowe.</li>
   </ul>
 </div>
@@ -527,13 +528,13 @@ CAN 模式快速连接：
   <span class="tag">Lista kontrolna (PL)</span>
   <ol class="check">
     <li><strong>Narzędzie:</strong> DM_Motor_Tool v1.8.0.1 uruchomiony (SmartScreen → „Run anyway”). <em>OK, gdy okno programu jest otwarte.</em></li>
-    <li><strong>Zasilacz:</strong> ustawione napięcie znamionowe z etykiety (48 V dla DM‑J4340P‑2EC), limit prądu 3 A, wyjście <strong>wyłączone</strong>.</li>
-    <li><strong>Okablowanie przy wyłączonym zasilaniu:</strong> XT30 (+/− sprawdzone), CAN H↔H i L↔L, adapter USB‑CAN w komputerze. Silnik luzem, bez obciążenia na wale.</li>
+    <li><strong>Zasilacz:</strong> ustawione napięcie znamionowe z etykiety, limit prądu, wyjście <strong>wyłączone</strong>.</li>
+    <li><strong>Okablowanie przy wyłączonym zasilaniu:</strong> XT30 (2+2) (+/− sprawdzone, CAN H↔H i L↔L), GH1.25 (UART), adapter USB‑CAN w komputerze. Silnik zamocowany, bez obciążenia na wale.</li>
     <li><strong>Włączenie zasilania:</strong> dioda silnika <strong>czerwona</strong>. <em>Jeśli nie – wyłącz zasilanie i sprawdź okablowanie.</em></li>
     <li><strong>Port:</strong> „刷新串口” → wybór COM → 921600/8/N/1 → „打开串口”. <em>OK, gdy w konsoli pojawia się banner „DMBOT Motor Driver”.</em> Zanotuj: Hardware Version, Firmware Version, Sub Version, CAN ID, MASTER ID.</li>
     <li><strong>Kalibracja enkodera silnika:</strong> panel „校准”, przełącznik na „电机侧编码器”, klik „校准”, zatwierdź liczbę par biegunów, poczekaj na okno „calibration_wave_panel”. <em>OK, gdy „Compensation effect” jest prostą linią.</em></li>
     <li><strong>Kalibracja enkodera wału:</strong> przełącznik na „输出轴编码器”, klik „校准”, poczekaj na koniec.</li>
-    <li><strong>Kalibracja parametrów:</strong> zakładka „参数设置” → „参数标定”. <strong>Silnik trzymany/zamocowany!</strong> <em>OK, gdy pola R, L, λ, tarcie, bezwładność są wypełnione niezerowymi wartościami.</em></li>
+    <li><strong>Kalibracja parametrów:</strong> zakładka „参数设置” → „参数标定”. <strong>Silnik zamocowany!</strong> <em>OK, gdy pola R, L, λ, tarcie, bezwładność są wypełnione niezerowymi wartościami.</em></li>
     <li><strong>ID:</strong> zakładka „调试”, panel „CAN ID”: wpisz Slave ID = N, Master ID = N + 0x10, klik „设定”. Wyczyść pola, klik „读取”. <em>OK, gdy wracają te same wartości.</em></li>
     <li><strong>Zero (na stanowisku lub po montażu w przegubie):</strong> „使能” → dioda zielona → ustaw zero mechaniczne → „保存零点” → licznik „发送” wzrósł → „失能” → dioda czerwona.</li>
     <li><strong>Zakończenie:</strong> „关闭串口” (zamknij port), wyłącz zasilacz, dopiero potem odłącz złącza (za obudowę).</li>
