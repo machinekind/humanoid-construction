@@ -16,7 +16,7 @@ GB╱T 70.1-2008[内六角圆柱头螺钉M5×10].SLDPRT,SHCS-M5x10,ISO 4762 from
 GB╱T 70.1-2008[内六角圆柱头螺钉M5×12].SLDPRT,SHCS-M5x12,ISO 4762 from FreeCAD Fasteners
 GB╱T 70.1-2008[内六角圆柱头螺钉M5×14].sldprt,SHCS-M5x14,ISO 4762 from FreeCAD Fasteners
 GB╱T 70.1-2008[内六角圆柱头螺钉M5×16].sldprt,SHCS-M5x16,ISO 4762 from FreeCAD Fasteners
-GB╱T 70.2-2015[内六角平圆头螺钉M4×8].sldprt,Button-M4x8,Simplified geometry
+GB╱T 70.2-2015[内六角平圆头螺钉M4×8].sldprt,Button-M4x8,ISO 7380-1 button head from FreeCAD Fasteners
 GB╱T 9163-2001[向心关节轴承（G系列）8].sldprt,Bearing-G8,Simplified geometry
 GX16.SLDPRT,GX16-Envelope,Overall dimensions
 IMU反差.SLDPRT,RB000156_01,Alternate name for the IMU carrier
@@ -53,8 +53,8 @@ RB000179_01_手臂5.SLDPRT,RB000179_01,Production STEP
 Roboto_Origin_ShoePad_01-0225.stp.SLDPRT,Shoe-Pad-0225,Imported design STEP
 dm-j10010l.SLDPRT,DM-J10010L-2EC,Mounting geometry
 imu.SLDPRT,IMU-Cabled-Envelope,Overall dimensions
-m4x18.SLDPRT,Pin-4x18,Dowel identified in the kit BOM
-m4x22.SLDPRT,Pin-4x22,Dowel identified in the kit BOM
+m4x18.SLDPRT,Pin-4x18,ISO 8734 pin for the GB/T 119.2 kit size
+m4x22.SLDPRT,Pin-4x22,ISO 8734 pin for the GB/T 119.2 kit size
 大腿后侧标定，数量1.step.SLDPRT,Cal-Thigh-Rear,Imported design STEP
 头上.step.SLDPRT,Head-Upper,Imported design STEP
 头下仅板材增高.step.SLDPRT,Head-Lower,Imported design STEP
