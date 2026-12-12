@@ -30,3 +30,8 @@ The [RBE V2.0 assembly](../assemblies/RBE-Board-Assembly.FCStd) uses the
 holes are on an 87.084 × 49.208 mm pattern. Edit `Dimensions.CN2X` and
 `Dimensions.CN2Y` in the substrate to move the two XT60 drills and the
 linked connector together.
+
+The tray uses the V4 adapter and the RDK X5 board outline. Select the
+adapter or board link in **Electronics tray** to adjust its **Seat**.
+The board outline omits ports and cooling hardware. Check those on the
+installed unit before designing an enclosure.
