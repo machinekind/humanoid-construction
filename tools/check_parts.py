@@ -172,12 +172,39 @@ def check_objects(doc):
             raise ValueError(f"{doc.Label}: {obj.Label}: {obj.getStatusString()}")
 
 
+def check_mounts(assembly, links):
+    """Check the moving groups and the installed fasteners in a native assembly."""
+    members = [o for o in assembly.Group if o.TypeId in ("App::Part", "App::Link", "Assembly::AssemblyLink")]
+    if sum(assembly.isPartGrounded(o) for o in members) != 1:
+        raise ValueError(f"{assembly.Label}: expected one grounded member")
+    for member in members:
+        if not assembly.isPartConnected(member):
+            raise ValueError(f"{assembly.Label}: no path to ground for {member.Label}")
+    seats = {}
+    for link in links:
+        parent = link.getParentGeoFeatureGroup()
+        if parent is None:
+            raise ValueError(f"{assembly.Label}: {link.Label} is outside the assembly")
+        number = getattr(link.LinkedObject, "PartNumber", "")
+        if not number.startswith(("SHCS-", "Button-", "LowHead-")):
+            continue
+        # A screw's local origin is the centre of its under-head bearing face.
+        seat = tuple(round(v, 4) for v in parent.getGlobalPlacement().multVec(link.Placement.Base))
+        if seat in seats:
+            raise ValueError(f"{assembly.Label}: {link.Label} and {seats[seat]} share a screw seat")
+        seats[seat] = link.Label
+
+
 def check_assembly(doc, assembly):
-    placements = {obj: obj.Placement for obj in doc.Objects if obj.TypeId in ("App::Link", "Assembly::AssemblyLink")}
+    links = [o for o in doc.Objects if o.TypeId in ("App::Link", "Assembly::AssemblyLink")]
+    groups = [o for o in assembly.Group if o.TypeId == "App::Part"]
+    placements = {obj: obj.Placement for obj in [*links, *groups]}
     doc.recompute(None, True)
     # FreeCAD skips broken joints when solving and can still return success.
     check_objects(doc)
     joints = doc.getObject("Joints")
+    if not hasattr(assembly, "Source"):
+        check_mounts(assembly, links)
     robot_mounts = joints and any("SourceMates" in j.PropertiesList for j in joints.Group)
     if robot_mounts:
         from check_robot_joints import check_residuals, recompute_patterns
@@ -198,7 +225,11 @@ def check_assembly(doc, assembly):
     for sketch in doc.findObjects("Sketcher::SketchObject"):
         if sketch.solve() != 0:
             raise ValueError(f"{doc.Label}: sketch solver failed for {sketch.Label}")
-    for obj in {link.LinkedObject for link in placements}:
+    for obj in {link.LinkedObject for link in links}:
+        if obj.TypeId == "Assembly::AssemblyObject":
+            # Inspect the actual links instead of building a compound of every nested solid.
+            check_objects(obj.Document)
+            continue
         if not obj.isValid() or (hasattr(obj, "Shape") and (obj.Shape.isNull() or not obj.Shape.isValid())):
             raise ValueError(f"{doc.Label}: invalid geometry in linked model {obj.Label}")
 
