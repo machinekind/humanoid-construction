@@ -39,11 +39,11 @@ set **Linked Object** to the `Body` of the other size. The head stays
 seated. To generate another size, turn **Thread** off and keep the
 under-head plane at Z = 0.
 
-Some holes have a sharp edge at the screw seat. The M4×6, M4×8, M4×10,
+Some holes have a sharp edge at the screw seat. The M3×20, M4×6, M4×8, M4×10,
 M5×8, M5×10, M5×12, M5×16 and [M6×10](fasteners/SHCS-M6x10.FCStd) bodies end in a
 groove that omits the under-head radius. When designing a new seat, set
-the body tip to the first feature to check the full profile. Allow R0.2
-for M4 and M5 and R0.25 for M6.
+the body tip to the first feature to check the full profile. Allow R0.1
+for M3, R0.2 for M4 and M5 and R0.25 for M6.
 
 The same workbench supplies the ISO 7380-1 M4×8 button head
 (Ø7.6 × 2.2 mm) and ISO 8734 dowels for kit items 82 and 83
@@ -95,6 +95,11 @@ holes are on an 87.084 × 49.208 mm pattern. The module origin and substrate
 `MountFrame` are at the centre of that pattern on the underside. The
 corresponding datum on the [tray](../parts/printed/PCB-Carrier.FCStd)
 is `BoardFrame`. The tray's own `MountFrame` is on the torso centreline.
+The working mount uses four M3×20 socket screws through the 2.63 mm
+PCB and 14 mm carrier, with ISO 4032 nuts underneath. This removable
+arrangement reserves room for the heads and nuts when designing nearby
+parts. It is a fit option inferred from the through holes.
+
 Edit `Dimensions.CN2X` and `Dimensions.CN2Y` in the substrate to move the
 two XT60 drills and the linked connector together. For a variant, replace
 the **Linked Object** of the bare board with the copied substrate's

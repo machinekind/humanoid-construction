@@ -114,6 +114,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 | [LowHead-M4x12 — Low-profile M4 x 12](components/fasteners/LowHead-M4x12.FCStd) | 0 |
 | [LowHead-M4x6 — Low-profile M4 x 6](components/fasteners/LowHead-M4x6.FCStd) | 4 |
 | [LowHead-M4x8 — Low-profile M4 x 8](components/fasteners/LowHead-M4x8.FCStd) | 38 |
+| [Nut-M3 — Hexagon nut M3](components/fasteners/Nut-M3.FCStd) | 4 |
 | [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd) | 0 |
 | [Pin-4x22 — Dowel pin 4 x 22](components/fasteners/Pin-4x22.FCStd) | 0 |
 | [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd) | 0 |
@@ -121,6 +122,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 | [SHCS-M3x12 — Socket head screw M3 x 12](components/fasteners/SHCS-M3x12.FCStd) | 20 |
 | [SHCS-M3x14 — Socket head screw M3 x 14](components/fasteners/SHCS-M3x14.FCStd) | 0 |
 | [SHCS-M3x16 — Socket head screw M3 x 16](components/fasteners/SHCS-M3x16.FCStd) | 72 |
+| [SHCS-M3x20 — Socket head screw M3 x 20](components/fasteners/SHCS-M3x20.FCStd) | 4 |
 | [SHCS-M3x6 — Socket head screw M3 x 6](components/fasteners/SHCS-M3x6.FCStd) | 12 |
 | [SHCS-M3x8 — Socket head screw M3 x 8](components/fasteners/SHCS-M3x8.FCStd) | 87 |
 | [SHCS-M4x10 — Socket head screw M4 x 10](components/fasteners/SHCS-M4x10.FCStd) | 80 |
