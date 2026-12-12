@@ -14,7 +14,7 @@ import Preferences
 import Sketcher
 import UtilsAssembly
 
-from cad_frames import source_frame
+from cad_frames import fit_model, robot_axes, source_frame
 from check_parts import check_assembly, compare_shapes
 from parts_index import CAD, model_files, model_properties
 
@@ -350,6 +350,30 @@ def build_board(assembly, source, library, work):
     definitions.Visibility = False
 
 
+def reference_frame(name, assembly):
+    # Keep mate operands and pattern steps in their native local coordinates.
+    # Only the enclosing document changes axes. The robot and the layout
+    # already share their vertical and sagittal directions in SolidWorks.
+    if name in ("Roboto", LAYOUT):
+        return robot_axes()
+    if name == BOARD:
+        board = next(o for o in assembly.Document.findObjects("App::Link")
+                     if getattr(o.LinkedObject, "PartNumber", None) == "RBE-Board-design")
+        parent = board.getParentGeoFeatureGroup()
+        frame = board.Placement * board.LinkedObject.Document.MountFrame.Placement
+        while parent != assembly:
+            frame = parent.Placement * frame
+            parent = parent.getParentGeoFeatureGroup()
+        return frame.inverse()
+    # The mirrored source arm lacks the shoulder yoke. Index both source
+    # arms on the elbow yoke, which occurs exactly once in either arm.
+    anchor = {"Chest": "RB000159_02", "Right-Arm": "RB000152_02",
+              "Mirrored-Arm": "RB000152_02-mirror"}[name]
+    link, = (o for o in assembly.Group if o.TypeId == "App::Link"
+             and o.LinkedObject.PartNumber == anchor)
+    return link.Placement.inverse()
+
+
 def build(path, source, work, index, library):
     import FreeCADGui as Gui
 
@@ -381,15 +405,10 @@ def build(path, source, work, index, library):
         build_layout(assembly, source)
     else:
         build_mechanical(assembly, source, index, library)
+    assembly.Placement = reference_frame(path.stem, assembly)
     doc.recompute()
     App.setActiveDocument(doc.Name)
-    view = Gui.activeDocument().activeView()
-    if path.stem == "Roboto":
-        # SolidWorks uses +X towards the head. Set the camera's up direction.
-        view.setCameraOrientation(R(V(), V(1, 0, 0), V(0.55, -1.2, 1.6), "ZYX"))
-    else:
-        view.viewAxonometric()
-    view.fitAll()
+    fit_model(Gui.activeDocument().activeView())
     doc.save()
 
 
@@ -494,6 +513,8 @@ def compare_board(assembly, source, library, work):
 
 def compare(path, source, index, library, work):
     doc = App.openDocument(str(path))
+    require(doc.Assembly.Placement.isSame(reference_frame(path.stem, doc.Assembly), 1e-6),
+            f"{path.name}: assembly axes differ")
     require(doc.Assembly.Source == source["file"], f"{path.name}: wrong SolidWorks source")
     if path.stem == "Roboto":
         from freecad_robot import compare_robot
