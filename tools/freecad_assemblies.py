@@ -14,6 +14,7 @@ import Preferences
 import Sketcher
 import UtilsAssembly
 
+from cad_frames import source_frame
 from check_parts import check_assembly, compare_shapes
 from parts_index import CAD, model_files, model_properties
 
@@ -40,7 +41,11 @@ def occurrence_placement(values):
     return P(matrix)
 
 
-def library_frame(number):
+def library_frame(number, part):
+    return mating_offset(number) * source_frame(part).inverse()
+
+
+def mating_offset(number):
     if number.startswith("SHCS-"):
         diameter = float(number.split("-M")[1].split("x")[0])
         return P(V(diameter, 0, 0), R(Z, V(-1, 0, 0)))
@@ -232,7 +237,7 @@ def build_mechanical(assembly, source, index, library):
         link.Label = f"{number} ({occ['number']})"
         source_property(link, "SourceOccurrence", occ["name"])
         source_property(link, "SourceConfiguration", occ["config"])
-        link.Placement = occurrence_placement(occ["transform"]) * library_frame(number)
+        link.Placement = occurrence_placement(occ["transform"]) * library_frame(number, bodies[number])
         links[occ["name"]] = link
     App.setActiveDocument(assembly.Document.Name)
     assembly.Document.recompute()
@@ -400,7 +405,7 @@ def compare_mechanical(assembly, source, index, library):
                 and link.LinkedObject.PartNumber == number, f"{link.Label}: wrong library model")
         require(link.SourceConfiguration == occ["config"] and link.Visibility == occ["visible"],
                 f"{link.Label}: configuration or visibility differs")
-        saved = link.Placement * library_frame(number).inverse()
+        saved = link.Placement * library_frame(number, link.LinkedObject).inverse()
         require(saved.isSame(occurrence_placement(occ["transform"]), 1e-6), f"{link.Label}: source placement differs")
     ground = {g.ObjectToGround.SourceOccurrence for g in doc.Joints.Group if hasattr(g, "ObjectToGround")}
     require(ground == set(source["fixed"]), f"{doc.Label}: grounded occurrences differ")
