@@ -103,6 +103,34 @@ def board(body, shape):
     datum(body, "MountFrame", 0)
 
 
+def dm_j4340p(body, shape):
+    # STEP (x, y, z) maps to (z, -x, -y). The output plane is already at zero.
+    rotation = App.Rotation(V(0, -1, 0), V(0, 0, -1), V(1, 0, 0), "ZXY")
+    shape.Placement = App.Placement(V(), rotation) * shape.Placement
+    solids = [checked_solid(s) for s in shape.Solids]
+    feature(body, "Motor", "DM-J4340P-2EC · complete drive", solids, (0.40, 0.46, 0.51))
+    datum(body, "OutputFrame", 0)
+    datum(body, "CaseFrame", -1.75)
+
+
+def dm_j10010l(body, shape):
+    # Locate the output shoulder, 3 mm below the locating pins.
+    rotation = App.Rotation(V(0, 1, 0), V(0, 0, -1), V(-1, 0, 0), "ZXY")
+    shape.Placement = App.Placement(V(0, 0, -65.935476), rotation) * shape.Placement
+    # Most parts in this STEP are closed shells. Reading only Shape.Solids
+    # would discard the housing, flange and connector geometry.
+    solids, surfaces = [], []
+    for shell in shape.Shells:
+        if shell.isClosed():
+            solids.append(checked_solid(Part.makeSolid(shell)))
+        else:
+            surfaces.append(shell)
+    feature(body, "Motor", "DM-J10010L-2EC · complete drive", solids, (0.40, 0.46, 0.51))
+    feature(body, "Surfaces", "Open surfaces · visual reference", surfaces, (0.15, 0.34, 0.28))
+    datum(body, "OutputFrame", 0)
+    datum(body, "CaseFrame", -0.5)
+
+
 def build(number, revision, url, digest, populate):
     path = OUTPUT / f"{number}-detail.FCStd"
     if path.exists():
@@ -130,6 +158,34 @@ def build(number, revision, url, digest, populate):
             App.closeDocument(name)
 
 
-build("RDK-X5-PCB", "D-Robotics LPDDR4 4266 MHz V1.0",
-      "https://archive.d-robotics.cc/downloads/hardware/rdk_x5/RDK_X5_LPDDR4_4266MHz_V1P0_pcb.stp",
-      "88d273085e4b41c68cb871427a92f86703971ea9b0d4dd7f108dd7aacb4f2558", board)
+models = (
+    (
+        "RDK-X5-PCB", "D-Robotics LPDDR4 4266 MHz V1.0",
+        "https://archive.d-robotics.cc/downloads/hardware/rdk_x5/RDK_X5_LPDDR4_4266MHz_V1P0_pcb.stp",
+        "88d273085e4b41c68cb871427a92f86703971ea9b0d4dd7f108dd7aacb4f2558",
+        board,
+    ),
+    (
+        "DM-J4340P-2EC", "Damiao V1.1 · 2026-02-28",
+        "https://raw.githubusercontent.com/dmBots/DM-J4340P-2EC/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/"
+        "models/3d/DM-J4340P-2EC-V1.1_3d_20260228_1.stp",
+        "c6bf33a22a40b5882386ec7e62fb3ebe44bf44f6aa544736cd2ac52e684c4829",
+        dm_j4340p,
+    ),
+    (
+        "DM-J10010L-2EC", "Damiao 0730_1 · 2024-07-30",
+        "https://raw.githubusercontent.com/dmBots/DM-J10010L-2EC/8cb9a8878504b0ef120d860c2606ef676dc93e66/"
+        "models/3d/dm-j10010l-0730_1.STEP",
+        "c9df4b76899ec5a236807b730850aad79093ced8f75c1c0446defe10879ed57a",
+        dm_j10010l,
+    ),
+)
+
+failures = []
+for number, revision, url, digest, populate in models:
+    try:
+        build(number, revision, url, digest, populate)
+    except Exception as error:
+        failures.append(f"{number} — {error}")
+if failures:
+    raise RuntimeError("Unable to import the following supplier models\n" + "\n".join(failures))

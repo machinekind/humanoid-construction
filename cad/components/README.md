@@ -84,12 +84,20 @@ in FreeCAD from this checkout. From the repository root you can also run
 freecad tools/import_supplier_models.FCMacro
 ```
 
-The macro downloads the manufacturer's STEP file, checks its SHA-256
-and reopens the saved FreeCAD model before placing it in `cad/supplier`.
-It skips existing files. Move a file aside to rebuild it.
+The macro downloads the [manufacturer STEP files](../NOTICE.md#local-supplier-references),
+checks their SHA-256 hashes and reopens each saved model before placing it in `cad/supplier`.
+If a download fails, the macro still builds the other models. Run it
+again to retry missing files. Move an existing file aside to rebuild it.
 Keep local references out of assemblies you share with others.
 
 For the RDK X5, save a new document and link the top-level `Body` in
 `RDK-X5-PCB-detail.FCStd`. It shares the outline's mounting frame.
 The edge connectors and pin headers can be hidden separately. Allow room
 for mated plugs, cable bends and the cooler in your design.
+
+For either Damiao drive, link the `Body` in the matching `-detail.FCStd`
+to a local copy of the mounting group. Copy the housing link's **Placement**
+and hide the working housing and flange. The detailed drive is rigid.
+Use **Motor** for solid interference checks. The J10010L also includes
+three open shells for visual reference. Restore the working links before
+moving a joint. The [kit flange](#actuators) remains a separate fit option.
