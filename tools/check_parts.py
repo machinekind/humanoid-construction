@@ -297,6 +297,48 @@ def check_neutral_axes(robot):
             raise ValueError(f"{leg.Label}: expected toes along +X and the sole on Z = 0 at zero joint angles")
 
 
+def installed_links(group, origin):
+    """Include screws and flanges across the boundaries of linked limb documents."""
+    for member in group.Group:
+        if member.TypeId == "App::Part":
+            yield from installed_links(member, origin * member.Placement)
+        elif member.TypeId == "App::Link":
+            target = member.LinkedObject
+            placement = origin * member.Placement
+            if target.TypeId == "Assembly::AssemblyObject":
+                yield from installed_links(target, placement)
+            else:
+                yield member, placement
+
+
+def check_thread_depth(assembly):
+    """The J10010L drawing specifies 5 mm of thread in the deeper pilot bores."""
+    taps, screws = [], []
+    z = App.Vector(0, 0, 1)
+    for link, pose in installed_links(assembly, assembly.Placement):
+        body = link.LinkedObject
+        number = getattr(body, "PartNumber", "")
+        if number.startswith(SCREWS):
+            screws.append((link, pose.Base, pose.Rotation.multVec(z), -body.Shape.BoundBox.ZMin))
+        elif number == "DM-J10010L-2EC" or (
+            body.Name == "Rotor" and body.Document.Body.PartNumber == "DM-J10010L-2EC"
+        ):
+            doc = body.Document
+            patterns = (doc.OutputMount,) if body.Name == "Rotor" else (doc.CaseFront, doc.CaseRear)
+            for sketch in patterns:
+                face = pose * sketch.Placement
+                outward = face.Rotation.multVec(-z if sketch == doc.CaseRear else z)
+                taps.extend((face.multVec(circle.Center), outward) for circle in sketch.Geometry)
+    for link, head, axis, length in screws:
+        for mouth, normal in taps:
+            gap = head - mouth
+            if gap.Length > length or axis.dot(normal) < 1 - 1e-6 or axis.cross(gap).Length > 0.005:
+                continue
+            reach = length - gap.dot(axis)
+            if reach > 5.001:
+                raise ValueError(f"{link.Document.Label}: {link.Label} reaches {reach:.3f} mm into a 5 mm thread")
+
+
 def check_mounts(assembly, links):
     """Check the moving groups and the installed fasteners in a native assembly."""
     members = [o for o in assembly.Group if o.TypeId in ("App::Part", "App::Link", "Assembly::AssemblyLink")]
@@ -311,6 +353,7 @@ def check_mounts(assembly, links):
         raise ValueError(f"{assembly.Label}: {frame.Name} must stay at the grounded assembly origin")
     if robot:
         check_neutral_axes(doc)
+        check_thread_depth(assembly)
     for member in members:
         if not assembly.isPartConnected(member):
             raise ValueError(f"{assembly.Label}: no path to ground for {member.Label}")
