@@ -179,8 +179,9 @@ Then compare the models:
 python tools/check_parts.py --source "$V2" --converted /tmp/roboto-transfer
 ```
 
-The comparison looks only at the **Source geometry** feature of each model,
-so features that you added later do not affect it. For the RBE substrates
+The comparison restores the original axes of **Source geometry** and
+checks the vertices and centre of mass as well as overall dimensions,
+area and volume. Later features do not affect it. For the RBE substrates
 it also compares the hole centres and diameters with the respective STEP
 files. To compare selected models, add their paths to the command.
 
