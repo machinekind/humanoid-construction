@@ -1,5 +1,13 @@
 # FreeCAD assemblies
 
+## Working subassemblies
+
+| Open | What to edit |
+| --- | --- |
+| [RBE V2.0](RBE-Board-Assembly.FCStd) | PCB, connector positions and package envelopes |
+
+## Imported assembly
+
 The full robot below uses its imported components in `cad/reference`
 until the working subassemblies are ready. These documents come from RoboParty's
 [V2.0 SolidWorks project](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/01_SW_Project/roboto_origin_2.0).

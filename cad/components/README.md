@@ -25,7 +25,8 @@ bosses project 6 mm. Allow space for plugs and wiring.
 
 ## RBE board fit
 
-The models `RBE-Board` and `RBE-Board-design` show a bare board of about
-100 × 75 mm. RoboParty's [PCB documentation](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb)
-gives 80 × 60 mm. Before you design a carrier, measure your board and the
-positions of its mounting holes.
+The [RBE V2.0 assembly](../assemblies/RBE-Board-Assembly.FCStd) uses the
+[production substrate](electronics/RBE-Board.FCStd). The four mounting
+holes are on an 87.084 × 49.208 mm pattern. Edit `Dimensions.CN2X` and
+`Dimensions.CN2Y` in the substrate to move the two XT60 drills and the
+linked connector together.
