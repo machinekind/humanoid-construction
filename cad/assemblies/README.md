@@ -12,8 +12,8 @@ These documents come from RoboParty's
 | [Populated RBE board](RBE-Board-Assembly.FCStd) | `三合一(1).SLDASM` |
 | [Positioning layout](Positioning-Layout.FCStd) | `定位尺寸.SLDASM` |
 
-To compare the documents with the originals or to rebuild them, see
-[Reproducing the assemblies](../migration.md#reproducing-the-assemblies).
+To inspect a separate copy of the source project, see
+[Importing a SolidWorks reference](../migration.md#importing-a-solidworks-reference).
 
 ## Full robot
 
