@@ -112,7 +112,7 @@
   <tr><td>Serial setup</td><td>GH1.25, 3-pin UART. The example uses <code>921600 baud, 8 data bits, no parity, 1 stop bit</code>.</td></tr>
   <tr><td>Power</td><td>XT30 (2+2). Check the nameplate and set the bench supply voltage and current limit for this unit.</td></tr>
   <tr><td>CAN</td><td>The two signal contacts on XT30 (2+2) carry CAN_H and CAN_L. The tool shows 1000 kbit/s in this example.</td></tr>
-  <tr><td>ID rule</td><td><code>Master ID = Slave ID + 0x10</code>. Factory default Slave ID <code>0x01</code> (so Master <code>0x11</code>)</td></tr>
+  <tr><td>CAN IDs</td><td>Read both IDs from the drive. The command ID (Slave) and feedback ID (Master) are separate settings.</td></tr>
   <tr><td>LED meaning</td><td>Red = powered, disabled. Green = enabled (motor energised)</td></tr>
   <tr><td>Firmware naming</td><td>Version <code>6117</code> = model code <code>61</code> (DM‑J4340P‑2EC) + iteration <code>17</code>. Only flash files whose first two digits match the motor’s current firmware.</td></tr>
   <tr><td>Flash success string</td><td><code>Update firmware completed!!!</code> in the serial console</td></tr>
@@ -327,11 +327,12 @@ Imax: 10.261194
 <h3 id="s31">3.1 Change the motor ID</h3>
 <div class="box en">
   <span class="tag">Context (EN)</span>
-  <p>Every DAMIAO motor listens on a <strong>Slave ID</strong> (the CAN ID you send commands to) and answers on a <strong>Master ID</strong>. The firmware enforces the offset <code>Master ID = Slave ID + 0x10</code>. Factory default is Slave <code>0x01</code> / Master <code>0x11</code>. On a multi‑motor bus (e.g. a humanoid leg) each motor needs a unique Slave ID, so this step is done once per motor on the bench, before the motor is installed. The tool can connect over the serial (UART) path or directly in CAN mode; in CAN mode you must type the motor’s current Slave ID to reach it.</p>
+  <p>The drive receives commands on its <strong>Slave ID</strong> and sends feedback on its <strong>Master ID</strong>. The <a href="https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf#page=7">DM-J4340P-2EC manual, p. 7</a> gives <code>0x00</code> as the default feedback ID. Figure 14 shows this value. Figure 12 uses the example convention <code>Master ID = Slave ID + 0x10</code>.</p>
+  <p>Read both values over UART. Choose a unique command ID and the feedback ID expected by the controller. After writing the settings, read them back and check the identifier on an incoming feedback frame.</p>
 </div>
 <div class="box pl">
   <span class="tag">Instrukcja (PL)</span>
-  <p>Zasada: <code>Master ID = Slave ID + 0x10</code>. Przykład: jeśli ustawisz Slave ID = <code>0x01</code>, to Master ID musi wynosić <code>0x11</code>.</p>
+  <p>Przykład (Fig. 12) — Slave ID <code>0x01</code>, Master ID <code>0x11</code>.</p>
   <p><strong>Zapis przez port szeregowy (UART):</strong></p>
   <ol type="a">
     <li>W zakładce <span class="ui">„调试” (Debug)</span>, w panelu <span class="ui">„CAN ID”</span>, wpisz docelowe ID w polach Master ID / Slave ID.</li>
@@ -340,8 +341,7 @@ Imax: 10.261194
   </ol>
   <p><strong>Szybkie połączenie w trybie CAN:</strong></p>
   <ul>
-    <li>Fabryczne Slave ID silnika to <code>0x01</code>.</li>
-    <li>W panelu <span class="ui">„USB模式” (USB mode)</span> przełącz z UART na <span class="ui">CAN</span>, wpisz CAN ID <code>0x01</code> – połączenie nastąpi od razu (Fig. 13).</li>
+    <li>W panelu <span class="ui">„USB模式” (USB mode)</span> przełącz z UART na <span class="ui">CAN</span>, wpisz CAN ID (Slave ID, Fig. 13).</li>
     <li>Jeśli trzeba zmienić ID, wykonaj kroki a–c powyżej (panel CAN ID, Fig. 14).</li>
   </ul>
 </div>
@@ -374,16 +374,18 @@ CAN 模式快速连接：
 <h3 id="s32">3.2 Set the zero position</h3>
 <div class="box en">
   <span class="tag">Context (EN)</span>
-  <p>The motor reports position relative to a stored zero. For a robot joint the zero must coincide with the <strong>mechanical zero of the joint</strong>, which only exists once the motor is bolted into the structure. Therefore this step is repeated after installation. The sequence is: enable the motor (LED turns green, motor holds), move the joint to its mechanical zero (by hand with the motor enabled at zero torque, or by commanding it), press <em>Save zero</em>, confirm the CAN TX counter increments (proof that the command went out), then disable (LED back to red). Saving the zero while the motor is disabled does not take effect, which is why the enable/disable bracketing is part of the procedure.</p>
+  <p>Use the joint’s mechanical reference after installation. Support the mechanism and establish the reference with the drive disabled before enabling it. Keep clear of the output during the enabled part of the procedure. Follow the zeroing sequence for the installed firmware.</p>
+  <p id="zero-check"><strong>Verify the saved zero.</strong> The <span class="ui">发送</span> counter records transmissions. To confirm that the drive retained the setting, disable the drive and restart it with the joint secured at the same reference. Check fresh position feedback against zero within the joint’s specified tolerance. Stop if feedback is absent or out of tolerance.</p>
 </div>
 <div class="box pl">
   <span class="tag">Instrukcja (PL)</span>
   <p><strong>Uwaga:</strong> po zamontowaniu silnika w przegubie robota zero jest ograniczone przez mechanikę – <strong>tę operację trzeba wykonać ponownie po montażu</strong>.</p>
   <ol>
+    <li><strong>Ustaw zero mechaniczne.</strong></li>
     <li><strong>Włącz silnik (enable):</strong> w panelu <span class="ui">„电机模式” (Motor mode)</span> kliknij <span class="ui">„使能” (Enable)</span>. Poczekaj, aż dioda silnika zmieni kolor na <strong>zielony</strong> – potwierdza to poprawne włączenie.</li>
-    <li><strong>Ustaw zero mechaniczne:</strong> ręcznie lub programowo obróć silnik do docelowego położenia zerowego konstrukcji.</li>
-    <li><strong>Zapisz zero:</strong> kliknij <span class="ui">„保存零点” (Save zero point)</span> (Fig. 15, zaznaczony przycisk). Obserwuj licznik wysłanych ramek CAN („发送” w dolnym pasku) – gdy jego wartość się zmieni, zero zostało zapisane i obowiązuje.</li>
+    <li><strong>Zapisz zero:</strong> kliknij <span class="ui">„保存零点” (Save zero point)</span> (Fig. 15, zaznaczony przycisk).</li>
     <li><strong>Wyłącz silnik (disable):</strong> w panelu „电机模式” kliknij <span class="ui">„失能” (Disable)</span>. Poczekaj, aż dioda wróci na <strong>czerwony</strong>.</li>
+    <li><a href="#zero-check">Verify position feedback after restart.</a></li>
   </ol>
 </div>
 <figure>
@@ -535,8 +537,8 @@ CAN 模式快速连接：
     <li><strong>Kalibracja enkodera silnika:</strong> panel „校准”, przełącznik na „电机侧编码器”, klik „校准”, zatwierdź liczbę par biegunów, poczekaj na okno „calibration_wave_panel”. <em>OK, gdy „Compensation effect” jest prostą linią.</em></li>
     <li><strong>Kalibracja enkodera wału:</strong> przełącznik na „输出轴编码器”, klik „校准”, poczekaj na koniec.</li>
     <li><strong>Kalibracja parametrów:</strong> zakładka „参数设置” → „参数标定”. <strong>Silnik zamocowany!</strong> <em>OK, gdy pola R, L, λ, tarcie, bezwładność są wypełnione niezerowymi wartościami.</em></li>
-    <li><strong>ID:</strong> zakładka „调试”, panel „CAN ID”: wpisz Slave ID = N, Master ID = N + 0x10, klik „设定”. Wyczyść pola, klik „读取”. <em>OK, gdy wracają te same wartości.</em></li>
-    <li><strong>Zero (na stanowisku lub po montażu w przegubie):</strong> „使能” → dioda zielona → ustaw zero mechaniczne → „保存零点” → licznik „发送” wzrósł → „失能” → dioda czerwona.</li>
+    <li><strong>ID:</strong> zakładka „调试”, panel „CAN ID”: wpisz Slave ID, Master ID, klik „设定”. Wyczyść pola, klik „读取”. <em>OK, gdy wracają te same wartości.</em></li>
+    <li><strong>Zero (na stanowisku lub po montażu w przegubie):</strong> ustaw zero mechaniczne → „使能” → dioda zielona → „保存零点” → „失能” → dioda czerwona. <a href="#zero-check">Verify position feedback after restart.</a></li>
     <li><strong>Zakończenie:</strong> „关闭串口” (zamknij port), wyłącz zasilacz, dopiero potem odłącz złącza (za obudowę).</li>
     <li><em>(Opcjonalnie) Firmware:</em> odczyt wersji → plik z pasującymi pierwszymi dwiema cyframi i wersją sprzętu → „固件选择” → „固件升级” → czekaj na „Update firmware completed!!!” → sprawdź nową wersję w bannerze.</li>
   </ol>
