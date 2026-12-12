@@ -29,3 +29,12 @@ reference for its dimensions. CERN-OHL-W-2.0 also covers these simplified
 models. The populated board combines package models imported from the original
 assembly with simplified envelopes. Suppliers keep the rights to their own drawings
 and models. Product names identify the component that a model represents.
+
+## Library components
+
+The [fastener bodies](components/README.md#fasteners) were generated on
+2026-12-12 with [FreeCAD Fasteners 0.6.04](https://github.com/shaise/FreeCAD_FastenersWB/tree/101c030a2d86cd9481f981e7efb92a7313135356).
+The workbench is [LGPL-2.1-or-later](https://github.com/shaise/FreeCAD_FastenersWB/blob/101c030a2d86cd9481f981e7efb92a7313135356/package.xml).
+The library distributes the resulting standard hardware geometry and
+FreeCAD features under [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt).
+The documents contain no workbench code.
