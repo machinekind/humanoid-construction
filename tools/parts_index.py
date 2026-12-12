@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from collections import Counter
 from itertools import groupby
 from pathlib import Path, PureWindowsPath
 from urllib.parse import quote
@@ -93,6 +94,30 @@ def check_cross_reference(path, paths_by_number):
                 raise ValueError(f"{path}:{rows.line_num}: unknown local part number {number!r}")
 
 
+def installed_fasteners(cad):
+    """Count occurrences in the robot, including repeated links to a subassembly."""
+    assemblies = {path.resolve() for path in assembly_files(cad)}
+    fasteners = (cad / "components/fasteners").resolve()
+    counts = Counter()
+
+    def visit(path, parents):
+        if path in parents:
+            raise ValueError(f"{path}: circular assembly link")
+        links = read_document(path).iterfind("ObjectData/Object/Properties/Property[@name='LinkedObject']/XLink")
+        for link in links:
+            filename = link.get("file")
+            if not filename:
+                continue
+            target = (path.parent / PureWindowsPath(filename).as_posix()).resolve()
+            if target in assemblies:
+                visit(target, parents | {path})
+            elif target.parent == fasteners:
+                counts[target] += 1
+
+    visit((cad / "assemblies/Roboto.FCStd").resolve(), set())
+    return counts
+
+
 def render(cad, *, check_references=False):
     lines = ["# Parts catalog", "",
              "Each entry links to a FreeCAD model, and a CNC part that has a drawing also",
@@ -103,6 +128,7 @@ def render(cad, *, check_references=False):
              "[Choosing a model](migration.md#choosing-a-model) ·",
              "[Mounting references for components](components/README.md)", ""]
     object_names = {}
+    fasteners = installed_fasteners(cad)
     drawings_by_model = {}
     for drawing in drawing_files(cad):
         models = assembly_dependencies(drawing, check=check_references, cad=cad, object_names=object_names)
@@ -120,6 +146,10 @@ def render(cad, *, check_references=False):
             heading = " / ".join("CNC" if name == "cnc" else name.capitalize()
                                  for name in relative.parts[1:])
             lines.extend([f"### {heading}", ""])
+        is_fastener = relative == Path("components/fasteners")
+        if is_fastener:
+            lines.extend(["| Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |",
+                          "| --- | ---: |"])
         for path in paths:
             props = model_properties(path)
             number = props.get("PartNumber") or path.stem
@@ -130,7 +160,11 @@ def render(cad, *, check_references=False):
             title = label if number in label else f"{number} — {label}"
             title = " ".join(title.splitlines()).replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
             target = quote(path.relative_to(cad).as_posix())
-            entry = f"- [{title}]({target})"
+            link = f"[{title}]({target})"
+            if is_fastener:
+                lines.append(f"| {link} | {fasteners[path.resolve()]} |")
+                continue
+            entry = f"- {link}"
             for drawing in drawings_by_model.get(path.resolve(), []):
                 entry += f" · [Drawing]({quote(drawing.relative_to(cad).as_posix())})"
             lines.append(entry)
