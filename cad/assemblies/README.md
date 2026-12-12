@@ -6,6 +6,7 @@
 | --- | --- |
 | [RBE V2.0](RBE-Board-Assembly.FCStd) | PCB, connector positions and package envelopes |
 | [Torso](Chest.FCStd) | Shoulder drives, head, battery, controls and electronics tray |
+| [Right arm](Right-Arm.FCStd) · [Left arm](Left-Arm.FCStd) | Shoulder roll, upper arm rotation, elbow and forearm |
 
 ## Imported assembly
 
