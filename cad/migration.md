@@ -154,43 +154,23 @@ invalid face, so the converter uses the unmirrored design part, after
 checking that the faces and vertices of both files agree. The checker mirrors
 the result, `RB000155_01-mirror-master.step`, across the XY plane.
 
-## Reproducing the assemblies
+## Importing a SolidWorks reference
 
-`tools/import_assemblies.py` reads the SolidWorks assemblies and either
-compares them with the [FreeCAD assemblies](assemblies/README.md) or rebuilds
-those. It needs the setup of the part comparison above: `V2`, Python 3.13
-with `olefile==0.47`, and the OpenSW checkout, here in `OPENSW`. Run it from
-the repository root.
-
-```sh
-python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --check
-```
-
-The comparison covers the parts and their positions, the mates, the grounded
-parts, the component patterns, the layout geometry and the board packages.
-For the [full robot](assemblies/README.md#full-robot), it also confirms that
-the replacing joints allow the same motion as the mates, and solves the
-robot after a change of two mounting dimensions. It needs `freecadcmd`. To
-compare one assembly, add `--assembly` and its file name without the
-extension, for example `--assembly Chest`.
-
-To rebuild an assembly in another directory, for example the chest, run:
+The working assemblies are maintained directly in FreeCAD. To inspect an
+original SolidWorks assembly, use the same source checkout as for the part
+comparison. Set `OPENSW` to the OpenSW checkout. The importer builds and
+checks a separate reference copy.
 
 ```sh
-python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --assembly Chest --output ../rebuilt-assemblies
+python tools/import_assemblies.py --source "$V2" --opensw "$OPENSW" --assembly Chest --output ../roboto-reference
 ```
-
-The rebuild starts the FreeCAD GUI, because only the GUI saves the display
-data of the model tree and the joints. It compares the new documents with
-the source before it writes them. Their links point to the parts and
-components of this checkout.
 
 ## Reproducing the drawings
 
 `tools/import_drawings.py` reads the SolidWorks drawings of the CNC
 production package and either compares them with the
 [FreeCAD drawings](drawings/README.md) or rebuilds those. It needs the setup
-of the assembly comparison above and starts the FreeCAD GUI. Run it from the
+of the part comparison above and starts the FreeCAD GUI. Run it from the
 repository root.
 
 ```sh
