@@ -118,38 +118,43 @@ inner ring. A zero quantity indicates a reference or spare model.
 
 ### Fasteners
 
-| Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
-| --- | ---: |
-| [Button-M4x8 — Button head screw M4 x 8](components/fasteners/Button-M4x8.FCStd) | 12 |
-| [LowHead-M4x10 — Low-profile M4 x 10](components/fasteners/LowHead-M4x10.FCStd) | 4 |
-| [LowHead-M4x12 — Low-profile M4 x 12](components/fasteners/LowHead-M4x12.FCStd) | 0 |
-| [LowHead-M4x6 — Low-profile M4 x 6](components/fasteners/LowHead-M4x6.FCStd) | 4 |
-| [LowHead-M4x8 — Low-profile M4 x 8](components/fasteners/LowHead-M4x8.FCStd) | 38 |
-| [Nut-M3 — Hexagon nut M3](components/fasteners/Nut-M3.FCStd) | 4 |
-| [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd) | 0 |
-| [Pin-4x22 — Dowel pin 4 x 22](components/fasteners/Pin-4x22.FCStd) | 0 |
-| [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd) | 0 |
-| [SHCS-M3x10 — Socket head screw M3 x 10](components/fasteners/SHCS-M3x10.FCStd) | 48 |
-| [SHCS-M3x12 — Socket head screw M3 x 12](components/fasteners/SHCS-M3x12.FCStd) | 20 |
-| [SHCS-M3x14 — Socket head screw M3 x 14](components/fasteners/SHCS-M3x14.FCStd) | 0 |
-| [SHCS-M3x16 — Socket head screw M3 x 16](components/fasteners/SHCS-M3x16.FCStd) | 72 |
-| [SHCS-M3x20 — Socket head screw M3 x 20](components/fasteners/SHCS-M3x20.FCStd) | 4 |
-| [SHCS-M3x6 — Socket head screw M3 x 6](components/fasteners/SHCS-M3x6.FCStd) | 12 |
-| [SHCS-M3x8 — Socket head screw M3 x 8](components/fasteners/SHCS-M3x8.FCStd) | 87 |
-| [SHCS-M4x10 — Socket head screw M4 x 10](components/fasteners/SHCS-M4x10.FCStd) | 80 |
-| [SHCS-M4x12 — Socket head screw M4 x 12](components/fasteners/SHCS-M4x12.FCStd) | 64 |
-| [SHCS-M4x14 — Socket head screw M4 x 14](components/fasteners/SHCS-M4x14.FCStd) | 4 |
-| [SHCS-M4x6 — Socket head screw M4 x 6](components/fasteners/SHCS-M4x6.FCStd) | 40 |
-| [SHCS-M4x8 — Socket head screw M4 x 8](components/fasteners/SHCS-M4x8.FCStd) | 108 |
-| [SHCS-M5x10 — Socket head screw M5 x 10](components/fasteners/SHCS-M5x10.FCStd) | 53 |
-| [SHCS-M5x12 — Socket head screw M5 x 12](components/fasteners/SHCS-M5x12.FCStd) | 20 |
-| [SHCS-M5x14 — Socket head screw M5 x 14](components/fasteners/SHCS-M5x14.FCStd) | 0 |
-| [SHCS-M5x16 — Socket head screw M5 x 16](components/fasteners/SHCS-M5x16.FCStd) | 8 |
-| [SHCS-M5x8 — Socket head screw M5 x 8](components/fasteners/SHCS-M5x8.FCStd) | 28 |
-| [SHCS-M6x10 — Socket head screw M6 x 10](components/fasteners/SHCS-M6x10.FCStd) | 2 |
-| [SHCS-M6x12 — Socket head screw M6 x 12](components/fasteners/SHCS-M6x12.FCStd) | 0 |
-| [SHCS-M6x16 — Socket head screw M6 x 16](components/fasteners/SHCS-M6x16.FCStd) | 0 |
-| [Standoff-M3x15 — Brass standoff, 15 mm body and 3 mm stud](components/fasteners/Standoff-M3x15.FCStd) | 0 |
+Compare the installed hardware with items 68–88 of the
+[V1.1.3 kit](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs).
+**Extra** is the quantity needed beyond the listed stock. Items 85–87
+are counted as low heads. Check head height before substitution.
+
+| Model | In [Roboto](assemblies/Roboto.FCStd) | In kit | Extra |
+| --- | ---: | ---: | ---: |
+| [Button-M4x8 — Button head screw M4 x 8](components/fasteners/Button-M4x8.FCStd) | 12 | 0 | 12 |
+| [LowHead-M4x10 — Low-profile M4 x 10](components/fasteners/LowHead-M4x10.FCStd) | 4 | 0 | 4 |
+| [LowHead-M4x12 — Low-profile M4 x 12](components/fasteners/LowHead-M4x12.FCStd) | 0 | 20 | 0 |
+| [LowHead-M4x6 — Low-profile M4 x 6](components/fasteners/LowHead-M4x6.FCStd) | 4 | 0 | 4 |
+| [LowHead-M4x8 — Low-profile M4 x 8](components/fasteners/LowHead-M4x8.FCStd) | 38 | 20 | 18 |
+| [Nut-M3 — Hexagon nut M3](components/fasteners/Nut-M3.FCStd) | 4 | 0 | 4 |
+| [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd) | 0 | 30 | 0 |
+| [Pin-4x22 — Dowel pin 4 x 22](components/fasteners/Pin-4x22.FCStd) | 0 | 30 | 0 |
+| [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd) | 0 | 20 | 0 |
+| [SHCS-M3x10 — Socket head screw M3 x 10](components/fasteners/SHCS-M3x10.FCStd) | 48 | 80 | 0 |
+| [SHCS-M3x12 — Socket head screw M3 x 12](components/fasteners/SHCS-M3x12.FCStd) | 20 | 50 | 0 |
+| [SHCS-M3x14 — Socket head screw M3 x 14](components/fasteners/SHCS-M3x14.FCStd) | 0 | 0 | 0 |
+| [SHCS-M3x16 — Socket head screw M3 x 16](components/fasteners/SHCS-M3x16.FCStd) | 72 | 80 | 0 |
+| [SHCS-M3x20 — Socket head screw M3 x 20](components/fasteners/SHCS-M3x20.FCStd) | 4 | 0 | 4 |
+| [SHCS-M3x6 — Socket head screw M3 x 6](components/fasteners/SHCS-M3x6.FCStd) | 12 | 20 | 0 |
+| [SHCS-M3x8 — Socket head screw M3 x 8](components/fasteners/SHCS-M3x8.FCStd) | 87 | 80 | 7 |
+| [SHCS-M4x10 — Socket head screw M4 x 10](components/fasteners/SHCS-M4x10.FCStd) | 80 | 100 | 0 |
+| [SHCS-M4x12 — Socket head screw M4 x 12](components/fasteners/SHCS-M4x12.FCStd) | 64 | 100 | 0 |
+| [SHCS-M4x14 — Socket head screw M4 x 14](components/fasteners/SHCS-M4x14.FCStd) | 4 | 20 | 0 |
+| [SHCS-M4x6 — Socket head screw M4 x 6](components/fasteners/SHCS-M4x6.FCStd) | 40 | 0 | 40 |
+| [SHCS-M4x8 — Socket head screw M4 x 8](components/fasteners/SHCS-M4x8.FCStd) | 108 | 200 | 0 |
+| [SHCS-M5x10 — Socket head screw M5 x 10](components/fasteners/SHCS-M5x10.FCStd) | 53 | 80 | 0 |
+| [SHCS-M5x12 — Socket head screw M5 x 12](components/fasteners/SHCS-M5x12.FCStd) | 20 | 100 | 0 |
+| [SHCS-M5x14 — Socket head screw M5 x 14](components/fasteners/SHCS-M5x14.FCStd) | 0 | 100 | 0 |
+| [SHCS-M5x16 — Socket head screw M5 x 16](components/fasteners/SHCS-M5x16.FCStd) | 8 | 0 | 8 |
+| [SHCS-M5x8 — Socket head screw M5 x 8](components/fasteners/SHCS-M5x8.FCStd) | 28 | 0 | 28 |
+| [SHCS-M6x10 — Socket head screw M6 x 10](components/fasteners/SHCS-M6x10.FCStd) | 2 | 0 | 2 |
+| [SHCS-M6x12 — Socket head screw M6 x 12](components/fasteners/SHCS-M6x12.FCStd) | 0 | 2 | 0 |
+| [SHCS-M6x16 — Socket head screw M6 x 16](components/fasteners/SHCS-M6x16.FCStd) | 0 | 2 | 0 |
+| [Standoff-M3x15 — Brass standoff, 15 mm body and 3 mm stud](components/fasteners/Standoff-M3x15.FCStd) | 0 | 10 | 0 |
 
 ### Panel
 
