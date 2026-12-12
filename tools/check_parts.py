@@ -138,11 +138,14 @@ def vertical_cylinders(shape):
 
 def check_rbe_connector(doc):
     links = doc.findObjects("App::Link")
-    substrate = "RBE-Board-design" if hasattr(doc.Assembly, "Source") else "RBE-Board"
-    boards = [o for o in links if getattr(o.LinkedObject, "PartNumber", None) == substrate]
+    original = hasattr(doc.Assembly, "Source")
+    if original:
+        boards = [o for o in links if getattr(o.LinkedObject, "PartNumber", "") == "RBE-Board-design"]
+    else:
+        boards = [o for o in links if o.LinkedObject.Document.getObject("CN2Drill")]
     plugs = [o for o in links if o.LinkedObject.Label.startswith("CONN-TH_XT60PW-M")]
     if len(boards) != 1 or len(plugs) != 1:
-        raise ValueError(f"{doc.Label}: expected {substrate} and one XT60 connector")
+        raise ValueError(f"{doc.Label}: expected one RBE substrate and one XT60 connector")
 
     def placement(link):
         parent = link.getParentGeoFeatureGroup()
@@ -153,7 +156,14 @@ def check_rbe_connector(doc):
     connector.Placement = placement(board).inverse() * placement(plug) * connector.Placement
     pins = [(x, y) for x, y, r in vertical_cylinders(connector) if abs(r - 1.30) < 0.001]
     holes = [(x, y) for x, y, r in vertical_cylinders(board.LinkedObject.Shape) if abs(r - 1.45) < 0.001]
-    if substrate == "RBE-Board":
+    if not original:
+        top = board.LinkedObject.Shape.optimalBoundingBox(False).ZMax
+        if abs(connector.Placement.Base.z - top) > 0.001:
+            raise ValueError(f"{doc.Label}: XT60 is not seated on the PCB")
+        contacts = [face for face in connector.Faces if isinstance(face.Surface, Part.Cylinder)
+                    and abs(face.Surface.Radius - 1.30) < 0.001 and abs(face.Surface.Axis.z) > 0.99999]
+        if not contacts or any(f.BoundBox.ZMin >= top or f.BoundBox.ZMax < top - 0.001 for f in contacts):
+            raise ValueError(f"{doc.Label}: XT60 pins do not enter the PCB")
         check_rbe_sockets(doc, board, links)
         # Check the footprint in the current design, including edits to the connector location.
         dimensions = board.LinkedObject.Document.Dimensions
