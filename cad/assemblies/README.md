@@ -19,8 +19,16 @@ Each limb moves as a unit in the robot. To bend an elbow, open the arm,
 switch to the **Assembly** workbench and double-click the assembly in the
 tree. Drag a face of **Elbow clevis** in the 3D view.
 
-Recompute the robot to see changes in a limb. Saving the limb stores its
-pose for every assembly using it.
+For an exact pose, select **Joint angles** in the robot or limb document.
+In **Data**, enter angles relative to the starting pose, set **Use Angles**
+to `true` and choose **Solve Assembly**. This sets every listed angle in
+that document. Equal values on the two limbs give symmetric motion.
+For example, set **Knee Angle** to 25°, **Ankle Pitch Angle** to 10° and
+**Ankle Roll Angle** to 4° in a leg. The solver positions both rods and
+their drive levers. Use these fields to position the foot.
+
+Turn **Use Angles** off to drag again. Recompute the robot to see changes
+in a limb. Saving the limb stores its pose for every assembly using it.
 
 ## Fit a new part
 
@@ -32,7 +40,8 @@ pose for every assembly using it.
    link. A motor case and its output flange belong to different groups.
 3. For a moving attachment, create a separate group and connect it with
    a joint. The joint offsets locate the axis in each group’s frame.
-   Recompute and check the motion.
+   On a joint driven by **Joint angles**, edit **Neutral Frame** to change
+   the moving side’s zero position. Recompute and check the motion.
 
 Use the [mounting references](../components/README.md) when designing
 around a purchased part. The solver enforces joint geometry. Inspect
