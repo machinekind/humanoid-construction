@@ -103,7 +103,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 | [OrangePi-5Plus-Envelope — Orange Pi 5 Plus, legacy integration envelope](components/electronics/OrangePi-5Plus-Envelope.FCStd) | 0 |
 | [RBE-Board — RBE V2.0 substrate](components/electronics/RBE-Board.FCStd) | 1 |
 | [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd) | 0 |
-| [RDK-X5-PCB — RDK X5 board mounting outline](components/electronics/RDK-X5-PCB.FCStd) | 0 |
+| [RDK-X5-PCB — RDK X5 board and connector clearances](components/electronics/RDK-X5-PCB.FCStd) | 0 |
 
 ### Fasteners
 

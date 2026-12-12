@@ -62,10 +62,15 @@ linked connector together.
 ## Designing an RDK X5 mount
 
 The [torso](../assemblies/Chest.FCStd) leaves the RDK X5 position open.
-Link the [board outline](electronics/RDK-X5-PCB.FCStd) into your design
-and move the link to try a location. Its `MountFrame` is at the first
-of four Ø2.5 mm holes on a 49 × 58 mm pattern. The board is 56 × 85 mm.
-Allow extra space for the connectors, cables and cooler.
+Link the [board and connector clearances](electronics/RDK-X5-PCB.FCStd)
+into your design and move the link to try a location. Its `MountFrame`
+is on the underside at the first of four Ø2.5 mm holes on a nominal
+49 × 58 mm pattern. Positive Y points towards the stacked USB sockets.
+
+The PCB is 56 × 85 mm. The ports project up to 3.23 mm beyond the USB
+end and 2.27 mm beyond the opposite end. The component envelopes reach
+17.68 mm above the mounting plane and 2.99 mm below it. Use the
+[local supplier model](#local-supplier-models) for individual packages.
 
 The [V4 adapter](../parts/printed/PCB-Adapter-V4.FCStd) is available
 separately as a reference.
