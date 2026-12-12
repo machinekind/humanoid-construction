@@ -38,3 +38,12 @@ The workbench is [LGPL-2.1-or-later](https://github.com/shaise/FreeCAD_Fasteners
 The library distributes the resulting standard hardware geometry and
 FreeCAD features under [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt).
 The documents contain no workbench code.
+
+The [AXK6085](components/bearings/AXK6085.FCStd) solid is **AXK6085** by
+CADENAS, supplied by [HVH Industrial for Koyo](https://hvhindustrial.com/product/35148).
+The [STEP file](https://hvhindustrial.com/cad_files/AXK6085.stp) dated
+2026-06-25 specifies [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/).
+The FreeCAD file preserves the supplied solid and places it on the library
+axis. Keep this attribution with redistributed copies. The licence does
+not permit distributing an adapted bearing. The source SHA-256 is stored
+on the body.
