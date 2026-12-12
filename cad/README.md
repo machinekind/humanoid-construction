@@ -23,8 +23,8 @@ a RoboParty SolidWorks filename, find its local part number in the
 - [RB000153_02-mirror — Mirrored arm link 2](parts/cnc/RB000153_02-mirror.FCStd)
 - [RB000154_02 — Arm link 3](parts/cnc/RB000154_02.FCStd) · [Drawing](drawings/RB000154_02-drawing.FCStd)
 - [RB000154_02-mirror — Mirrored arm link 3](parts/cnc/RB000154_02-mirror.FCStd)
-- [RB000155_01 — Arm link 4](parts/cnc/RB000155_01.FCStd)
-- [RB000155_01-design — Arm link 4, SolidWorks design variant](parts/cnc/RB000155_01-design.FCStd) · [Drawing](drawings/RB000155_01-drawing.FCStd)
+- [RB000155_01 — Arm link 4](parts/cnc/RB000155_01.FCStd) · [Drawing](drawings/RB000155_01-drawing.FCStd)
+- [RB000155_01-design — Arm link 4, SolidWorks design variant](parts/cnc/RB000155_01-design.FCStd)
 - [RB000155_01-mirror — Arm link 4, mirror of RB000155_01-design](parts/cnc/RB000155_01-mirror.FCStd)
 - [RB000156_01 — IMU carrier](parts/cnc/RB000156_01.FCStd) · [Drawing](drawings/RB000156_01-drawing.FCStd)
 - [RB000157_01 — Side plate cross member](parts/cnc/RB000157_01.FCStd) · [Drawing](drawings/RB000157_01-drawing.FCStd)
@@ -81,14 +81,14 @@ a RoboParty SolidWorks filename, find its local part number in the
 
 ### Actuators
 
-- [Damiao DM-J10010L-2EC](components/actuators/DM-J10010L-2EC.FCStd)
-- [Damiao DM-J4340P-2EC](components/actuators/DM-J4340P-2EC.FCStd)
+- [DM-J10010L-2EC — Actuator case](components/actuators/DM-J10010L-2EC.FCStd)
+- [DM-J4340P-2EC — Actuator case](components/actuators/DM-J4340P-2EC.FCStd)
 
 ### Bearings
 
 - [AXK6085 thrust cage](components/bearings/AXK6085.FCStd)
 - [Bearing-130x165x18 — Waist deep-groove bearing](components/bearings/Bearing-130x165x18.FCStd)
-- [Bearing-G8 — G-series spherical bearing, bore 8 mm](components/bearings/Bearing-G8.FCStd)
+- [Bearing-G8 — Spherical bearing, outer ring](components/bearings/Bearing-G8.FCStd)
 - [Cross-16x40 — 16 x 40 cross bearing](components/bearings/Cross-16x40.FCStd)
 
 ### Electronics
@@ -97,7 +97,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 - [HiPNUC HI14M0-USB M12 envelope](components/electronics/HI14M0-USB.FCStd)
 - [IMU-Cabled-Envelope — IMU with cable, source integration envelope](components/electronics/IMU-Cabled-Envelope.FCStd)
 - [OrangePi-5Plus-Envelope — Orange Pi 5 Plus, legacy integration envelope](components/electronics/OrangePi-5Plus-Envelope.FCStd)
-- [RBE-Board — RBE bare substrate, PCB release](components/electronics/RBE-Board.FCStd)
+- [RBE-Board — RBE V2.0 substrate](components/electronics/RBE-Board.FCStd)
 - [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd)
 - [RDK-X5-PCB — RDK X5 board mounting outline](components/electronics/RDK-X5-PCB.FCStd)
 
@@ -125,6 +125,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 - [SHCS-M5x16 — Socket head screw M5 x 16](components/fasteners/SHCS-M5x16.FCStd)
 - [SHCS-M6x12 — Socket head screw M6 x 12](components/fasteners/SHCS-M6x12.FCStd)
 - [SHCS-M6x16 — Socket head screw M6 x 16](components/fasteners/SHCS-M6x16.FCStd)
+- [Standoff-M3x15 — Brass standoff, 15 mm body and 3 mm stud](components/fasteners/Standoff-M3x15.FCStd)
 
 ### Panel
 

@@ -1,4 +1,4 @@
-"""Rebuild or compare the RoboParty V2.0 assemblies using the original SolidWorks files."""
+"""Import or compare a separate reference copy of the RoboParty SolidWorks assemblies."""
 
 import argparse
 import json
@@ -241,18 +241,23 @@ def main():
     parser.add_argument("--assembly", choices=SOURCES, help="rebuild or compare one assembly")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--output", type=Path, help="write the rebuilt documents to this directory")
-    mode.add_argument("--check", action="store_true", help="compare the repository assemblies with SolidWorks")
+    mode.add_argument("--check", type=Path, metavar="DIRECTORY", help="compare a reference import with SolidWorks")
     args = parser.parse_args()
+    destination = (args.output or args.check).resolve()
+    if args.output and destination.is_relative_to((CAD / "assemblies").resolve()):
+        parser.error("Choose a reference directory outside the working FreeCAD assemblies.")
     sys.path.insert(0, str(args.opensw.resolve() / "src"))
     try:
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
             names = [args.assembly] if args.assembly else list(SOURCES)
+            if args.assembly == "Roboto" and args.output:
+                # The source robot depends on the original arm, torso and PCB layouts.
+                names = [*MECHANICAL, "RBE-Board-Assembly", "Roboto"]
             read_sources(args.source, work, names)
             if args.check:
-                run_freecad(work, CAD / "assemblies", True)
+                run_freecad(work, destination, True)
             else:
-                destination = args.output.resolve()
                 destination.mkdir(parents=True, exist_ok=True)
                 # A sibling directory gives the rebuilt files the same relative library links.
                 with tempfile.TemporaryDirectory(dir=destination.parent) as staged:
