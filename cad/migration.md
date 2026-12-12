@@ -146,6 +146,21 @@ the result, `RB000155_01-mirror-master.step`, across the XY plane.
 
 ## Importing a SolidWorks reference
 
+For an exact copy of the first FreeCAD conversion, open the
+[original assembly and its library at d612dca](https://github.com/machinekind/humanoid-construction/tree/d612dcad9b2df45243903ef7ccead4c15f9c74d9/cad)
+in a separate clone with Git LFS. Keep its library together with its
+assemblies. The saved mates refer to faces on the original motor bodies.
+
+For comparison with that import, use these mounting references in the
+[working assembly](assemblies/README.md).
+
+| Interface | Working geometry |
+| --- | --- |
+| Arms | Both arms use the same production links and six sets of six M3×16 screws per arm. The import follows the 14 mm shank in the source file. |
+| Knee | Locate the ten screws from the thigh counterbores. The two stops take M4×14 and the other eight seats take M4×8. |
+| Ankle | Locate each rod by the centres of its two spherical bearings. The centre distances are 180 mm and 110 mm. Check the [output flange](components/README.md#actuators) separately for boss clearance. |
+| Electronics tray | Use the [RBE V2.0 drill and connector pattern](components/README.md#rbe-board-fit) on the [production carrier](parts/printed/PCB-Carrier.FCStd). |
+
 The working assemblies are maintained directly in FreeCAD. To inspect an
 original SolidWorks assembly, use the same source checkout as for the part
 comparison. Set `OPENSW` to the OpenSW checkout. The importer builds and
