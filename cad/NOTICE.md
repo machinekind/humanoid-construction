@@ -23,6 +23,10 @@ The FreeCAD versions of RoboParty designs in this library are licensed under
 - On 2026-12-12 the FreeCAD parts, fixtures and assemblies gained mounting
   datums and upright working axes. The CNC drawing links restore the
   original projection frames.
+- On 2026-12-12 the working assembly gained revised screw seats, panel
+  fittings, a retaining key recess in the printed carrier, RBE board
+  mounts and corrected connector placements. CNC title fields now
+  reflect the linked parts and installed quantities.
 
 RoboParty's [licence map](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/LICENSES.md)
 and [third-party notices](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/THIRD_PARTY_NOTICES.md)

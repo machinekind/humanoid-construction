@@ -65,7 +65,8 @@ The models do not show threads or tolerances. The
 RoboParty drew. To order a CNC part, use RoboParty's
 [CNC production package](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/02_Manufacturing/CNC_Machining).
 Its drawing gives threads and tolerances, and its BOM gives material and
-finish.
+finish. Use the linked FreeCAD revision and the [catalog](README.md) for
+quantities per robot. In particular, the connector flange is `RB000168_02`.
 
 For mass estimates, CNC bodies with a material specification use FreeCAD's
 standard 6061-T6, 7075-T6 and 1C45 cards at 2700, 2810 and 7800 kg/m³,
@@ -227,8 +228,10 @@ python tools/import_drawings.py --source "$V2" --opensw "$OPENSW" --check
 
 The comparison covers the sheet size and the title block, the name, scale,
 direction and position of each view, and the value, limits and text of each
-dimension and callout. A drawing fails it at the dimensions of a model that
-you changed. To compare one drawing, add `--part` and its number, for
+dimension and callout. Both the import and comparison take the part
+number, mass and installed quantity from the FreeCAD project. Other
+fields come from the original sheet. To compare one drawing, add
+`--part` and its number, for
 example `--part RB000155_01`.
 
 To rebuild a drawing from its SolidWorks original, for example arm link 4,

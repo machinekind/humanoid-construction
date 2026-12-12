@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 from drawing_dimensions import dimension_text, plain_text, source_origin
 from drawing_layout import trailing_text
-from drawing_template import field_name
+from drawing_template import field_name, working_title
 
 
 def check_profile(dim, model, path):
@@ -65,6 +65,9 @@ def check_page(doc, path):
         raise ValueError(f"{path}: missing model projection")
     if not page.Template or not page.Template.EditableTexts:
         raise ValueError(f"{path}: missing editable title block")
+    fields = page.Template.EditableTexts
+    if fields != working_title(fields, linked):
+        raise ValueError(f"{path}: title block does not match model revision, mass or quantity")
     frame = page.Template.Template
     with ZipFile(path) as archive:
         if Path(frame).name != frame or frame not in archive.namelist():
@@ -99,8 +102,8 @@ def compare(doc, path, sheet):
         for g in sheet["paper"]
         if g["kind"] == "Texte" and g["texte"] and (name := field_name(g, sheet["size"][0]))
     }
-    if page.Template.EditableTexts != title:
-        raise ValueError(f"{path}: title-block fields differ from the source sheet")
+    if page.Template.EditableTexts != working_title(title, doc.Model.LinkedObject):
+        raise ValueError(f"{path}: title-block fields differ from the working drawing")
     if App.GuiUp:
         import FreeCADGui as Gui
 
