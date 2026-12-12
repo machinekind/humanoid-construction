@@ -257,6 +257,8 @@ def check_mount_clearances(assembly, links):
         (("LowHead-",), ("DM-J",)),
         (("Head-Upper",), ("Head-Lower",)),
         (("Carry-Handle-Envelope",), ("SHCS-",)),
+        (("LB22SA2M1-", "LB16A-", "GX16-"),
+         ("RB000170_", "PCB-Carrier", "Battery-", "Nut-", *SCREWS)),
     )
     prefixes = tuple(prefix for pair in interfaces for side in pair for prefix in side)
     parts = []

@@ -18,10 +18,10 @@ GB╱T 70.1-2008[内六角圆柱头螺钉M5×14].sldprt,SHCS-M5x14,ISO 4762 from
 GB╱T 70.1-2008[内六角圆柱头螺钉M5×16].sldprt,SHCS-M5x16,ISO 4762 from FreeCAD Fasteners
 GB╱T 70.2-2015[内六角平圆头螺钉M4×8].sldprt,Button-M4x8,ISO 7380-1 button head from FreeCAD Fasteners
 GB╱T 9163-2001[向心关节轴承（G系列）8].sldprt,Bearing-G8,Simplified geometry
-GX16.SLDPRT,GX16-Envelope,Overall dimensions
+GX16.SLDPRT,GX16-Envelope,Stepped panel mounting envelope
 IMU反差.SLDPRT,RB000156_01,Alternate name for the IMU carrier
-LB16A-P11-E+DY(单色).SLDPRT,LB16A-Envelope,Overall dimensions
-LB22SA2M1-M10.SLDPRT,LB22SA2M1-Envelope,Overall dimensions
+LB16A-P11-E+DY(单色).SLDPRT,LB16A-Envelope,Stepped panel mounting envelope
+LB22SA2M1-M10.SLDPRT,LB22SA2M1-Envelope,Stepped panel mounting envelope
 OPI-5PLUS-PCBA.SLDPRT,OrangePi-5Plus-Envelope,"Earlier component, overall dimensions"
 PCB转接板.SLDPRT,PCB-Adapter-design,Design STEP
 PCB载板.SLDPRT,PCB-Carrier-design,Design STEP
