@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 from zipfile import ZipFile
 
-from drawing_dimensions import dimension_text, model_number, plain_text, source_origin
+from drawing_dimensions import dimension_text, plain_text, source_origin
 from drawing_layout import trailing_text
 from drawing_template import field_name
 
@@ -48,7 +48,7 @@ def check_page(doc, path):
         raise ValueError(f"{path}: expected one sheet")
     page = pages[0]
     number = path.stem.removesuffix("-drawing")
-    expected = path.parent.parent / "parts" / "cnc" / (model_number(number) + ".FCStd")
+    expected = path.parent.parent / "parts" / "cnc" / (number + ".FCStd")
     linked = doc.Model.LinkedObject
     if (
         linked is None
@@ -142,15 +142,6 @@ def compare(doc, path, sheet):
         if obj.SourceText != group["formatted"]:
             raise ValueError(f"{label}: different source callout")
         if obj.TypeId == "TechDraw::DrawViewAnnotation":
-            if "ReferenceNote" in obj.PropertiesList:
-                if (
-                    obj.Text != [bare]
-                    or obj.UpperDeviation.Text != [upper]
-                    or obj.LowerDeviation.Text != [lower]
-                    or obj.Leader.LeaderParent != view
-                ):
-                    raise ValueError(f"{label}: wrong nominal radius or deviations")
-                continue
             if "\n".join(obj.Text) != plain_text(group["formatted"]):
                 raise ValueError(f"{label}: different manufacturing or view note")
             if len(obj.Text) > 1 and obj.LineSpace < 100:

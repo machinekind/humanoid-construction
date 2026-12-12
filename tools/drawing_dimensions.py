@@ -4,12 +4,6 @@ import math
 import re
 
 
-def model_number(number):
-    # All three RB000155 projections include the fillets present in the CNC
-    # package's SolidWorks part and absent from its released STEP file.
-    return number + "-design" if number == "RB000155_01" else number
-
-
 def sub(a, b):
     return (a[0] - b[0], a[1] - b[1])
 
