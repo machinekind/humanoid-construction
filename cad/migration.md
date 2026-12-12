@@ -16,6 +16,31 @@ for some operations, including reading `Rotation.Angle`. Convert lengths
 and angles once at the interface with software that uses metres and
 radians, such as [ROS](https://www.ros.org/reps/rep-0103.html).
 
+## Coordinate systems
+
+The upright robot uses the right-handed [REP-103](https://www.ros.org/reps/rep-0103.html)
+body axes. **+X** points forward through the toes, **+Y** to the robot's
+left and **+Z** up. The working assembly places `FloorFrame` on the floor
+halfway between the ankle axes. Limb origins are at the first hip or
+shoulder axis. The torso starts at the waist output.
+
+At the same origin, a point in the complete SolidWorks robot maps from
+`(x, y, z)` to `(z, −y, x)`. This rotation applies to the whole robot.
+The floor origin of the working assembly is a separate translation.
+
+Directional parts open in their neutral orientation. A part used on both
+sides takes one representative pose, usually the right side. Each link
+places it on its own seat. Use the hidden `MountFrame` to locate a part
+or fixture. Its Z axis can follow a bore even when that bore is horizontal.
+For a drive, choose `CaseFrame` or `OutputFrame` according to which side
+of the joint carries the new part.
+
+On a reoriented import, `Body.SourceFrame` maps original points into the
+working part. To replace the source solid, apply this placement once to
+the new geometry in millimetres. To recover the original coordinates,
+apply its inverse. The source checks, reference importer and TechDraw
+links use this inverse. An absent `SourceFrame` means the identity.
+
 ## Choosing a model
 
 Use the [assembly guide](assemblies/README.md) to find the working model.
@@ -49,9 +74,8 @@ them must redo the work, so agree with the team before you start.
 
 1. Open the model and select its `Body`, or the parent `Part` if the model
    has several bodies. In the **Data** tab, `PartNumber` identifies the model,
-   and `Source` or `Reference` says where its geometry comes from. Imported
-   parts keep the coordinate system of the original file, so the origin can
-   lie outside the part.
+   and `Source` or `Reference` says where its geometry comes from. Read
+   `Frame` and toggle the relevant mounting datum before creating a sketch.
 2. A correction keeps the file and the part number. If you need both
    the RoboParty part and your version, use **Save As** to create a new file
    next to the original. Name the file and its `PartNumber` after the
@@ -77,8 +101,8 @@ corresponds to a different model.
 
 ## Notes on individual imports
 
-- `Cal-Shoulder-1` and `Cal-Shoulder-2` come from one STEP file that
-  contained both fixtures. Each keeps its position from that file.
+- `Cal-Shoulder-1` and `Cal-Shoulder-2` share a datum on their split plane.
+  Align their origins to recover the relative position in the joint STEP file.
 - `Cable-Guide-Cover` has three bodies in one `Part`, as in its SolidWorks
   file.
 - `RB000152_02`, `RB000153_02` and `RB000179_01` also contain open surfaces

@@ -8,6 +8,9 @@ drawing from the part that it shows.
 
 Open a drawing inside your clone, because it links to the model of the part.
 The notes are in Chinese, in the font Noto Serif CJK SC.
+The `Model` link restores the original machining axes using the inverse of
+the part's `SourceFrame`. Keep that placement when editing a view. Resetting
+it to zero can change the projection and detach dimension references.
 
 ## What follows the model
 
