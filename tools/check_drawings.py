@@ -42,7 +42,58 @@ def check_profile(dim, model, path):
         raise ValueError(f"{path}: {dim.Label} needs a circular profile at {name}")
 
 
+def dimension_references(obj):
+    return obj.Source if obj.TypeId == "TechDraw::DrawViewDimExtent" else obj.References2D
+
+
+def check_measurement(obj, views, path):
+    label = f"{path}: {obj.Label}"
+    refs = dimension_references(obj)
+    if not refs or obj.Arbitrary or obj.ArbitraryTolerances:
+        raise ValueError(f"{label}: missing measurement")
+    for owner, names in refs:
+        if owner not in views or not names:
+            raise ValueError(f"{label}: missing projection reference")
+        for name in names:
+            if not name and obj.MeasureType == "True":
+                continue  # The 3D profile supplies the diameter.
+            match = re.fullmatch(r"(Edge|Vertex)([0-9]+)", name)
+            if not match:
+                raise ValueError(f"{label}: unsupported reference {name!r}")
+            lookup = owner.getEdgeByIndex if match[1] == "Edge" else owner.getVertexByIndex
+            try:
+                resolved = lookup(int(match[2]))
+            except (IndexError, RuntimeError, ValueError) as error:
+                raise ValueError(f"{label}: missing {name}") from error
+            if resolved is None:
+                raise ValueError(f"{label}: missing {name}")
+    measured = obj.getRawValue()
+    if not math.isfinite(measured) or measured <= 0:
+        raise ValueError(f"{label}: invalid measurement {measured}")
+
+
+def wait_for_projections(doc, page, views, dimensions, path):
+    import FreeCADGui as Gui
+    from PySide import QtCore
+
+    Gui.activeDocument().getObject(page.Name).show()
+    # On opening a saved sheet Qt finishes hidden-line removal asynchronously.
+    # A cosmetic edge can appear before the model edges and dimension values.
+    doc.recompute()
+    deadline = time.monotonic() + 45
+    while True:
+        QtCore.QCoreApplication.processEvents()
+        if all(v.getVisibleEdges() for v in views) and all(o.getRawValue() > 0 for o in dimensions):
+            break
+        if time.monotonic() > deadline:
+            missing = [o.Label2 for o in dimensions if o.getRawValue() <= 0]
+            raise ValueError(f"{path}: missing projected measurements {missing}")
+        time.sleep(0.025)
+
+
 def check_page(doc, path):
+    import FreeCAD as App
+
     from cad_frames import source_frame
 
     pages = doc.findObjects("TechDraw::DrawPage")
@@ -72,21 +123,22 @@ def check_page(doc, path):
     with ZipFile(path) as archive:
         if Path(frame).name != frame or frame not in archive.namelist():
             raise ValueError(f"{path}: title block needs an external template")
+    dimensions = [o for o in page.Views if o.isDerivedFrom("TechDraw::DrawViewDimension")]
+    if not dimensions:
+        raise ValueError(f"{path}: no dimensions on the sheet")
+    if App.GuiUp:
+        wait_for_projections(doc, page, views, dimensions, path)
+    for obj in dimensions:
+        if obj.MeasureType == "True":
+            check_profile(obj, doc.Model, path)
+        check_measurement(obj, views, path)
     for obj in page.Views:
-        if obj.isDerivedFrom("TechDraw::DrawViewDimension"):
-            if obj.MeasureType == "True":
-                check_profile(obj, doc.Model, path)
-            if not obj.References2D or obj.Arbitrary or obj.ArbitraryTolerances:
-                raise ValueError(f"{path}: missing measurement for {obj.Label}")
         if not obj.isValid():
             raise ValueError(f"{path}: {obj.Label} is invalid")
     return page, views
 
 
 def compare(doc, path, sheet):
-    import FreeCAD as App
-    from PySide import QtCore
-
     page, views = check_page(doc, path)
     if (
         page.Label != sheet["sheet"]
@@ -104,23 +156,6 @@ def compare(doc, path, sheet):
     }
     if page.Template.EditableTexts != working_title(title, doc.Model.LinkedObject):
         raise ValueError(f"{path}: title-block fields differ from the working drawing")
-    if App.GuiUp:
-        import FreeCADGui as Gui
-
-        Gui.activeDocument().getObject(page.Name).show()
-    dimensions = [o for o in page.Views if o.isDerivedFrom("TechDraw::DrawViewDimension")]
-    # On opening a saved sheet Qt finishes hidden-line removal asynchronously.
-    # A cosmetic edge can appear before the model edges and dimension values.
-    doc.recompute()
-    deadline = time.monotonic() + 45
-    while True:
-        QtCore.QCoreApplication.processEvents()
-        if all(v.getVisibleEdges() for v in views) and all(o.getRawValue() > 0 for o in dimensions):
-            break
-        if time.monotonic() > deadline:
-            missing = [o.Label2 for o in dimensions if o.getRawValue() <= 0]
-            raise ValueError(f"{path}: missing projected measurements {missing}")
-        time.sleep(0.025)
     source_groups = {
         d["number"]: (view, d) for view, s in zip(views, sheet["views"]) for d in s["dimensions"]
     }
@@ -169,19 +204,8 @@ def compare(doc, path, sheet):
             continue
         if not obj.isDerivedFrom("TechDraw::DrawViewDimension") or not match:
             raise ValueError(f"{label}: expected a native dimension")
-        refs = obj.Source if obj.TypeId == "TechDraw::DrawViewDimExtent" else obj.References2D
-        if not refs or any(owner != view or not subs for owner, subs in refs):
+        if any(owner != view for owner, _ in dimension_references(obj)):
             raise ValueError(f"{label}: dimension is attached to the wrong view")
-        for owner, subs in refs:
-            for name in subs:
-                if not name and obj.MeasureType == "True":
-                    continue
-                if name.startswith("Edge"):
-                    owner.getEdgeByIndex(int(name[4:]))
-                elif name.startswith("Vertex"):
-                    owner.getVertexByIndex(int(name[6:]))
-                else:
-                    raise ValueError(f"{label}: unsupported reference {name}")
         nominal = match["number"]
         precision = len(nominal.partition(".")[2])
         measured = obj.getRawValue()
