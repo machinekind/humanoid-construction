@@ -30,10 +30,33 @@ their drive levers. Use these fields to position the foot.
 Turn **Use Angles** off to drag again. Recompute the robot to see changes
 in a limb. Saving the limb stores its pose for every assembly using it.
 
+### Positive angles
+
+Zero is the upright pose with the elbows bent at right angles. Angles
+follow the right-hand rule about the directions below, expressed in the
+robot frame at zero. Each axis moves with its parent. The tooltips on
+**Joint angles** give the same directions.
+
+| Control | Left | Right |
+| --- | --- | --- |
+| Shoulder pitch, elbow pitch | −Y | −Y |
+| Shoulder roll, forearm roll | +X | −X |
+| Upper arm yaw | −Z | +Z |
+| First hip axis | (0.5, 0, 0.866) | (−0.5, 0, −0.866) |
+| Hip swivel | (0.866, 0, −0.5) | (−0.866, 0, 0.5) |
+| Hip flexion, ankle pitch | −Y | −Y |
+| Knee | +Y | +Y |
+| Ankle roll | −X | +X |
+
+Positive waist rotation turns the torso left about +Z. Positive ankle
+pitch lifts the toes. Positive ankle roll lifts the inside of each foot.
+
 ## Fit a new part
 
 For an [RDK X5 mount](../components/README.md#designing-an-rdk-x5-mount),
 use the torso's **Electronics tray** and frame as clearance references.
+Toggle the hidden `MountFrame` in the grounded part of a subassembly to
+see its origin. In the complete robot, `FloorFrame` marks the ground datum.
 
 1. Open the relevant [part](../README.md) and add features after the
    imported solid. For a separate design, [make a copy](../migration.md#adapting-a-part)
