@@ -3,8 +3,7 @@
 To see what a component model covers, select its `Body` in FreeCAD and open
 the **Data** tab. Under **Component reference**, `Reference` gives the source
 of the dimensions, `Frame` the origin and axes, and `Scope` what the model
-includes and omits. The two RBE boards are imported from RoboParty files and
-have a `Source` property instead.
+includes and omits. The RBE substrate records its STEP file in `Source`.
 
 | Component | Origin and mounting geometry |
 | --- | --- |
