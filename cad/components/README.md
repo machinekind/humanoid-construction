@@ -152,9 +152,17 @@ For the RDK X5, save a new document and link the top-level `Body` in
 The edge connectors and pin headers can be hidden separately. Allow room
 for mated plugs, cable bends and the cooler in your design.
 
-For either Damiao drive, link the `Body` in the matching `-detail.FCStd`
-to a local copy of the mounting group. Copy the housing link's **Placement**
-and hide the working housing and flange. The detailed drive is rigid.
-Use **Motor** for solid interference checks. The J10010L also includes
-three open shells for visual reference. Restore the working links before
-moving a joint. The [kit flange](#actuators) remains a separate fit option.
+For a Damiao drive, open the matching `-detail.FCStd`. If it contains only
+one rigid `Motor`, move the file aside and rerun the macro. In a local copy
+of the assembly, add two links and hide the working geometry they replace.
+
+| Detail link | Parent and placement to copy |
+| --- | --- |
+| `Housing` | Same group and **Placement** as the working housing link |
+| `Output` | Same group and **Placement** as the working flange link |
+
+The two placements can differ even at the saved joint angle. The importer
+splits the STEP at the flange seat for external clearance checks. The split
+does not describe internal bearings. The J10010L open shells are visual
+references only. For the [kit flange](#actuators) fit, keep `KitRotor`
+visible and omit the supplier `Output`.

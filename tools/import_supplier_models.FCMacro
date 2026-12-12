@@ -111,14 +111,39 @@ def board(body, shape):
     datum(body, "MountFrame", 0)
 
 
+def drive(body, solids, case_z, radius, depth):
+    """Split the external fit geometry at the working flange seat."""
+    # Both STEP revisions join part of the output to the housing. Partition
+    # the seat coaxially so rotating the output never rotates a case feature.
+    top = max(s.BoundBox.ZMax for s in solids) + 1
+    seat = Part.makeCylinder(radius, depth + top, V(0, 0, -depth))
+    fixed, moving = [], []
+    for solid in solids:
+        inside = solid.common(seat).Solids if solid.BoundBox.intersect(seat.BoundBox) else []
+        if not inside:
+            fixed.append(solid)
+            continue
+        outside = solid.cut(seat).Solids
+        if abs(sum(s.Volume for s in inside + outside) - solid.Volume) > 0.0002 * solid.Volume:
+            raise ValueError(f"{body.Label}: flange split changed the solid volume")
+        moving.extend(inside)
+        fixed.extend(outside)
+    if not fixed or not moving:
+        raise ValueError(f"{body.Label}: incomplete drive")
+    housing = body.newObject("App::Part", "Housing")
+    feature(housing, "CaseSolids", "Housing and connectors", fixed, (0.40, 0.46, 0.51))
+    datum(housing, "CaseFrame", case_z)
+    output = body.newObject("App::Part", "Output")
+    feature(output, "FlangeSolids", "Output mounting geometry", moving, (0.63, 0.68, 0.73))
+    datum(output, "OutputFrame", 0)
+
+
 def dm_j4340p(body, shape):
     # STEP (x, y, z) maps to (z, -x, -y). The output plane is already at zero.
     rotation = App.Rotation(V(0, -1, 0), V(0, 0, -1), V(1, 0, 0), "ZXY")
     shape.Placement = App.Placement(V(), rotation) * shape.Placement
     solids = [checked_solid(s) for s in shape.Solids]
-    feature(body, "Motor", "DM-J4340P-2EC · complete drive", solids, (0.40, 0.46, 0.51))
-    datum(body, "OutputFrame", 0)
-    datum(body, "CaseFrame", -1.75)
+    drive(body, solids, case_z=-1.75, radius=18.875, depth=7.5)
 
 
 def dm_j10010l(body, shape):
@@ -133,10 +158,8 @@ def dm_j10010l(body, shape):
             solids.append(checked_solid(Part.makeSolid(shell)))
         else:
             surfaces.append(shell)
-    feature(body, "Motor", "DM-J10010L-2EC · complete drive", solids, (0.40, 0.46, 0.51))
+    drive(body, solids, case_z=-0.5, radius=29.25, depth=10.5)
     feature(body, "Surfaces", "Open surfaces · visual reference", surfaces, (0.15, 0.34, 0.28))
-    datum(body, "OutputFrame", 0)
-    datum(body, "CaseFrame", -0.5)
 
 
 def build(number, revision, url, digest, populate):
