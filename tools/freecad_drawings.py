@@ -15,7 +15,6 @@ from drawing_dimensions import (
     Projection,
     dimension_text,
     dot,
-    model_number,
     plain_text,
     source_origin,
     sub,
@@ -290,49 +289,6 @@ def callout(page, view, di, support):
     return anno
 
 
-def nominal_radius(page, view, di, targets):
-    # The arm drawing points between the R27 and R29 edges of the design
-    # variant. R28.50 exists on the released STEP, which has a different outline.
-    # Keep the original nominal and limits together as an editable drawing note.
-    text = [g for g in di["graphics"] if g["kind"] == "Texte" and g["texte"]]
-    lines = [g for g in di["graphics"] if g["kind"] == "Segment"]
-    _, bare, upper, lower = dimension_text(di["formatted"])
-    primary = text[0]
-    note = annotation(
-        page,
-        view,
-        bare,
-        (primary["x"], primary["y"]),
-        primary["angle"],
-        primary["hauteur"],
-        "NominalRadius",
-    )
-    note.TextColor = ink(primary)
-    source_property(note, di)
-    note.addProperty("App::PropertyString", "ReferenceNote", "Drawing")
-    note.ReferenceNote = "The design model has R27 and R29 at this rim. R28.50 is specified on the drawing and present on the released STEP."
-    for i, g in enumerate(lines):
-        arrow = leader(page, view, (g["x1"], g["y1"]), (g["x2"], g["y2"]))
-        arrow.ViewObject.Color = ink(primary)
-        if i:
-            arrow.StartSymbol = "None"
-            arrow.Label = "Radius centre line"
-        else:
-            arrow.Label = "Nominal radius leader"
-            note.addProperty("App::PropertyLinkHidden", "Leader", "Drawing")
-            note.Leader = arrow
-    targets.append((note, primary))
-    for name, value, g in zip(
-        ("UpperDeviation", "LowerDeviation"), (upper, lower), text[1:3], strict=True
-    ):
-        limit = annotation(page, view, value, (g["x"], g["y"]), g["angle"], g["hauteur"], name)
-        limit.TextColor = ink(g)
-        note.addProperty("App::PropertyLinkHidden", name, "Drawing")
-        setattr(note, name, limit)
-        targets.append((limit, g))
-    return note
-
-
 def dimension_position(di):
     text = next(g for g in di["graphics"] if g["kind"] == "Texte" and g["texte"])
     u = math.cos(text["angle"]), math.sin(text["angle"])
@@ -359,8 +315,6 @@ def add_dimension(page, view, di, result, targets, profile):
             text = {**text, "x": text["x"] - 4.5}
         targets.append((obj, text))
         return obj
-    if kind == "NominalRadius":
-        return nominal_radius(page, view, di, targets)
     if kind == "Annotation":
         g = di["graphics"][0]
         obj = annotation(
@@ -475,7 +429,7 @@ def build(sheet, target, scratch, svg=None):
     target.parent.mkdir(parents=True, exist_ok=True)
     number = target.stem.removesuffix("-drawing")
     part = App.openDocument(
-        str(target.parent.parent / "parts" / "cnc" / (model_number(number) + ".FCStd"))
+        str(target.parent.parent / "parts" / "cnc" / (number + ".FCStd"))
     )
     doc = App.newDocument("Drawing")
     try:
@@ -485,7 +439,7 @@ def build(sheet, target, scratch, svg=None):
         doc.Label = number + " drawing"
         model = doc.addObject("App::Link", "Model")
         model.LinkedObject = part.Body
-        model.Label = model_number(number)
+        model.Label = number
         model.Visibility = False
         page = doc.addObject("TechDraw::DrawPage", "Page")
         page.Label = sheet["sheet"]
@@ -533,8 +487,6 @@ def build(sheet, target, scratch, svg=None):
                     result = "Diameter", [""], None
                 else:
                     result = measurement or proj.dimension(di)
-                if result is None and (number, di["number"]) == ("RB000155_01", 239):
-                    result = "NominalRadius", [], None
                 if result is None:
                     raise ValueError(f"{number} {source['name']} {di['number']}: {di['formatted']}")
                 kind, refs, actual = result
