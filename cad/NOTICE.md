@@ -47,3 +47,14 @@ The FreeCAD file preserves the supplied solid and places it on the library
 axis. Keep this attribution with redistributed copies. The licence does
 not permit distributing an adapted bearing. The source SHA-256 is stored
 on the body.
+
+## Local supplier references
+
+The [import macro](components/README.md#local-supplier-models) reads the
+following models directly from the suppliers. No redistribution grant was
+identified for these STEP files. Keep the imports local. Each generated
+document records the source URL, revision and SHA-256 on its top-level part.
+
+| Component | Source and revision |
+| --- | --- |
+| RDK X5 | [D-Robotics LPDDR4 4266 MHz V1.0 PCB](https://archive.d-robotics.cc/downloads/hardware/rdk_x5/RDK_X5_LPDDR4_4266MHz_V1P0_pcb.stp), exported 2024-09-05 |

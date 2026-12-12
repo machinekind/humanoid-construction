@@ -69,3 +69,22 @@ Allow extra space for the connectors, cables and cooler.
 
 The [V4 adapter](../parts/printed/PCB-Adapter-V4.FCStd) is available
 separately as a reference.
+
+## Local supplier models
+
+For detailed clearance checks, run the [supplier import macro](../../tools/import_supplier_models.FCMacro)
+in FreeCAD from this checkout. From the repository root you can also run
+
+```sh
+freecad tools/import_supplier_models.FCMacro
+```
+
+The macro downloads the manufacturer's STEP file, checks its SHA-256
+and reopens the saved FreeCAD model before placing it in `cad/supplier`.
+It skips existing files. Move a file aside to rebuild it.
+Keep local references out of assemblies you share with others.
+
+For the RDK X5, save a new document and link the top-level `Body` in
+`RDK-X5-PCB-detail.FCStd`. It shares the outline's mounting frame.
+The edge connectors and pin headers can be hidden separately. Allow room
+for mated plugs, cable bends and the cooler in your design.
