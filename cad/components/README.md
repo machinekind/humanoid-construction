@@ -36,6 +36,18 @@ groove for the ankle rod seats. Each pin starts at Z = 0 and points up.
 The `LowHead` screws retain their Ø8 × 1.2 mm mounting envelope.
 A DIN 7984 M4 head is 2.8 mm high and would change the available clearance.
 
+## Bearings
+
+The [AXK6085 cage](bearings/AXK6085.FCStd) and the
+[waist bearing](bearings/Bearing-130x165x18.FCStd) sit on Z = 0.
+Use the bore, outside diameter and end faces for mounting. The waist
+bearing's ball count and internal clearance are schematic.
+
+At each end of an ankle rod, link the [G8](bearings/Bearing-G8.FCStd)
+outer ring (`Body`) to the rod and `Ball` to the pin so they can swivel.
+The [16 × 40 cross](bearings/Cross-16x40.FCStd) shows the two trunnion
+axes and omits the caps and retaining rings.
+
 ## Actuators
 
 Link the housing (`Body`) and one output flange per drive. The

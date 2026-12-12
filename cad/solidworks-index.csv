@@ -61,7 +61,7 @@ m4x22.SLDPRT,Pin-4x22,ISO 8734 pin for the GB/T 119.2 kit size
 平头M4x12螺丝.SLDPRT,LowHead-M4x12,Simplified geometry
 平头M4x8螺丝.SLDPRT,LowHead-M4x8,Simplified geometry
 把手.SLDPRT,Carry-Handle-Envelope,Grip profile and counterbored mounting holes
-滚动轴承.SLDPRT,Bearing-130x165x18,Simplified geometry
+滚动轴承.SLDPRT,Bearing-130x165x18,BOLTSFC single-row bearing at the kit dimensions
 理线盖.SLDPRT,Cable-Guide-Cover,All three source bodies
 脚踝横滚连接件.SLDPRT,Ankle-Roll-design,SolidWorks design variant
 脚部标定件，数量1.step.SLDPRT,Cal-Foot,Imported design STEP
