@@ -6,6 +6,12 @@ Each `…-drawing.FCStd` has the number of its original and keeps its views,
 dimensions, notes and title block. The [catalog](../README.md) links every
 drawing from the part that it shows.
 
+The editable title block identifies the linked revision. Mass is in kg per
+part, calculated from its volume and [nominal density](../migration.md#choosing-a-model).
+Where the sheet has a quantity field, it counts parts in one working robot.
+The separate sole plate `RB000165_01` has quantity zero. Order spares separately.
+Use **Editable Texts** on `Template` to update these fields after design changes.
+
 Open a drawing inside your clone, because it links to the model of the part.
 The notes are in Chinese, in the font Noto Serif CJK SC.
 The `Model` link restores the original machining axes using the inverse of

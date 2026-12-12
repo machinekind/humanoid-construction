@@ -22,7 +22,7 @@ from drawing_dimensions import (
     unit,
 )
 from drawing_layout import text_offsets, trailing_text
-from drawing_template import FONT, write_template
+from drawing_template import FONT, working_title, write_template
 
 V = App.Vector
 
@@ -458,6 +458,7 @@ def build(sheet, target, scratch, svg=None):
         with chdir(frame.parent):
             template.Template = frame.name
         page.Template = template
+        template.EditableTexts = working_title(template.EditableTexts, part.Body)
         sources = sheet["views"]
         views = projections(doc, page, model, sources)
         physical = [Projection(source, geometry(view)) for source, view in zip(sources, views)]

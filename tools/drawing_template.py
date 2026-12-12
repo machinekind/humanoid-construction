@@ -2,11 +2,27 @@
 
 import math
 import re
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
 SVG = "http://www.w3.org/2000/svg"
 FREECAD = "https://www.freecad.org/wiki/index.php?title=Svg_Namespace"
 FONT = "Noto Serif CJK SC"
+
+
+def working_title(fields, body):
+    """Keep the original captions but use the linked revision and one robot's BOM."""
+    from parts_index import installed_parts
+
+    fields = dict(fields)
+    fields["PartName"] = re.sub(r"^RB\d{6}_\d{2}", body.PartNumber, fields["PartName"])
+    # FreeCAD stores density in kg/mm³ and volume in mm³.
+    density = body.ShapeMaterial.getPhysicalValue("Density").Value
+    fields["Mass"] = f"{body.Shape.Volume * density:.3f}"
+    if "Quantity" in fields:
+        model = Path(body.Document.FileName).resolve()
+        fields["Quantity"] = f"{installed_parts(model.parents[2])[model]}件"
+    return fields
 
 
 def field_name(g, width):
