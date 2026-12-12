@@ -15,12 +15,15 @@ The FreeCAD versions of RoboParty designs in this library are licensed under
   its saved SolidWorks position.
 - Modification, 2026-12-08: the drawings of the CNC parts converted to
   FreeCAD.
+- On 2026-12-12 the RBE model was updated using the
+  [V2.0 production files](https://github.com/Roboparty/roboto_origin/tree/b5a13ed250d2a2da4342c362cc8519c5bb75a97f/V2.0/roboto_origin_pcb)
+  for drill and component positions.
 
 RoboParty's [licence map](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/LICENSES.md)
 and [third-party notices](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/THIRD_PARTY_NOTICES.md)
 separate its own designs from supplier models. The simplified component
 models in this library use independently built geometry, and each names the
 reference for its dimensions. CERN-OHL-W-2.0 also covers these simplified
-models. The electronic packages in the populated RBE board were imported
-from the original assembly. Suppliers keep the rights to their own drawings
+models. The populated board combines package models imported from the original
+assembly with simplified envelopes. Suppliers keep the rights to their own drawings
 and models. Product names identify the component that a model represents.

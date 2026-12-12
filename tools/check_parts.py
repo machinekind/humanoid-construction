@@ -135,6 +135,34 @@ def board_cylinders(shape):
             and abs(s.Axis.z) > 1 - 1e-8}
 
 
+def check_rbe_connector(doc):
+    links = doc.findObjects("App::Link")
+    substrate = "RBE-Board-design" if hasattr(doc.Assembly, "Source") else "RBE-Board"
+    boards = [o for o in links if getattr(o.LinkedObject, "PartNumber", None) == substrate]
+    plugs = [o for o in links if o.LinkedObject.Label.startswith("CONN-TH_XT60PW-M")]
+    if len(boards) != 1 or len(plugs) != 1:
+        raise ValueError(f"{doc.Label}: expected {substrate} and one XT60 connector")
+
+    def placement(link):
+        parent = link.getParentGeoFeatureGroup()
+        return parent.getGlobalPlacement() * link.Placement if parent else link.Placement
+
+    board, plug = boards[0], plugs[0]
+    connector = plug.LinkedObject.Shape.copy()
+    connector.Placement = placement(board).inverse() * placement(plug) * connector.Placement
+    pins = [(x, y) for x, y, r in board_cylinders(connector) if abs(r - 1.30) < 0.001]
+    holes = [(x, y) for x, y, r in board_cylinders(board.LinkedObject.Shape) if abs(r - 1.45) < 0.001]
+    if substrate == "RBE-Board":
+        # Check the footprint in the current design, including edits to the connector location.
+        dimensions = board.LinkedObject.Document.Dimensions
+        x, y = dimensions.CN2X.Value, dimensions.CN2Y.Value
+        expected = [(x, y - 3.59992), (x, y + 3.59992)]
+        if len(holes) != 2 or any(math.dist(h, p) > 0.001 for h, p in zip(sorted(holes), expected)):
+            raise ValueError(f"{doc.Label}: the drill pattern does not follow CN2")
+    if len(pins) != 2 or len(holes) != 2 or any(math.dist(h, p) > 0.005 for h, p in zip(sorted(holes), sorted(pins))):
+        raise ValueError(f"{doc.Label}: XT60 pins do not line up with the CN2 holes")
+
+
 def check_import(doc, reference):
     solids, sheets = reference
     bases = [o for o in doc.Objects if o.Name.startswith("BaseGeometry") and o.TypeId == "PartDesign::Feature"]
@@ -202,6 +230,8 @@ def check_assembly(doc, assembly):
     doc.recompute(None, True)
     # FreeCAD skips broken joints when solving and can still return success.
     check_objects(doc)
+    if Path(doc.FileName).stem == "RBE-Board-Assembly":
+        check_rbe_connector(doc)
     joints = doc.getObject("Joints")
     if not hasattr(assembly, "Source"):
         check_mounts(assembly, links)
