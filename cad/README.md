@@ -81,8 +81,8 @@ a RoboParty SolidWorks filename, find its local part number in the
 
 ### Actuators
 
-- [Damiao DM-J10010L-2EC](components/actuators/DM-J10010L-2EC.FCStd)
-- [Damiao DM-J4340P-2EC](components/actuators/DM-J4340P-2EC.FCStd)
+- [DM-J10010L-2EC — Actuator case](components/actuators/DM-J10010L-2EC.FCStd)
+- [DM-J4340P-2EC — Actuator case](components/actuators/DM-J4340P-2EC.FCStd)
 
 ### Bearings
 

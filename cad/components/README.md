@@ -13,11 +13,15 @@ includes and omits. The RBE substrate records its STEP file in `Source`.
 | Electronics | The RDK X5 has a `MountFrame` at one of its mounting holes. For the RBE board, see [RBE board fit](#rbe-board-fit). Allow room for connectors, cables and cooling. |
 | Panel fittings | The origin is at a bottom corner. The model gives the overall size only, so measure the real part before you design its cutout. |
 
-The actuator models omit plugs and cables, so allow room for them. The
-DM-J4340P-2EC model is a plain cylinder. In the assemblies it overlaps the
-arm links and shoulder brackets that hold it, so compare a clash there with
-the real housing before you change a part. Take the mass and inertia of a
-motor from the manufacturer's data or measure them.
+## Actuators
+
+Each actuator file contains a housing (`Body`) and an output flange
+(`Rotor`). Link each once per drive. The three locating bores on the
+[DM-J4340P-2EC](actuators/DM-J4340P-2EC.FCStd) use
+`Dimensions.RegisterDepth`. Its 4 mm default comes from the
+[supplier STEP](https://cdn.shopify.com/s/files/1/0696/3832/4277/files/DAMIAO_DM_J4340P_2EC_Motor.stp?v=1779348448).
+Check the installed depth before machining a mating boss. Some nominal
+bosses project 6 mm. Allow space for plugs and wiring.
 
 ## RBE board fit
 
