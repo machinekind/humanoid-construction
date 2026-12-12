@@ -384,6 +384,40 @@ def check_thread_depth(assembly):
                 raise ValueError(f"{link.Document.Label}: {link.Label} reaches {reach:.3f} mm into a 5 mm thread")
 
 
+def check_board_mount(carrier):
+    links = [o for o in carrier.Group if o.TypeId == "App::Link"]
+    tray = next((o for o in links if o.LinkedObject.Document.getObject("BoardFrame")), None)
+    module = next((o for o in links if o.LinkedObject.TypeId == "Assembly::AssemblyObject"), None)
+    if not tray or not module:
+        raise ValueError(f"{carrier.Label}: missing tray or board module")
+    frame = tray.Placement * tray.LinkedObject.Document.BoardFrame.Placement
+    if not frame.isSame(module.Placement, 1e-5):
+        raise ValueError(f"{carrier.Label}: RBE module is off the tray datum")
+    board = module.LinkedObject.Document.Component
+    pcb = board.LinkedObject.Shape
+    plane = board.getParentGeoFeatureGroup().Placement * board.Placement
+    holes = [plane.multVec(App.Vector(x, y, 0)) for x, y, radius in vertical_cylinders(pcb)
+             if abs(radius - 1.55) < 0.001]
+    if len(holes) != 4:
+        raise ValueError(f"{carrier.Label}: expected four RBE mounting holes")
+    relative = frame.inverse() * tray.Placement
+    base = tray.LinkedObject.Shape.transformed(relative.toMatrix())
+    bores = [f for f in base.Faces if isinstance(c := f.Surface, Part.Cylinder)
+             and abs(c.Radius - 1.6) < 0.001 and abs(c.Axis.z) > 0.99999]
+    top = pcb.optimalBoundingBox(False).ZMax
+    for hole in holes:
+        bottoms = [f.BoundBox.ZMin for f in bores
+                   if math.dist((hole.x, hole.y), (f.Surface.Center.x, f.Surface.Center.y)) < 0.005]
+        if not bottoms:
+            raise ValueError(f"{carrier.Label}: no tray bore at {hole}")
+        for prefix, z, direction in (("SHCS-M3x", top, 1), ("Nut-M3", min(bottoms), -1)):
+            seats = [frame.inverse() * o.Placement for o in links
+                     if getattr(o.LinkedObject, "PartNumber", "").startswith(prefix)]
+            if not any((p.Base - hole - App.Vector(0, 0, z)).Length < 0.005
+                       and p.Rotation.multVec(App.Vector(0, 0, 1)).z * direction > 0.99999 for p in seats):
+                raise ValueError(f"{carrier.Label}: missing {prefix} seat at {hole}")
+
+
 def check_mounts(assembly, links):
     """Check the moving groups and the installed fasteners in a native assembly."""
     members = [o for o in assembly.Group if o.TypeId in ("App::Part", "App::Link", "Assembly::AssemblyLink")]
@@ -399,6 +433,8 @@ def check_mounts(assembly, links):
     if robot:
         check_neutral_axes(doc)
         check_thread_depth(assembly)
+    if doc.getObject("CarrierMount"):
+        check_board_mount(doc.Carrier)
     for member in members:
         if not assembly.isPartConnected(member):
             raise ValueError(f"{assembly.Label}: no path to ground for {member.Label}")
