@@ -1,15 +1,16 @@
 # FreeCAD assemblies
 
-These documents come from RoboParty's
+The full robot below uses its imported components in `cad/reference`
+until the working subassemblies are ready. These documents come from RoboParty's
 [V2.0 SolidWorks project](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/01_SW_Project/roboto_origin_2.0).
 
 | Open in FreeCAD | Original SolidWorks file |
 | --- | --- |
 | [Full robot](Roboto.FCStd) | `ATOM01总装配体重装.SLDASM` |
-| [Chest](Chest.FCStd) | `ATOM01胸椎装配体.SLDASM` |
-| [Right arm](Right-Arm.FCStd) | `ATOM01手臂装配体（右）装配体.SLDASM` |
-| [Mirrored arm](Mirrored-Arm.FCStd) | `镜向ATOM01手臂装配体（右）装配体.SLDASM` |
-| [Populated RBE board](RBE-Board-Assembly.FCStd) | `三合一(1).SLDASM` |
+| [Chest](../reference/Chest.FCStd) | `ATOM01胸椎装配体.SLDASM` |
+| [Right arm](../reference/Right-Arm.FCStd) | `ATOM01手臂装配体（右）装配体.SLDASM` |
+| [Mirrored arm](../reference/Mirrored-Arm.FCStd) | `镜向ATOM01手臂装配体（右）装配体.SLDASM` |
+| [Populated RBE board](../reference/RBE-Board-Assembly.FCStd) | `三合一(1).SLDASM` |
 | [Positioning layout](Positioning-Layout.FCStd) | `定位尺寸.SLDASM` |
 
 To inspect a separate copy of the source project, see
