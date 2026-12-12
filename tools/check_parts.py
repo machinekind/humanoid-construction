@@ -332,6 +332,18 @@ def check_mounts(assembly, links):
         seats[seat] = link.Label
 
 
+def check_ball_seat(group, centre, joint, member):
+    """Measure the spherical surfaces in the group's own coordinates."""
+    for link in group.Group:
+        if (link.TypeId != "App::Link" or link.LinkedObject.Name != member
+                or not link.LinkedObject.Document.getObject("BallSeat")):
+            continue
+        if any(isinstance(s := face.Surface, Part.Sphere) and (s.Center - centre).Length < 1e-5
+               for face in link.Shape.Faces):
+            return
+    raise ValueError(f"{joint.Label}: no bearing surface at the joint centre in {group.Label}")
+
+
 def check_joint_frames(joints):
     """Measure the freedoms constrained by each type of joint in the working robot."""
     for joint in joints.Group:
@@ -342,6 +354,11 @@ def check_joint_frames(joints):
         gap = (left.Base - right.Base).Length
         if gap > 1e-5:
             raise ValueError(f"{joint.Label}: joint centres differ by {gap:.6g} mm")
+        if joint.JointType == "Ball" and joint.Name in {
+            "LongUpperBall", "LongLowerBall", "ShortUpperBall", "ShortLowerBall",
+        }:
+            check_ball_seat(joint.Reference1[0], joint.Placement1.Base, joint, "Ball")
+            check_ball_seat(joint.Reference2[0], joint.Placement2.Base, joint, "Body")
         if joint.JointType == "Revolute":
             axis = App.Vector(0, 0, 1)
             if (left.Rotation.multVec(axis) - right.Rotation.multVec(axis)).Length > 1e-5:
