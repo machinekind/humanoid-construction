@@ -1,6 +1,7 @@
 """Build local clearance models from the manufacturers' STEP files in FreeCAD."""
 
 import hashlib
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
@@ -10,7 +11,14 @@ import FreeCADGui as Gui
 import Part
 
 
-OUTPUT = Path(__file__).resolve().parents[1] / "cad" / "supplier"
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+try:
+    from cad_frames import fit_model
+finally:
+    sys.path.pop(0)
+
+OUTPUT = TOOLS.parent / "cad" / "supplier"
 V = App.Vector
 
 
@@ -149,9 +157,7 @@ def build(number, revision, url, digest, populate):
             setattr(body, key, value)
         populate(body, shape)
         doc.recompute()
-        view = Gui.activeDocument().activeView()
-        view.viewAxonometric()
-        view.fitAll()
+        fit_model(Gui.activeDocument().activeView())
         save_model(doc, path)
         App.Console.PrintMessage(f"Saved {path}\n")
     finally:
