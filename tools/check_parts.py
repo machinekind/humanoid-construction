@@ -157,6 +157,8 @@ def check_rbe_connector(doc):
     pins = [(x, y) for x, y, r in vertical_cylinders(connector) if abs(r - 1.30) < 0.001]
     holes = [(x, y) for x, y, r in vertical_cylinders(board.LinkedObject.Shape) if abs(r - 1.45) < 0.001]
     if not original:
+        if not connector.Solids or sum(abs(s.Volume) for s in connector.common(board.LinkedObject.Shape).Solids) > 0.0001:
+            raise ValueError(f"{doc.Label}: expected a solid XT60 clear of the laminate")
         top = board.LinkedObject.Shape.optimalBoundingBox(False).ZMax
         if abs(connector.Placement.Base.z - top) > 0.001:
             raise ValueError(f"{doc.Label}: XT60 is not seated on the PCB")
