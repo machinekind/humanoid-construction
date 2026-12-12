@@ -110,7 +110,8 @@ a RoboParty SolidWorks filename, find its local part number in the
 | Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
 | --- | ---: |
 | [Button-M4x8 — Button head screw M4 x 8](components/fasteners/Button-M4x8.FCStd) | 12 |
-| [LowHead-M4x12 — Low-profile M4 x 12](components/fasteners/LowHead-M4x12.FCStd) | 4 |
+| [LowHead-M4x10 — Low-profile M4 x 10](components/fasteners/LowHead-M4x10.FCStd) | 4 |
+| [LowHead-M4x12 — Low-profile M4 x 12](components/fasteners/LowHead-M4x12.FCStd) | 0 |
 | [LowHead-M4x6 — Low-profile M4 x 6](components/fasteners/LowHead-M4x6.FCStd) | 4 |
 | [LowHead-M4x8 — Low-profile M4 x 8](components/fasteners/LowHead-M4x8.FCStd) | 38 |
 | [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd) | 0 |
@@ -122,14 +123,16 @@ a RoboParty SolidWorks filename, find its local part number in the
 | [SHCS-M3x16 — Socket head screw M3 x 16](components/fasteners/SHCS-M3x16.FCStd) | 72 |
 | [SHCS-M3x6 — Socket head screw M3 x 6](components/fasteners/SHCS-M3x6.FCStd) | 12 |
 | [SHCS-M3x8 — Socket head screw M3 x 8](components/fasteners/SHCS-M3x8.FCStd) | 87 |
-| [SHCS-M4x10 — Socket head screw M4 x 10](components/fasteners/SHCS-M4x10.FCStd) | 74 |
-| [SHCS-M4x12 — Socket head screw M4 x 12](components/fasteners/SHCS-M4x12.FCStd) | 70 |
+| [SHCS-M4x10 — Socket head screw M4 x 10](components/fasteners/SHCS-M4x10.FCStd) | 80 |
+| [SHCS-M4x12 — Socket head screw M4 x 12](components/fasteners/SHCS-M4x12.FCStd) | 64 |
 | [SHCS-M4x14 — Socket head screw M4 x 14](components/fasteners/SHCS-M4x14.FCStd) | 4 |
-| [SHCS-M4x8 — Socket head screw M4 x 8](components/fasteners/SHCS-M4x8.FCStd) | 148 |
-| [SHCS-M5x10 — Socket head screw M5 x 10](components/fasteners/SHCS-M5x10.FCStd) | 63 |
-| [SHCS-M5x12 — Socket head screw M5 x 12](components/fasteners/SHCS-M5x12.FCStd) | 38 |
+| [SHCS-M4x6 — Socket head screw M4 x 6](components/fasteners/SHCS-M4x6.FCStd) | 40 |
+| [SHCS-M4x8 — Socket head screw M4 x 8](components/fasteners/SHCS-M4x8.FCStd) | 108 |
+| [SHCS-M5x10 — Socket head screw M5 x 10](components/fasteners/SHCS-M5x10.FCStd) | 53 |
+| [SHCS-M5x12 — Socket head screw M5 x 12](components/fasteners/SHCS-M5x12.FCStd) | 20 |
 | [SHCS-M5x14 — Socket head screw M5 x 14](components/fasteners/SHCS-M5x14.FCStd) | 0 |
 | [SHCS-M5x16 — Socket head screw M5 x 16](components/fasteners/SHCS-M5x16.FCStd) | 8 |
+| [SHCS-M5x8 — Socket head screw M5 x 8](components/fasteners/SHCS-M5x8.FCStd) | 28 |
 | [SHCS-M6x10 — Socket head screw M6 x 10](components/fasteners/SHCS-M6x10.FCStd) | 2 |
 | [SHCS-M6x12 — Socket head screw M6 x 12](components/fasteners/SHCS-M6x12.FCStd) | 0 |
 | [SHCS-M6x16 — Socket head screw M6 x 16](components/fasteners/SHCS-M6x16.FCStd) | 0 |
