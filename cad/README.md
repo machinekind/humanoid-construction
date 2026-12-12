@@ -97,7 +97,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 - [HiPNUC HI14M0-USB M12 envelope](components/electronics/HI14M0-USB.FCStd)
 - [IMU-Cabled-Envelope — IMU with cable, source integration envelope](components/electronics/IMU-Cabled-Envelope.FCStd)
 - [OrangePi-5Plus-Envelope — Orange Pi 5 Plus, legacy integration envelope](components/electronics/OrangePi-5Plus-Envelope.FCStd)
-- [RBE-Board — RBE bare substrate, PCB release](components/electronics/RBE-Board.FCStd)
+- [RBE-Board — RBE V2.0 substrate](components/electronics/RBE-Board.FCStd)
 - [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd)
 - [RDK-X5-PCB — RDK X5 board mounting outline](components/electronics/RDK-X5-PCB.FCStd)
 
