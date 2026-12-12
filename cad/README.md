@@ -105,6 +105,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 
 - [Button-M4x8 — Button head screw M4 x 8](components/fasteners/Button-M4x8.FCStd)
 - [LowHead-M4x12 — Low-profile M4 x 12](components/fasteners/LowHead-M4x12.FCStd)
+- [LowHead-M4x6 — Low-profile M4 x 6](components/fasteners/LowHead-M4x6.FCStd)
 - [LowHead-M4x8 — Low-profile M4 x 8](components/fasteners/LowHead-M4x8.FCStd)
 - [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd)
 - [Pin-4x22 — Dowel pin 4 x 22](components/fasteners/Pin-4x22.FCStd)

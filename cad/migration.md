@@ -27,12 +27,8 @@ The models do not show threads or tolerances. The
 [FreeCAD drawings](drawings/README.md) show them for the 27 CNC parts that
 RoboParty drew. To order a CNC part, use RoboParty's
 [CNC production package](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/02_Manufacturing/CNC_Machining).
-Its drawing gives threads and tolerances, and its BOM gives material, finish
-and quantity. Two entries need attention:
-
-- `RB000152_02` (arm link 1): the BOM lists two pieces and the drawing four.
-  Confirm the quantity before you order.
-- `RB000165_01` (sole plate): it has a drawing but no BOM entry.
+Its drawing gives threads and tolerances, and its BOM gives material and
+finish.
 
 ## Adapting a part
 
