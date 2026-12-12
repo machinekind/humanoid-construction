@@ -138,8 +138,9 @@ python3 tools/check_parts.py cad/parts/cnc/RB000160_02.FCStd
 For a part, the check recomputes the model and tests that the result is a
 valid solid. For an assembly, it also tests the links and joint references,
 solves the joints and confirms that no part leaves its saved position. For
-a drawing, it tests the link to the model, the views and that every
-dimension is attached to them, and it reports a `MISSING PROFILE` dimension.
+a drawing, it checks the model link, title fields and projected views.
+It resolves the vertices, edges and profiles used by the dimensions and
+rejects empty sheets or dimensions without a positive measurement.
 It cannot tell whether a dimension is on the edge that you intend.
 Without arguments, it checks the whole library. The script needs
 `freecadcmd` on your `PATH`. The check follows each link to a group
