@@ -98,6 +98,7 @@ def installed_parts(cad):
     """Follow assembly members, counting each placement of a subassembly separately."""
     assemblies = {path.resolve() for path in assembly_files(cad)}
     counts = Counter()
+    moving = Counter()
 
     def visit(path, root, parents):
         if (path, root) in parents:
@@ -121,10 +122,16 @@ def installed_parts(cad):
             target = (path.parent / PureWindowsPath(link.get("file")).as_posix()).resolve()
             if target in assemblies:
                 visit(target, link.get("name"), parents | {(path, root)})
+            elif link.get("name") in {"Ball", "Rotor", "KitRotor"}:
+                # The split inner ring and rotating flange ship with the outer body.
+                moving[target] += 1
             else:
                 counts[target] += 1
 
     visit((cad / "assemblies/Roboto.FCStd").resolve(), "Assembly", set())
+    for path in counts.keys() | moving.keys():
+        if (path.stem.startswith("DM-J") or path.stem == "Bearing-G8" or path in moving) and moving[path] != counts[path]:
+            raise ValueError(f"{path}: {counts[path]} bodies and {moving[path]} moving inserts")
     return counts
 
 
@@ -135,6 +142,8 @@ def render(cad, *, check_references=False):
              "[parts_index.py](../tools/parts_index.py), so do not edit it by hand. If you have",
              "a RoboParty SolidWorks filename, find its local part number in the",
              "[cross-reference](solidworks-index.csv).", "",
+             "One drive includes its output flange. One spherical bearing includes its",
+             "inner ring. A zero quantity indicates a reference or spare model.", "",
              "[Choosing a model](migration.md#choosing-a-model) ·",
              "[Mounting references for components](components/README.md)", ""]
     object_names = {}
@@ -156,7 +165,7 @@ def render(cad, *, check_references=False):
             heading = " / ".join("CNC" if name == "cnc" else name.capitalize()
                                  for name in relative.parts[1:])
             lines.extend([f"### {heading}", ""])
-        show_quantity = relative.as_posix() in {"parts/cnc", "components/electronics", "components/fasteners"}
+        show_quantity = section != "fixtures"
         if show_quantity:
             lines.extend(["| Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |",
                           "| --- | ---: |"])
