@@ -11,6 +11,7 @@ import FreeCADGui as Gui
 import Part
 import TechDraw  # noqa: F401 -- registers the native document types
 import TechDrawGui
+from cad_frames import source_frame
 from drawing_dimensions import (
     Projection,
     dimension_text,
@@ -142,7 +143,7 @@ def generating_edge(model, view, source, physical, dim, measurement):
     u = V(*(row[0] * direction[0] + row[1] * direction[1] for row in source["rotation"]))
     center = view.getGeometricCenter()
     candidates = []
-    for i, edge in enumerate(model.LinkedObject.Shape.Edges, 1):
+    for i, edge in enumerate(model.Shape.Edges, 1):
         try:
             curve = edge.Curve
         except TypeError:
@@ -439,6 +440,8 @@ def build(sheet, target, scratch, svg=None):
         doc.Label = number + " drawing"
         model = doc.addObject("App::Link", "Model")
         model.LinkedObject = part.Body
+        # Keep every view, dimension and callout in the drawing's original frame.
+        model.Placement = source_frame(part.Body).inverse()
         model.Label = number
         model.Visibility = False
         page = doc.addObject("TechDraw::DrawPage", "Page")
