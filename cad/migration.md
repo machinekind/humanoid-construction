@@ -34,13 +34,6 @@ and quantity. Two entries need attention:
   Confirm the quantity before you order.
 - `RB000165_01` (sole plate): it has a drawing but no BOM entry.
 
-The arm screws also need attention. Each arm assembly has 30 screws that
-SolidWorks names M3×16, but their modelled shank is 14 mm long, so the
-assemblies use `SHCS-M3x14`. The kit parts list (V1.1.3, in RoboParty's
-[mechanical documentation](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs))
-has 80 M3×16 screws and no M3×14. `SHCS-M3x16` is the model of the kit size.
-Confirm the length before you order.
-
 ## Adapting a part
 
 Git cannot merge `.FCStd` files. If two people change the same model, one of
