@@ -85,7 +85,9 @@ holes are on an 87.084 × 49.208 mm pattern. The module origin and substrate
 corresponding datum on the [tray](../parts/printed/PCB-Carrier.FCStd)
 is `BoardFrame`. The tray's own `MountFrame` is on the torso centreline.
 Edit `Dimensions.CN2X` and `Dimensions.CN2Y` in the substrate to move the
-two XT60 drills and the linked connector together.
+two XT60 drills and the linked connector together. For a variant, replace
+the **Linked Object** of the bare board with the copied substrate's
+`Body`. The connector reads the dimensions through that link.
 
 ## Designing an RDK X5 mount
 
