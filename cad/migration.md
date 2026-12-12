@@ -47,9 +47,10 @@ them must redo the work, so agree with the team before you start.
    `RB000170_02-rdk`. Give it a `Label` that says what it is for, and keep
    `Source` or `Reference` unchanged. In the commit message, give the reason
    for the change.
-3. In an imported part, the **Source geometry** feature holds the imported
-   solid: add your sketches and Part Design features after it. A component
-   model is parametric: edit its sketches and feature dimensions. Before you
+3. In an imported part, add sketches and Part Design features after
+   **Source geometry**. In a parametric model, edit its sketches and
+   feature dimensions. For a different size of [library hardware](components/README.md#fasteners),
+   change the link's **Linked Object** to the matching body. Before you
    change a carrier for the RBE board, read
    [RBE board fit](components/README.md#rbe-board-fit).
 4. Recompute and save. Check the fit and joint axes in the assemblies

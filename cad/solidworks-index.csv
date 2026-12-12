@@ -3,19 +3,19 @@ source_filename,part_number,relationship
 270x60x70电池.SLDPRT,Battery-48V-15Ah,Dimensions from the kit BOM
 DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC,Mounting geometry
 GB╱T 4605-2003[推力滚针和保持架组件AXK6085].sldprt,AXK6085,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M3×12].SLDPRT,SHCS-M3x12,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x14,14 mm shank in source geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M3×6].SLDPRT,SHCS-M3x6,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M3×8].SLDPRT,SHCS-M3x8,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M4×10].sldprt,SHCS-M4x10,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M4×12].SLDPRT,SHCS-M4x12,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M4×14].SLDPRT,SHCS-M4x14,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M4×8].sldprt,SHCS-M4x8,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M5×10].SLDPRT,SHCS-M5x10,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M5×12].SLDPRT,SHCS-M5x12,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M5×14].sldprt,SHCS-M5x14,Simplified geometry
-GB╱T 70.1-2008[内六角圆柱头螺钉M5×16].sldprt,SHCS-M5x16,Simplified geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×12].SLDPRT,SHCS-M3x12,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x14,ISO 4762 with the 14 mm shank in the source geometry
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×6].SLDPRT,SHCS-M3x6,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M3×8].SLDPRT,SHCS-M3x8,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M4×10].sldprt,SHCS-M4x10,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M4×12].SLDPRT,SHCS-M4x12,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M4×14].SLDPRT,SHCS-M4x14,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M4×8].sldprt,SHCS-M4x8,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M5×10].SLDPRT,SHCS-M5x10,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M5×12].SLDPRT,SHCS-M5x12,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M5×14].sldprt,SHCS-M5x14,ISO 4762 from FreeCAD Fasteners
+GB╱T 70.1-2008[内六角圆柱头螺钉M5×16].sldprt,SHCS-M5x16,ISO 4762 from FreeCAD Fasteners
 GB╱T 70.2-2015[内六角平圆头螺钉M4×8].sldprt,Button-M4x8,Simplified geometry
 GB╱T 9163-2001[向心关节轴承（G系列）8].sldprt,Bearing-G8,Simplified geometry
 GX16.SLDPRT,GX16-Envelope,Overall dimensions
@@ -66,9 +66,9 @@ m4x22.SLDPRT,Pin-4x22,Dowel identified in the kit BOM
 脚踝横滚连接件.SLDPRT,Ankle-Roll-design,SolidWorks design variant
 脚部标定件，数量1.step.SLDPRT,Cal-Foot,Imported design STEP
 镜向DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC,Mounting geometry
-镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,Simplified geometry
-镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x14,14 mm shank in source geometry
-镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×8].SLDPRT,SHCS-M3x8,Simplified geometry
+镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,ISO 4762 from FreeCAD Fasteners
+镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x14,ISO 4762 with the 14 mm shank in the source geometry
+镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×8].SLDPRT,SHCS-M3x8,ISO 4762 from FreeCAD Fasteners
 镜向RB000152_02_手臂1.SLDPRT,RB000152_02-mirror,Mirrored design part
 镜向RB000153_02_手臂2.SLDPRT,RB000153_02-mirror,Mirrored design part
 镜向RB000154_02_手臂3.SLDPRT,RB000154_02-mirror,Mirrored design part

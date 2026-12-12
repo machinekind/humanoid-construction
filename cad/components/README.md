@@ -13,6 +13,22 @@ includes and omits. The RBE substrate records its STEP file in `Source`.
 | Electronics | The RDK X5 has a `MountFrame` at one of its mounting holes. For the RBE board, see [RBE board fit](#rbe-board-fit). Allow room for connectors, cables and cooling. |
 | Panel fittings | The origin is at a bottom corner. The handle includes the grip profile and two recessed M6 seats on 100 mm centres. The switches and charging socket show overall dimensions only. |
 
+## Fasteners
+
+The [fastener catalog](../README.md#fasteners) lists installed quantities.
+The `SHCS` bodies are solid copies of ISO 4762 screws from
+[FreeCAD Fasteners 0.6.04](https://github.com/shaise/FreeCAD_FastenersWB/tree/101c030a2d86cd9481f981e7efb92a7313135356).
+They open without the workbench. To change length, select the link and
+set **Linked Object** to the `Body` of the other size. The head stays
+seated. To generate another size, turn **Thread** off and keep the
+under-head plane at Z = 0.
+
+Some holes have a sharp edge at the screw seat. The M4×8, M4×10, M5×10,
+M5×12, M5×16 and [M6×10](fasteners/SHCS-M6x10.FCStd) bodies end in a
+groove that omits the under-head radius. When designing a new seat, set
+the body tip to the first feature to check the full profile. Allow R0.2
+for M4 and M5 and R0.25 for M6.
+
 ## Actuators
 
 Link the housing (`Body`) and one output flange per drive. The
