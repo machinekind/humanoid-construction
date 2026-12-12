@@ -88,7 +88,7 @@ a RoboParty SolidWorks filename, find its local part number in the
 
 - [AXK6085 thrust cage](components/bearings/AXK6085.FCStd)
 - [Bearing-130x165x18 — Waist deep-groove bearing](components/bearings/Bearing-130x165x18.FCStd)
-- [Bearing-G8 — G-series spherical bearing, bore 8 mm](components/bearings/Bearing-G8.FCStd)
+- [Bearing-G8 — Spherical bearing, outer ring](components/bearings/Bearing-G8.FCStd)
 - [Cross-16x40 — 16 x 40 cross bearing](components/bearings/Cross-16x40.FCStd)
 
 ### Electronics
