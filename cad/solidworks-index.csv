@@ -2,7 +2,7 @@ source_filename,part_number,relationship
 16x40十字轴承.SLDPRT,Cross-16x40,Simplified geometry
 270x60x70电池.SLDPRT,Battery-48V-15Ah,Dimensions from the kit BOM
 DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC,Mounting geometry
-GB╱T 4605-2003[推力滚针和保持架组件AXK6085].sldprt,AXK6085,Simplified geometry
+GB╱T 4605-2003[推力滚针和保持架组件AXK6085].sldprt,AXK6085,Koyo AXK6085 from CADENAS
 GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,ISO 4762 from FreeCAD Fasteners
 GB╱T 70.1-2008[内六角圆柱头螺钉M3×12].SLDPRT,SHCS-M3x12,ISO 4762 from FreeCAD Fasteners
 GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x14,ISO 4762 with the 14 mm shank in the source geometry
