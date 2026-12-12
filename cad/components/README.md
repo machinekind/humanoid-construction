@@ -15,13 +15,18 @@ includes and omits. The RBE substrate records its STEP file in `Source`.
 
 ## Actuators
 
-Each actuator file contains a housing (`Body`) and an output flange
-(`Rotor`). Link each once per drive. The three locating bores on the
-[DM-J4340P-2EC](actuators/DM-J4340P-2EC.FCStd) use
-`Dimensions.RegisterDepth`. Its 4 mm default comes from the
-[supplier STEP](https://cdn.shopify.com/s/files/1/0696/3832/4277/files/DAMIAO_DM_J4340P_2EC_Motor.stp?v=1779348448).
-Check the installed depth before machining a mating boss. Some nominal
-bosses project 6 mm. Allow space for plugs and wiring.
+Link the housing (`Body`) and one output flange per drive. The
+[DM-J4340P-2EC](actuators/DM-J4340P-2EC.FCStd) offers two flange bodies.
+
+- `Rotor` uses the 4 mm locating bores in the
+  [supplier STEP](https://cdn.shopify.com/s/files/1/0696/3832/4277/files/DAMIAO_DM_J4340P_2EC_Motor.stp?v=1779348448).
+- `KitRotor` extends those bores to fit the 6 mm bosses on `RB000153_02`,
+  `RB000166_02` and `RB000179_01`. This is the clearance required by the
+  released parts. The supplier drawing does not establish that depth.
+
+Both flanges share the same origin. Switch the link's **Linked Object**
+to compare them. The depths are `Dimensions.RegisterDepth` and
+`Dimensions.KitRegisterDepth`, respectively.
 
 ## RBE board fit
 
