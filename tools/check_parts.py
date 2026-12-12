@@ -368,6 +368,10 @@ def check_mounts(assembly, links):
         number = getattr(link.LinkedObject, "PartNumber", "")
         if not number.startswith(SCREWS):
             continue
+        if not hasattr(link, "Seat") or not any(
+            path == "LinkPlacement" and "Seat" in expression for path, expression in link.ExpressionEngine
+        ):
+            raise ValueError(f"{assembly.Label}: {link.Label} does not follow its mounting part")
         # A screw's local origin is the centre of its under-head bearing face.
         seat = tuple(round(v, 4) for v in parent.getGlobalPlacement().multVec(link.Placement.Base))
         if seat in seats:
