@@ -92,6 +92,10 @@ arguments to see its options.
 - `freecadcmd scripts/export_scene.py --pass <document> <scene-dir>`
   exports the visible solids and surface models with their linked parts
   and saved colours.
+- `uv run scripts/compare_scenes.py <base-scene> <head-scene>` lists the
+  parts whose count, shape or position differs between two exports. Run
+  it on the two versions to find every change to the model. Run it
+  before and after a test edit to see which parts followed.
 - `uv run scripts/render_scene.py <scene-dir> <out.png>` renders the
   scene from a chosen direction and can outline selected parts in a
   colour. It trims the image to the model and reports the pixel position
