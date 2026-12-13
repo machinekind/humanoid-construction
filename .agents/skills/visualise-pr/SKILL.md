@@ -12,7 +12,9 @@ A panel has two goals, in this order:
 
 1. **Tell the reviewing engineer correctly and clearly what the pull
    request changed.** Take every view, label and number from the two
-   versions of the design, so the reviewer can check it.
+   versions of the design, so the reviewer can check it. Show only what
+   the reviewer needs in order to judge the change. A glance at the
+   panel should be enough to understand it.
 2. **Be beautiful.** Compose the panel with care in Machinekind's dark
    style.
 
