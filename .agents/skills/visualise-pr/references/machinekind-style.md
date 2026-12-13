@@ -124,6 +124,11 @@ colour of what they mark or in white at 82%.
 | Numbered marker | 24 px ring on ink with the number in IBM Plex Mono 500 at 11.5 px |
 | Dimension line | Line with a 9 px tick across each end and the value beside it |
 
+For a relationship that no view shows, write the parts as labels in a
+row, in the order in which each one positions the next. Join them with
+28 px rules in white at 55%. Leave a gap in the middle of a coral rule
+where a connection is missing.
+
 ## Optional signature
 
 Use supplied official artwork only. Place the white symbol or horizontal

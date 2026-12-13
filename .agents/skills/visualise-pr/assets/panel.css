@@ -46,11 +46,11 @@ body {
 }
 
 /* :where() keeps these two rules weaker than every rule below. */
-:where(.panel) :where(h1, h2, p, ul, figure, table) {
+:where(.panel) :where(h1, h2, p, ul, ol, figure, table) {
   margin: 0;
 }
 
-:where(.panel) * + :where(p, ul, table, figure, .pair, .split) {
+:where(.panel) * + :where(p, ul, ol, table, figure, .pair, .split) {
   margin-top: var(--gap);
 }
 
@@ -309,6 +309,34 @@ h2 {
 .key .outlined::before {
   border-color: var(--swatch);
   background: none;
+}
+
+/* A chain of parts in the order in which each one positions the next. Mark
+   a part that has no connection to the one before it with .broken. */
+.chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  padding: 0;
+  list-style: none;
+  font: 500 13px/1.25 var(--sans);
+}
+
+.chain li {
+  display: flex;
+  align-items: center;
+}
+
+.chain li + li::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  margin: 0 8px;
+  background: var(--faint);
+}
+
+.chain li.broken::before {
+  background: linear-gradient(90deg, var(--previous) 35%, transparent 35% 65%, var(--previous) 65%);
 }
 
 table {
