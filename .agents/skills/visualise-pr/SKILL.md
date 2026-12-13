@@ -31,8 +31,11 @@ unless the developer says otherwise.
 - **The panel** shows what has to be seen: where the change is, the
   previous and proposed states and the effect on fit, motion or editing.
 - **The text** holds what a reviewer may want to copy or look up: commit
-  hashes, branch names, file paths, long lists of parts, commands and
-  links.
+  hashes, branch names, file paths, part numbers, long lists of parts,
+  commands and links.
+
+On the panel, name a part by what it is, such as "motor cover". Give
+its number in the text, beside the same name.
 
 Write the text before you compose a panel. Save it as `pr-text.md`
 beside the panels and return it in your reply for the developer to post.
