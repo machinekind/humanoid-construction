@@ -8,7 +8,9 @@
 
 Join an option to a value that starts with a minus sign: --view=-90,0
 
-The view is orthographic. The image is trimmed to the model. To render the
+The view is orthographic. Next to the image, <out>.json records the scale
+and centre of the view and where each visible solid landed in pixels, for
+placing leaders and labels. The image is trimmed to the model. To render the
 other version in the same frame, repeat the --centre, --scale and --size that
 the script prints.
 """
@@ -21,7 +23,7 @@ from pathlib import Path
 import numpy as np
 from embreex import rtcore_scene
 from embreex.mesh_construction import TriangleMesh
-from PIL import Image
+from PIL import Image, ImageFilter
 
 KEY_LIGHT = np.array([-0.55, 0.74, 0.5])  # right, up, toward the viewer
 FILL_LIGHT = np.array([0.74, 0.47, -0.28])
@@ -45,6 +47,9 @@ def parse_arguments():
     parser.add_argument("--centre", metavar="X,Y,Z", help="point shown at the image centre, in mm")
     parser.add_argument("--scale", type=float, metavar="PX_PER_MM", help="fixed scale; fitted to the image if omitted")
     parser.add_argument("--size", default="1600x1200", metavar="WxH", help="largest image size in pixels; exact when --scale is given")
+    parser.add_argument("--outline", action="append", default=[], metavar="REGEX=#RRGGBB[@PERCENT]",
+                        help="outline matching solids in a colour and keep their own colours; "
+                             "@PERCENT also washes them with it at that opacity; repeatable")
     parser.add_argument("--occlusion", type=int, default=16, metavar="RAYS", help="shadow rays per sample, 0 to disable")
     parser.add_argument("--supersample", type=int, default=2, metavar="N", help="N x N samples per pixel")
     return parser.parse_args()
@@ -96,9 +101,9 @@ def camera(arguments):
 
 def assemble(instances, meshes, rotation):
     """Concatenate all meshes in view coordinates."""
-    vertices, triangles, normals, colours = [], [], [], []
+    vertices, triangles, normals, colours, owners = [], [], [], [], []
     offset = 0
-    for instance in instances:
+    for index, instance in enumerate(instances):
         mesh = meshes[instance["mesh"]]
         matrix = rotation @ instance["matrix"][:3]
         points = mesh["vertices"] @ matrix[:, :3].T + matrix[:, 3]
@@ -113,9 +118,10 @@ def assemble(instances, meshes, rotation):
         triangles.append(faces + offset)
         normals.append(smooth)
         colours.append(mesh["colours"])
+        owners.append(np.full(len(faces), index))
         offset += len(points)
     return (np.concatenate(vertices).astype("float32"), np.concatenate(triangles).astype("int32"),
-            np.concatenate(normals), np.concatenate(colours))
+            np.concatenate(normals), np.concatenate(colours), np.concatenate(owners))
 
 
 def cast(scene, origins, directions, reach=None):
@@ -131,7 +137,7 @@ def cast(scene, origins, directions, reach=None):
 def render(arguments):
     instances, meshes = load(arguments.scene, arguments)
     rotation = camera(arguments)
-    vertices, triangles, normals, colours = assemble(instances, meshes, rotation)
+    vertices, triangles, normals, colours, owners = assemble(instances, meshes, rotation)
 
     width, height = (int(value) for value in arguments.size.lower().split("x"))
     low, high = vertices.min(axis=0), vertices.max(axis=0)
@@ -173,14 +179,24 @@ def render(arguments):
     shaded = np.zeros((height * samples * width * samples, 4))
     shaded[hit, :3] = np.clip(colours[facet] * light[:, None], 0, 255)
     shaded[hit, 3] = 255
+    owner = np.full(len(origins), -1)
+    owner[hit] = owners[facet]
 
     shaded = shaded.reshape(height, samples, width, samples, 4)
     alpha = shaded[..., 3:].mean(axis=(1, 3))
     colour = (shaded[..., :3] * shaded[..., 3:]).sum(axis=(1, 3)) / np.maximum(shaded[..., 3:].sum(axis=(1, 3)), 1)
     image = Image.fromarray(np.concatenate([colour, alpha], axis=2).round().astype("uint8"), "RGBA")
+    owner = owner.reshape(height, samples, width, samples)[:, 0, :, 0]
+
+    for outline in arguments.outline:
+        pattern, _, colour_code = outline.rpartition("=")
+        colour_code, _, percent = colour_code.partition("@")
+        selected = np.array([matches(pattern, i) for i in instances] + [False])[owner]
+        image = mark(image, selected, colour_code, float(percent or 0) / 100)
 
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
     image.save(arguments.output)
+    describe(arguments, instances, owner, rotation, centre, scale, width, height)
     print(f"{arguments.output}  {width}x{height} px  {len(instances)} solids")
     print("same frame: --centre=" + ",".join(f"{value:.4f}" for value in rotation.T @ centre)
           + f" --scale={scale:.6f} --size={width}x{height}")
@@ -202,6 +218,45 @@ def openness(scene, points, normal, rays):
                      + normal * np.sqrt(1 - radius**2)[:, None]).astype("float32")
         clear += cast(scene, start, direction, OCCLUSION_REACH)["primID"] < 0
     return clear / rays
+
+
+def mark(image, selected, colour_code, wash):
+    """Draw an outline around the selected pixels and wash them at the given opacity."""
+    rgb = tuple(int(colour_code.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4))
+    flat = Image.new("RGBA", image.size, (*rgb, 255))
+    inside = Image.fromarray(selected.astype("uint8") * 255)
+    image = Image.composite(flat, image, inside.point(lambda value: value * wash))
+    width = max(3, round(min(image.size) / 400) * 2 + 1)
+    grown = np.array(inside.filter(ImageFilter.MaxFilter(width))) > 0
+    outline = Image.fromarray((grown & ~selected).astype("uint8") * 255).filter(ImageFilter.GaussianBlur(0.6))
+    return Image.composite(flat, image, outline)
+
+
+def describe(arguments, instances, owner, rotation, centre, scale, width, height):
+    """Write the pixel position of every visible solid next to the image."""
+    solids = []
+    for index, instance in enumerate(instances):
+        rows, columns = np.nonzero(owner == index)
+        if not len(rows):
+            continue
+        origin = rotation @ instance["matrix"][:3, 3]
+        # The mean can fall on another part, so take the pixel of this solid nearest to it.
+        nearest = np.argmin((columns - columns.mean()) ** 2 + (rows - rows.mean()) ** 2)
+        solids.append({
+            "path": instance["path"],
+            "part": instance["part"],
+            "visible_centre": [int(columns[nearest]), int(rows[nearest])],
+            "visible_box": [int(columns.min()), int(rows.min()), int(columns.max()), int(rows.max())],
+            "origin": [round(float(width / 2 + (origin[0] - centre[0]) * scale), 1),
+                       round(float(height / 2 - (origin[1] - centre[1]) * scale), 1)],
+        })
+    arguments.output.with_suffix(".json").write_text(json.dumps({
+        "size": [width, height],
+        "px_per_mm": float(scale),
+        "view": arguments.view,
+        "centre": [round(float(value), 4) for value in rotation.T @ centre],
+        "solids": solids,
+    }, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

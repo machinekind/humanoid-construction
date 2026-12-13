@@ -151,6 +151,11 @@ arguments to see its options.
   parts whose count, shape or position differs between two exports. Run
   it on the two versions to find every change to the model. Run it
   before and after a test edit to see which parts followed.
+- `uv run scripts/render_scene.py <scene-dir> <out.png>` renders the
+  scene from a chosen direction and can outline selected parts in a
+  colour. It trims the image to the model and reports the pixel position
+  of each part. Repeat the frame options it prints for the other version
+  to match the views.
 
 If the critical difference is hidden or too small to see in context,
 add a close-up, section or diagram beside the model. Put measurements
