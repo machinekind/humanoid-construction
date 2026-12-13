@@ -57,12 +57,10 @@ def solids(document_path):
     document = App.openDocument(str(Path(document_path).resolve()))
     document.recompute()
     for top in document.RootObjects:
-        if not getattr(top, "Visibility", True):
-            continue
-        pending = list(top.getSubObjects())
+        pending = [""]  # the root itself, which is the solid in the document of a single part
         while pending:
             path = pending.pop()
-            child = top.getSubObject(path, retType=1)
+            child = top.getSubObject(path, retType=1) if path else top
             if child is None or not getattr(child, "Visibility", True):
                 continue
             source = child.getLinkedObject(True)
