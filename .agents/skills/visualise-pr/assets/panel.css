@@ -359,6 +359,11 @@ th {
   text-transform: uppercase;
 }
 
+/* A unit keeps its case inside an uppercase heading: <span class="unit">mm</span>. */
+.unit {
+  text-transform: none;
+}
+
 .open {
   padding-left: 12px;
   border-left: 1px solid var(--reference);
