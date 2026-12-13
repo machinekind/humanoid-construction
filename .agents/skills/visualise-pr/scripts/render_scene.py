@@ -23,6 +23,11 @@ from embreex import rtcore_scene
 from embreex.mesh_construction import TriangleMesh
 from PIL import Image
 
+KEY_LIGHT = np.array([-0.55, 0.74, 0.5])  # right, up, toward the viewer
+FILL_LIGHT = np.array([0.74, 0.47, -0.28])
+AMBIENT, KEY, FILL = 0.80, 0.40, 0.18
+OCCLUSION_FLOOR = 0.4  # brightness left in a fully enclosed recess
+OCCLUSION_REACH = 30.0  # mm
 RAY_BATCH = 2_000_000
 
 
@@ -40,6 +45,7 @@ def parse_arguments():
     parser.add_argument("--centre", metavar="X,Y,Z", help="point shown at the image centre, in mm")
     parser.add_argument("--scale", type=float, metavar="PX_PER_MM", help="fixed scale; fitted to the image if omitted")
     parser.add_argument("--size", default="1600x1200", metavar="WxH", help="largest image size in pixels; exact when --scale is given")
+    parser.add_argument("--occlusion", type=int, default=16, metavar="RAYS", help="shadow rays per sample, 0 to disable")
     parser.add_argument("--supersample", type=int, default=2, metavar="N", help="N x N samples per pixel")
     return parser.parse_args()
 
@@ -90,34 +96,42 @@ def camera(arguments):
 
 def assemble(instances, meshes, rotation):
     """Concatenate all meshes in view coordinates."""
-    vertices, triangles, colours = [], [], []
+    vertices, triangles, normals, colours = [], [], [], []
     offset = 0
     for instance in instances:
         mesh = meshes[instance["mesh"]]
         matrix = rotation @ instance["matrix"][:3]
         points = mesh["vertices"] @ matrix[:, :3].T + matrix[:, 3]
         faces = mesh["triangles"]
+        corners = points[faces]
+        facet = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+        smooth = np.zeros_like(points)
+        for corner in range(3):
+            np.add.at(smooth, faces[:, corner], facet)
+        smooth /= np.maximum(np.linalg.norm(smooth, axis=1, keepdims=True), 1e-12)
         vertices.append(points)
         triangles.append(faces + offset)
+        normals.append(smooth)
         colours.append(mesh["colours"])
         offset += len(points)
     return (np.concatenate(vertices).astype("float32"), np.concatenate(triangles).astype("int32"),
-            np.concatenate(colours))
+            np.concatenate(normals), np.concatenate(colours))
 
 
-def cast(scene, origins, directions):
+def cast(scene, origins, directions, reach=None):
     """Trace rays in batches; return per-ray results as a dictionary."""
     parts = []
     for start in range(0, len(origins), RAY_BATCH):
         stop = start + RAY_BATCH
-        parts.append(scene.run(origins[start:stop], directions[start:stop], output=True))
+        distances = None if reach is None else np.full(len(origins[start:stop]), reach, "float32")
+        parts.append(scene.run(origins[start:stop], directions[start:stop], dists=distances, output=True))
     return {key: np.concatenate([part[key] for part in parts]) for key in parts[0]}
 
 
 def render(arguments):
     instances, meshes = load(arguments.scene, arguments)
     rotation = camera(arguments)
-    vertices, triangles, colours = assemble(instances, meshes, rotation)
+    vertices, triangles, normals, colours = assemble(instances, meshes, rotation)
 
     width, height = (int(value) for value in arguments.size.lower().split("x"))
     low, high = vertices.min(axis=0), vertices.max(axis=0)
@@ -145,8 +159,19 @@ def render(arguments):
 
     hit = hits["primID"] >= 0
     facet = hits["primID"][hit]
+    weights = np.stack([1 - hits["u"][hit] - hits["v"][hit], hits["u"][hit], hits["v"][hit]], axis=1)
+    normal = (normals[triangles[facet]] * weights[:, :, None]).sum(axis=1)
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+    normal[normal[:, 2] < 0] *= -1
+    points = origins[hit] + towards[hit] * hits["tfar"][hit, None]
+
+    light = (AMBIENT + KEY * np.clip(normal @ (KEY_LIGHT / np.linalg.norm(KEY_LIGHT)), 0, None)
+             + FILL * np.clip(normal @ (FILL_LIGHT / np.linalg.norm(FILL_LIGHT)), 0, None))
+    if arguments.occlusion:
+        light *= OCCLUSION_FLOOR + (1 - OCCLUSION_FLOOR) * openness(scene, points, normal, arguments.occlusion)
+
     shaded = np.zeros((height * samples * width * samples, 4))
-    shaded[hit, :3] = colours[facet]
+    shaded[hit, :3] = np.clip(colours[facet] * light[:, None], 0, 255)
     shaded[hit, 3] = 255
 
     shaded = shaded.reshape(height, samples, width, samples, 4)
@@ -159,6 +184,24 @@ def render(arguments):
     print(f"{arguments.output}  {width}x{height} px  {len(instances)} solids")
     print("same frame: --centre=" + ",".join(f"{value:.4f}" for value in rotation.T @ centre)
           + f" --scale={scale:.6f} --size={width}x{height}")
+
+
+def openness(scene, points, normal, rays):
+    """Return the fraction of the hemisphere above each point that is unobstructed."""
+    rng = np.random.default_rng(1)
+    helper = np.where(np.abs(normal[:, :1]) < 0.8, [[1.0, 0, 0]], [[0, 1.0, 0]])
+    tangent = np.cross(normal, helper)
+    tangent /= np.linalg.norm(tangent, axis=1, keepdims=True)
+    bitangent = np.cross(normal, tangent)
+    start = (points + normal * 0.01).astype("float32")
+    clear = np.zeros(len(points))
+    for ray in range(rays):
+        radius = np.sqrt((ray + rng.random(len(points))) / rays)
+        angle = 2 * np.pi * rng.random(len(points))
+        direction = (tangent * (radius * np.cos(angle))[:, None] + bitangent * (radius * np.sin(angle))[:, None]
+                     + normal * np.sqrt(1 - radius**2)[:, None]).astype("float32")
+        clear += cast(scene, start, direction, OCCLUSION_REACH)["primID"] < 0
+    return clear / rays
 
 
 if __name__ == "__main__":
