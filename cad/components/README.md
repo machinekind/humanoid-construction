@@ -3,8 +3,7 @@
 To see what a component model covers, select its `Body` in FreeCAD and open
 the **Data** tab. Under **Component reference**, `Reference` gives the source
 of the dimensions, `Frame` the origin and axes, and `Scope` what the model
-includes and omits. The two RBE boards are imported from RoboParty files and
-have a `Source` property instead.
+includes and omits. The RBE substrate records its STEP file in `Source`.
 
 | Component | Origin and mounting geometry |
 | --- | --- |
@@ -12,17 +11,38 @@ have a `Source` property instead.
 | Bearings and universal joint cross | The bore of a bearing lies on the Z axis. The arms of the cross lie on the X and Y axes. |
 | Screws and dowel pins | The origin of a screw is under its head, and the shank points towards −Z. A dowel pin starts at the origin and extends towards +Z. |
 | Electronics | The RDK X5 has a `MountFrame` at one of its mounting holes. For the RBE board, see [RBE board fit](#rbe-board-fit). Allow room for connectors, cables and cooling. |
-| Panel fittings | The origin is at a bottom corner. The model gives the overall size only, so measure the real part before you design its cutout. |
+| Panel fittings | The origin is at a bottom corner. The handle includes the grip profile and two recessed M6 seats on 100 mm centres. The switches and charging socket show overall dimensions only. |
 
-The actuator models omit plugs and cables, so allow room for them. The
-DM-J4340P-2EC model is a plain cylinder. In the assemblies it overlaps the
-arm links and shoulder brackets that hold it, so compare a clash there with
-the real housing before you change a part. Take the mass and inertia of a
-motor from the manufacturer's data or measure them.
+## Actuators
+
+Link the housing (`Body`) and one output flange per drive. The
+[DM-J4340P-2EC](actuators/DM-J4340P-2EC.FCStd) offers two flange bodies.
+
+- `Rotor` uses the 4 mm locating bores in the
+  [supplier STEP](https://cdn.shopify.com/s/files/1/0696/3832/4277/files/DAMIAO_DM_J4340P_2EC_Motor.stp?v=1779348448).
+- `KitRotor` extends those bores to fit the 6 mm bosses on `RB000153_02`,
+  `RB000166_02` and `RB000179_01`. This is the clearance required by the
+  released parts. The supplier drawing does not establish that depth.
+
+Both flanges share the same origin. Switch the link's **Linked Object**
+to compare them. The depths are `Dimensions.RegisterDepth` and
+`Dimensions.KitRegisterDepth`, respectively.
 
 ## RBE board fit
 
-The models `RBE-Board` and `RBE-Board-design` show a bare board of about
-100 × 75 mm. RoboParty's [PCB documentation](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb)
-gives 80 × 60 mm. Before you design a carrier, measure your board and the
-positions of its mounting holes.
+The [RBE V2.0 assembly](../assemblies/RBE-Board-Assembly.FCStd) uses the
+[production substrate](electronics/RBE-Board.FCStd). The four mounting
+holes are on an 87.084 × 49.208 mm pattern. Edit `Dimensions.CN2X` and
+`Dimensions.CN2Y` in the substrate to move the two XT60 drills and the
+linked connector together.
+
+## Designing an RDK X5 mount
+
+The [torso](../assemblies/Chest.FCStd) leaves the RDK X5 position open.
+Link the [board outline](electronics/RDK-X5-PCB.FCStd) into your design
+and move the link to try a location. Its `MountFrame` is at the first
+of four Ø2.5 mm holes on a 49 × 58 mm pattern. The board is 56 × 85 mm.
+Allow extra space for the connectors, cables and cooler.
+
+The [V4 adapter](../parts/printed/PCB-Adapter-V4.FCStd) is available
+separately as a reference.

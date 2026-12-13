@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+
 def freecad_module(name):
     try:
         return importlib.import_module(name)
@@ -127,6 +128,41 @@ def compare_shapes(actual, source, name):
             raise ValueError(f"{name}: {bound} differs from the source")
 
 
+def board_cylinders(shape):
+    """Return each vertical cylinder once, even when STEP splits its wall into two faces."""
+    return {(round(s.Center.x, 5), round(s.Center.y, 5), round(s.Radius, 5))
+            for face in shape.Faces if isinstance(s := face.Surface, Part.Cylinder)
+            and abs(s.Axis.z) > 1 - 1e-8}
+
+
+def check_rbe_connector(doc):
+    links = doc.findObjects("App::Link")
+    substrate = "RBE-Board-design" if hasattr(doc.Assembly, "Source") else "RBE-Board"
+    boards = [o for o in links if getattr(o.LinkedObject, "PartNumber", None) == substrate]
+    plugs = [o for o in links if o.LinkedObject.Label.startswith("CONN-TH_XT60PW-M")]
+    if len(boards) != 1 or len(plugs) != 1:
+        raise ValueError(f"{doc.Label}: expected {substrate} and one XT60 connector")
+
+    def placement(link):
+        parent = link.getParentGeoFeatureGroup()
+        return parent.getGlobalPlacement() * link.Placement if parent else link.Placement
+
+    board, plug = boards[0], plugs[0]
+    connector = plug.LinkedObject.Shape.copy()
+    connector.Placement = placement(board).inverse() * placement(plug) * connector.Placement
+    pins = [(x, y) for x, y, r in board_cylinders(connector) if abs(r - 1.30) < 0.001]
+    holes = [(x, y) for x, y, r in board_cylinders(board.LinkedObject.Shape) if abs(r - 1.45) < 0.001]
+    if substrate == "RBE-Board":
+        # Check the footprint in the current design, including edits to the connector location.
+        dimensions = board.LinkedObject.Document.Dimensions
+        x, y = dimensions.CN2X.Value, dimensions.CN2Y.Value
+        expected = [(x, y - 3.59992), (x, y + 3.59992)]
+        if len(holes) != 2 or any(math.dist(h, p) > 0.001 for h, p in zip(sorted(holes), expected)):
+            raise ValueError(f"{doc.Label}: the drill pattern does not follow CN2")
+    if len(pins) != 2 or len(holes) != 2 or any(math.dist(h, p) > 0.005 for h, p in zip(sorted(holes), sorted(pins))):
+        raise ValueError(f"{doc.Label}: XT60 pins do not line up with the CN2 holes")
+
+
 def check_import(doc, reference):
     solids, sheets = reference
     bases = [o for o in doc.Objects if o.Name.startswith("BaseGeometry") and o.TypeId == "PartDesign::Feature"]
@@ -140,6 +176,10 @@ def check_import(doc, reference):
         pairs.append((surfaces, sheets))
     for obj, source in pairs:
         compare_shapes(obj.Shape, source, f"{doc.Label}.{obj.Name}")
+        # A relocated hole can leave the area, volume and bounding box unchanged.
+        if (getattr(obj.getParentGeoFeatureGroup(), "SourceElement", "").startswith("product:Board~")
+                and board_cylinders(obj.Shape) != board_cylinders(source)):
+            raise ValueError(f"{doc.Label}: PCB hole positions or diameters differ from the source")
 
 
 def check_objects(doc):
@@ -160,12 +200,78 @@ def check_objects(doc):
             raise ValueError(f"{doc.Label}: {obj.Label}: {obj.getStatusString()}")
 
 
+SCREWS = ("SHCS-", "Button-", "LowHead-")
+
+
+def check_mount_clearances(assembly, links):
+    """Test mating surfaces with nominal bores. CNC tap drills intentionally overlap plain shanks."""
+    interfaces = (
+        (("Rotor", "KitRotor"), ("RB00", *SCREWS)),
+        (("Cable-Guide-Cover",), ("DM-J", *SCREWS)),
+        (("LowHead-",), ("DM-J",)),
+        (("Head-Upper",), ("Head-Lower",)),
+        (("Carry-Handle-Envelope",), ("SHCS-",)),
+    )
+    prefixes = tuple(prefix for pair in interfaces for side in pair for prefix in side)
+    parts = []
+    for link in links:
+        target = link.LinkedObject
+        number = getattr(target, "PartNumber", target.Name)
+        if not number.startswith(prefixes):
+            continue
+        # Link.Shape includes the link's own placement, but not its moving group.
+        shape = link.Shape.copy()
+        shape.Placement = link.getParentGeoFeatureGroup().getGlobalPlacement() * shape.Placement
+        parts.append((link.Label, number, shape, shape.BoundBox))
+
+    for left, right in interfaces:
+        for name, number, shape, box in parts:
+            if not number.startswith(left):
+                continue
+            for other, code, solid, bounds in parts:
+                if not code.startswith(right) or not box.intersect(bounds):
+                    continue
+                overlap = sum(abs(s.Volume) for s in shape.common(solid).Solids)
+                if overlap > 0.001:
+                    raise ValueError(f"{assembly.Label}: {name} and {other} overlap by {overlap:.3f} mm³")
+
+
+def check_mounts(assembly, links):
+    """Check the moving groups and the installed fasteners in a native assembly."""
+    members = [o for o in assembly.Group if o.TypeId in ("App::Part", "App::Link", "Assembly::AssemblyLink")]
+    if sum(assembly.isPartGrounded(o) for o in members) != 1:
+        raise ValueError(f"{assembly.Label}: expected one grounded member")
+    for member in members:
+        if not assembly.isPartConnected(member):
+            raise ValueError(f"{assembly.Label}: no path to ground for {member.Label}")
+    seats = {}
+    for link in links:
+        parent = link.getParentGeoFeatureGroup()
+        if parent is None:
+            raise ValueError(f"{assembly.Label}: {link.Label} is outside the assembly")
+        number = getattr(link.LinkedObject, "PartNumber", "")
+        if not number.startswith(SCREWS):
+            continue
+        # A screw's local origin is the centre of its under-head bearing face.
+        seat = tuple(round(v, 4) for v in parent.getGlobalPlacement().multVec(link.Placement.Base))
+        if seat in seats:
+            raise ValueError(f"{assembly.Label}: {link.Label} and {seats[seat]} share a screw seat")
+        seats[seat] = link.Label
+
+
 def check_assembly(doc, assembly):
-    placements = {obj: obj.Placement for obj in doc.Objects if obj.TypeId in ("App::Link", "Assembly::AssemblyLink")}
+    links = [o for o in doc.Objects if o.TypeId in ("App::Link", "Assembly::AssemblyLink")]
+    groups = [o for o in assembly.Group if o.TypeId == "App::Part"]
+    placements = {obj: obj.Placement for obj in [*links, *groups]}
     doc.recompute(None, True)
     # FreeCAD skips broken joints when solving and can still return success.
     check_objects(doc)
+    if Path(doc.FileName).stem == "RBE-Board-Assembly":
+        check_rbe_connector(doc)
     joints = doc.getObject("Joints")
+    if not hasattr(assembly, "Source"):
+        check_mounts(assembly, links)
+        check_mount_clearances(assembly, links)
     robot_mounts = joints and any("SourceMates" in j.PropertiesList for j in joints.Group)
     if robot_mounts:
         from check_robot_joints import check_residuals, recompute_patterns
@@ -186,7 +292,11 @@ def check_assembly(doc, assembly):
     for sketch in doc.findObjects("Sketcher::SketchObject"):
         if sketch.solve() != 0:
             raise ValueError(f"{doc.Label}: sketch solver failed for {sketch.Label}")
-    for obj in {link.LinkedObject for link in placements}:
+    for obj in {link.LinkedObject for link in links}:
+        if obj.TypeId == "Assembly::AssemblyObject":
+            # Inspect the actual links instead of building a compound of every nested solid.
+            check_objects(obj.Document)
+            continue
         if not obj.isValid() or (hasattr(obj, "Shape") and (obj.Shape.isNull() or not obj.Shape.isValid())):
             raise ValueError(f"{doc.Label}: invalid geometry in linked model {obj.Label}")
 

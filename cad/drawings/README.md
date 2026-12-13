@@ -28,11 +28,6 @@ Four rim diameters measure an arc of the model directly: `37.50` on
 `RB000167_03`. They are drawn as the diameter of that arc. RoboParty's
 drawings show them between two tangent lines.
 
-`RB000155_01-drawing` projects `RB000155_01-design`, because RoboParty's
-drawing shows the outline of the design part. Its rim radius
-`R28.50 −0.10/−0.20` is therefore a note: the released part `RB000155_01` has
-this radius, and the design part does not.
-
 ## After you change a model
 
 1. Open the drawing of the part and recompute it with **Refresh** (F5).
