@@ -146,20 +146,23 @@ Copy both files next to your images and replace the placeholder content.
 ## Deliver
 
 Verify geometry, measurements and behaviour against the models. Label
-schematics. Inspect at the intended display width, including the GitHub
-comment column for PRs. Keep all text at least 11 px at that width.
-For example, a 1920 px layout displayed at 700 px needs at least 31 px
-type before export. Enlarge small labels or split the graphic as needed.
+schematics.
+
+`uv run scripts/export_panel.py <panel.html> <out.png>` writes an opaque
+PNG and a preview at the width a PR comment shows it. Keep both outside
+the repository. The script fails when text is smaller than 11 px at
+that width, a font or image is missing or text runs off the panel.
+Inspect the preview. Enlarge small labels or split the graphic as needed.
 
 Then read the views and labels without the explanations. Can a reviewer
 point to the affected feature, tell the two states apart and see the
 decisive difference? Revise any view that fails this test.
 
-Export opaque PNGs at 2× outside the repository. Check leader endpoints
-and colour fidelity. At a glance, the headline and changed feature
-should stand out even with the logo hidden. Check that the set covers
-every significant change. For a series, use numbered, descriptive
-filenames and return a separate link to each PNG in reading order.
+Check leader endpoints and colour fidelity. At a glance, the headline
+and changed feature should stand out even with the logo hidden. Check
+that the set covers every significant change. For a series, use
+numbered, descriptive filenames and return a separate link to each PNG
+in reading order.
 
 In your reply, list every presentation choice you made that the style
 reference does not record, such as a colour, symbol, type size or naming
