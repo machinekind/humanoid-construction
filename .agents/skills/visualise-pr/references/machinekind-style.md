@@ -74,6 +74,24 @@ greyscale, multiply by brand red (`#bd3e3e`) and darken the lower edge
 beneath text. Keep this darker red off small text on ink. Avoid stock
 imagery.
 
+## Annotation colours
+
+Use each colour for the same meaning on every panel. Explain the ones
+you use in a key or label them directly.
+
+| Meaning | Colour |
+| --- | --- |
+| Proposed state, tracked feature or grounded group | Mint `#80DBC2` |
+| Previous state or fault | Coral `#FF8B82` |
+| Separate reference, missing part or open question | Amber `#FAC17F` |
+| Confirmed overlap of solids | Diagonal `#FFB3A5` hatching on `#B13F3C` |
+| Mating parts in a section | Blue `#537A84` with `#ACD6DF` edges and slate `#52616B` with `#B9CFDA` edges |
+| Translucent overlay on a group of parts | Mint `#5FDFBF` at 29% opacity or coral `#F66653` at 46%, with matching outlines at 87% |
+
+In a series, number each panel in mint before the label above the title,
+as in `01 / 04`. Use the same two-digit numbers for markers on an
+overview and at the start of the filenames.
+
 ## Optional signature
 
 Use supplied official artwork only. Place the white symbol or horizontal
