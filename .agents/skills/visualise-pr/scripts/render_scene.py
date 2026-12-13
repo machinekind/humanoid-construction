@@ -1,0 +1,165 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["embreex", "numpy", "pillow"]
+# ///
+"""Render an exported scene in its saved colours.
+
+    uv run render_scene.py <scene-dir> <out.png> [options]
+
+Join an option to a value that starts with a minus sign: --view=-90,0
+
+The view is orthographic. The image is trimmed to the model. To render the
+other version in the same frame, repeat the --centre, --scale and --size that
+the script prints.
+"""
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+from embreex import rtcore_scene
+from embreex.mesh_construction import TriangleMesh
+from PIL import Image
+
+RAY_BATCH = 2_000_000
+
+
+def parse_arguments():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("scene", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--view", default="35,25", metavar="AZ,EL",
+                        help="where the viewer stands, in degrees: azimuth from +X towards +Y, elevation above the horizon")
+    parser.add_argument("--up", default="0,0,1", metavar="X,Y,Z", help="direction shown as up")
+    parser.add_argument("--datum", metavar="REGEX",
+                        help="use the frame of the first matching solid, to align two revisions on one part")
+    parser.add_argument("--only", metavar="REGEX", help="render only matching solids")
+    parser.add_argument("--hide", metavar="REGEX", help="leave matching solids out")
+    parser.add_argument("--centre", metavar="X,Y,Z", help="point shown at the image centre, in mm")
+    parser.add_argument("--scale", type=float, metavar="PX_PER_MM", help="fixed scale; fitted to the image if omitted")
+    parser.add_argument("--size", default="1600x1200", metavar="WxH", help="largest image size in pixels; exact when --scale is given")
+    parser.add_argument("--supersample", type=int, default=2, metavar="N", help="N x N samples per pixel")
+    return parser.parse_args()
+
+
+def vector(text):
+    return np.array([float(value) for value in text.split(",")])
+
+
+def matches(pattern, instance):
+    return re.search(pattern, f"{instance['path']} | {instance['part']}") is not None
+
+
+def load(scene_dir, arguments):
+    """Return the visible instances with their meshes placed in the view frame."""
+    scene = json.loads((scene_dir / "scene.json").read_text())
+    instances = scene["instances"]
+    frame = np.eye(4)
+    if arguments.datum:
+        datum = next((i for i in instances if matches(arguments.datum, i)), None)
+        if datum is None:
+            raise SystemExit(f"no solid matches --datum {arguments.datum!r}")
+        frame = np.linalg.inv(np.array(datum["matrix"]))
+    chosen = [
+        i for i in instances
+        if (not arguments.only or matches(arguments.only, i)) and not (arguments.hide and matches(arguments.hide, i))
+    ]
+    if not chosen:
+        raise SystemExit("no solid left to render")
+    meshes = {}
+    for instance in chosen:
+        if instance["mesh"] not in meshes:
+            meshes[instance["mesh"]] = np.load(scene_dir / "meshes" / f"{instance['mesh']}.npz")
+        instance["matrix"] = frame @ np.array(instance["matrix"])
+    return chosen, meshes
+
+
+def camera(arguments):
+    """Return the rows right, up and back of the view rotation."""
+    azimuth, elevation = np.deg2rad(vector(arguments.view))
+    back = np.array([np.cos(elevation) * np.cos(azimuth), np.cos(elevation) * np.sin(azimuth), np.sin(elevation)])
+    up = vector(arguments.up)
+    if abs(np.dot(back, up / np.linalg.norm(up))) > 0.999:
+        up = np.array([-np.cos(azimuth), -np.sin(azimuth), 0.0])  # looking along the up axis
+    right = np.cross(up, back)
+    right /= np.linalg.norm(right)
+    return np.array([right, np.cross(back, right), back])
+
+
+def assemble(instances, meshes, rotation):
+    """Concatenate all meshes in view coordinates."""
+    vertices, triangles, colours = [], [], []
+    offset = 0
+    for instance in instances:
+        mesh = meshes[instance["mesh"]]
+        matrix = rotation @ instance["matrix"][:3]
+        points = mesh["vertices"] @ matrix[:, :3].T + matrix[:, 3]
+        faces = mesh["triangles"]
+        vertices.append(points)
+        triangles.append(faces + offset)
+        colours.append(mesh["colours"])
+        offset += len(points)
+    return (np.concatenate(vertices).astype("float32"), np.concatenate(triangles).astype("int32"),
+            np.concatenate(colours))
+
+
+def cast(scene, origins, directions):
+    """Trace rays in batches; return per-ray results as a dictionary."""
+    parts = []
+    for start in range(0, len(origins), RAY_BATCH):
+        stop = start + RAY_BATCH
+        parts.append(scene.run(origins[start:stop], directions[start:stop], output=True))
+    return {key: np.concatenate([part[key] for part in parts]) for key in parts[0]}
+
+
+def render(arguments):
+    instances, meshes = load(arguments.scene, arguments)
+    rotation = camera(arguments)
+    vertices, triangles, colours = assemble(instances, meshes, rotation)
+
+    width, height = (int(value) for value in arguments.size.lower().split("x"))
+    low, high = vertices.min(axis=0), vertices.max(axis=0)
+    centre = (low + high) / 2 if arguments.centre is None else rotation @ vector(arguments.centre)
+    scale = arguments.scale
+    if scale is None:
+        extent = (high - low)[:2] / 0.94  # the model with a margin
+        scale = min(width / extent[0], height / extent[1])
+        width, height = (int(np.ceil(value)) for value in extent * scale)
+
+    scene = rtcore_scene.EmbreeScene()
+    TriangleMesh(scene, vertices, triangles)
+
+    samples = arguments.supersample
+    columns = (np.arange(width * samples) + 0.5) / samples
+    rows = (np.arange(height * samples) + 0.5) / samples
+    grid_x, grid_y = np.meshgrid(columns, rows)
+    origins = np.stack([
+        (grid_x.ravel() - width / 2) / scale + centre[0],
+        (height / 2 - grid_y.ravel()) / scale + centre[1],
+        np.full(grid_x.size, high[2] + 10.0),
+    ], axis=1).astype("float32")
+    towards = np.tile(np.array([0, 0, -1], "float32"), (len(origins), 1))
+    hits = cast(scene, origins, towards)
+
+    hit = hits["primID"] >= 0
+    facet = hits["primID"][hit]
+    shaded = np.zeros((height * samples * width * samples, 4))
+    shaded[hit, :3] = colours[facet]
+    shaded[hit, 3] = 255
+
+    shaded = shaded.reshape(height, samples, width, samples, 4)
+    alpha = shaded[..., 3:].mean(axis=(1, 3))
+    colour = (shaded[..., :3] * shaded[..., 3:]).sum(axis=(1, 3)) / np.maximum(shaded[..., 3:].sum(axis=(1, 3)), 1)
+    image = Image.fromarray(np.concatenate([colour, alpha], axis=2).round().astype("uint8"), "RGBA")
+
+    arguments.output.parent.mkdir(parents=True, exist_ok=True)
+    image.save(arguments.output)
+    print(f"{arguments.output}  {width}x{height} px  {len(instances)} solids")
+    print("same frame: --centre=" + ",".join(f"{value:.4f}" for value in rotation.T @ centre)
+          + f" --scale={scale:.6f} --size={width}x{height}")
+
+
+if __name__ == "__main__":
+    render(parse_arguments())
