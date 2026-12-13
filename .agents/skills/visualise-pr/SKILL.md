@@ -217,6 +217,15 @@ Copy both files next to your images and replace the placeholder content.
 Verify geometry, measurements and behaviour against the models. Label
 schematics.
 
+`uv run scripts/export_panel.py <panel.html> <out.png>` writes an opaque
+PNG and a preview at the width a PR comment shows it. Keep both outside
+the repository. The script fails when text is smaller than 11 px at
+that width, a font or image is missing, text runs off the panel, two
+labels overlap or a label is hard to read on the drawing under it.
+Inspect the preview. Enlarge small labels or split the graphic as needed.
+The script also prints the number of words on the panel. If a reviewer
+could not take them in at a glance, cut or move detail to the text.
+
 Then read the views and labels without the explanations. Can a reviewer
 point to the affected feature, tell the two states apart and see the
 decisive difference? Revise any view that fails this test.
