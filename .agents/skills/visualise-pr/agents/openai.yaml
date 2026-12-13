@@ -1,0 +1,4 @@
+interface:
+  display_name: "Visualise a PR"
+  short_description: "Illustrate engineering changes in Machinekind's dark style"
+  default_prompt: "Use $visualise-pr to illustrate the main changes in this pull request as one or more dark Machinekind PNGs."
