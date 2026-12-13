@@ -177,6 +177,66 @@ h2 {
   transform: translate(calc(-100% - 6px), -50%);
 }
 
+/* The end of a leader on the feature it points to. */
+.dot {
+  position: absolute;
+  left: calc((var(--x) - var(--x0, 0)) / var(--w) * 100%);
+  top: calc((var(--y) - var(--y0, 0)) / var(--h) * 100%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  translate: -50% -50%;
+}
+
+/* A circle of radius --r around a feature. */
+.ring {
+  position: absolute;
+  left: calc((var(--x) - var(--x0, 0)) / var(--w) * 100%);
+  top: calc((var(--y) - var(--y0, 0)) / var(--h) * 100%);
+  box-sizing: border-box;
+  width: calc(2 * var(--r) / var(--w) * 100%);
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+/* A numbered marker on an overview. Use the same number in the heading of
+   the detail it stands for. */
+.marker {
+  position: absolute;
+  left: calc((var(--x) - var(--x0, 0)) / var(--w) * 100%);
+  top: calc((var(--y) - var(--y0, 0)) / var(--h) * 100%);
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--ink);
+  font: 500 11.5px/22px var(--mono);
+  text-align: center;
+  translate: -50% -50%;
+}
+
+/* A dimension line from (--x1, --y1) to (--x2, --y2) with a tick at each
+   end. Put the value beside it in a .label.value. */
+.dim {
+  --dx: calc(var(--x2) - var(--x1));
+  --dy: calc(var(--y2) - var(--y1));
+  position: absolute;
+  left: calc((var(--x1) - var(--x0, 0)) / var(--w) * 100%);
+  top: calc((var(--y1) - var(--y0, 0)) / var(--h) * 100%);
+  box-sizing: border-box;
+  width: calc(hypot(var(--dx), var(--dy)) / var(--w) * 100%);
+  height: 9px;
+  border-inline: 1px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  transform-origin: 0 50%;
+  translate: 0 -50%;
+  rotate: atan2(var(--dy), var(--dx));
+}
+
 .value {
   font: 500 13px/1.3 var(--mono);
   letter-spacing: 0.04em;

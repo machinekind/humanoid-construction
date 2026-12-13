@@ -114,6 +114,16 @@ In a series, number each panel in mint before the label above the title,
 as in `01 / 04`. Use the same two-digit numbers for markers on an
 overview and at the start of the filenames.
 
+Draw marks on a view 1 px thick at display size, in the annotation
+colour of what they mark or in white at 82%.
+
+| Mark | Form |
+| --- | --- |
+| Leader | Straight line ending in a 5 px dot on the feature |
+| Ring around a feature | Circle, unfilled |
+| Numbered marker | 24 px ring on ink with the number in IBM Plex Mono 500 at 11.5 px |
+| Dimension line | Line with a 9 px tick across each end and the value beside it |
+
 ## Optional signature
 
 Use supplied official artwork only. Place the white symbol or horizontal

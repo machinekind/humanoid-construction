@@ -148,7 +148,8 @@ where it would make the change harder to see.
 
 Build the panel from `assets/panel.html` and `assets/panel.css`. They
 set up the style at the width of a pull request comment: heading, paired
-views with leaders and labels, key, measurements and open questions.
+views with leaders and labels, dimension lines, rings, numbered markers,
+key, measurements and open questions.
 Copy both files next to your images and replace the placeholder content.
 
 ## Deliver
