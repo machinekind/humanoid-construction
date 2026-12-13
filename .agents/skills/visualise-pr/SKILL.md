@@ -36,16 +36,30 @@ unless the developer says otherwise.
 Write the text before you compose a panel. Save it as `pr-text.md`
 beside the panels and return it in your reply for the developer to post.
 
+Write it as the description of the pull request: impersonal and in the
+present tense, as in "The cover clears the shaft by 0.4 mm". Never use
+the first person. Describe the design and leave out how you examined
+it. Mention a check only if the reviewer has to repeat it, and then
+give the command or the step.
+
+Let the length follow the pull request. Say each thing the reviewer has
+to judge once, in as few words as make it clear, and give a large pull
+request the room it needs. Cut what would not change the reviewer's
+decision: restatements, praise for the work and counts that only show
+how much was checked.
+
 ## Explain each change
 
 Read the diff alongside the PR description. Compare the two versions of
 each changed model as well, because the diff of a model file does not
 show what moved. List every change you find.
 
-Write the text from that list before choosing views. For each
-significant change, name the affected part, describe the previous state
-and say what the PR changes and why it matters. Check each statement
-and number against the two versions first.
+Write the text from that list before choosing views. Lead with the
+changes that the reviewer has to judge: those that affect fit, motion,
+the build or what gets ordered. For each one, name the affected part
+and say what the PR changes. Add the previous state and the reason
+where the reviewer needs them. Sum up routine changes briefly. Check
+each statement and number against the two versions first.
 
 Then illustrate the text. Each panel or section shows one of its
 statements, in the same order and with the same names for parts and
