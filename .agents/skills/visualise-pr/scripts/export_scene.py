@@ -1,10 +1,11 @@
-"""Export a FreeCAD document as meshes with their placements.
+"""Export a FreeCAD document as coloured meshes with their placements.
 
     freecadcmd export_scene.py --pass <document.FCStd> <scene-dir>
 
 Writes <scene-dir>/scene.json with one entry per visible solid and one mesh
 file per distinct part under <scene-dir>/meshes. Links are followed into
-their source documents. Units are millimetres in the frame of the exported document.
+their source documents, so each instance keeps the colours saved with its
+part. Units are millimetres in the frame of the exported document.
 """
 
 import json
@@ -13,9 +14,24 @@ from pathlib import Path
 import FreeCAD as App
 import numpy
 
-from linked_solids import part_name, run, solids
+from linked_solids import part_name, run, saved_colours, solids
 
 LINEAR_DEFLECTION = 0.02  # mm
+
+
+def tessellate(shape, colours):
+    """Mesh each face on its own so that edges between faces stay sharp."""
+    vertices, triangles, rgb = [], [], []
+    per_face = len(colours) == len(shape.Faces)
+    for index, face in enumerate(shape.Faces):
+        points, facets = face.tessellate(LINEAR_DEFLECTION)
+        offset = len(vertices)
+        vertices += [(p.x, p.y, p.z) for p in points]
+        flipped = face.Orientation == "Reversed"
+        for a, b, c in facets:
+            triangles.append((offset + a, offset + (c if flipped else b), offset + (b if flipped else c)))
+        rgb += [colours[index if per_face else 0]] * len(facets)
+    return vertices, triangles, rgb
 
 
 def main(words):
@@ -30,12 +46,12 @@ def main(words):
         if key not in meshed:
             local = shape.copy()
             local.Placement = App.Placement()
-            points, triangles = local.tessellate(LINEAR_DEFLECTION)
-            vertices = [(p.x, p.y, p.z) for p in points]
+            vertices, triangles, rgb = tessellate(local, saved_colours(source))
             numpy.savez_compressed(
                 scene_dir / "meshes" / f"{key}.npz",
                 vertices=numpy.array(vertices, "float32"),
                 triangles=numpy.array(triangles, "int32"),
+                colours=numpy.array(rgb, "uint8"),
             )
             meshed.add(key)
         matrix = shape.Placement.toMatrix()

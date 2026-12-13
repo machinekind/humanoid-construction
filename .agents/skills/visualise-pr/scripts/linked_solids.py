@@ -4,14 +4,48 @@ Shared by the scripts in this directory that run under freecadcmd.
 """
 
 import os
+import struct
 import sys
 import traceback
+import xml.etree.ElementTree as ElementTree
+import zipfile
 from pathlib import Path
 
 import FreeCAD as App
 import Part
 
 CONTAINERS = ("App::Part", "App::DocumentObjectGroup", "App::LinkGroup")
+
+_view_data = {}
+
+
+def view_data(document):
+    """Return the archive and saved view properties of a document."""
+    name = document.FileName
+    if name not in _view_data:
+        archive = zipfile.ZipFile(name)
+        providers = {}
+        if "GuiDocument.xml" in archive.namelist():
+            root = ElementTree.fromstring(archive.read("GuiDocument.xml"))
+            providers = {p.get("name"): p for p in root.iter("ViewProvider")}
+        _view_data[name] = archive, providers
+    return _view_data[name]
+
+
+def saved_colours(source):
+    """Return the RGB colours saved with an object: one, or one per face."""
+    archive, providers = view_data(source.Document)
+    shown = getattr(source, "Tip", None) or source
+    provider = providers.get(shown.Name)
+    entry = None
+    if provider is not None:
+        entry = provider.find(".//Property[@name='ShapeAppearance']/MaterialList")
+    if entry is None or not entry.get("file"):
+        return [(204, 204, 204)]
+    data = archive.read(entry.get("file"))
+    (count,) = struct.unpack_from("<I", data)
+    # Each material starts with packed ambient and diffuse colours.
+    return [tuple(data[4 + 24 * i + 5 : 4 + 24 * i + 8][::-1]) for i in range(count)]
 
 
 def solids(document_path):
