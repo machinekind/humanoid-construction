@@ -203,6 +203,8 @@ the repository. The script fails when text is smaller than 11 px at
 that width, a font or image is missing, text runs off the panel, two
 labels overlap or a label is hard to read on the drawing under it.
 Inspect the preview. Enlarge small labels or split the graphic as needed.
+The script also prints the number of words on the panel. If a reviewer
+could not take them in at a glance, cut or move detail to the text.
 
 Then read the views and labels without the explanations. Can a reviewer
 point to the affected feature, tell the two states apart and see the

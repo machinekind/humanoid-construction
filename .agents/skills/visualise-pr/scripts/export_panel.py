@@ -9,7 +9,8 @@
 Lays the page out at its own width in Chromium, which is the width a pull
 request comment shows it at, and writes the PNG enlarged for sharp display.
 <out>.preview.png is the same panel at the size the reviewer sees; look at
-that one to judge legibility.
+that one to judge legibility. Prints the number of words on the panel, so
+that the author can judge whether a reviewer takes them in at a glance.
 
 Fails when text is smaller than the minimum, a font fell back, an image is
 missing, content runs out of its box, two labels overlap or a label lies on
@@ -41,12 +42,13 @@ addEventListener("load", async () => {
   await document.fonts.ready;
   const panel = document.querySelector(".panel") || document.body;
   const box = panel.getBoundingClientRect();
-  const report = {width: box.width, height: box.height, small: [], fonts: [], broken: [], overflow: [], labels: []};
+  const report = {width: box.width, height: box.height, small: [], fonts: [], broken: [], overflow: [], labels: [], words: 0};
   const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
   for (let node; (node = walker.nextNode());) {
     const text = node.textContent.trim().replace(/\\s+/g, " ");
     const style = getComputedStyle(node.parentElement);
     if (!text || style.display === "none") continue;
+    report.words += text.split(" ").filter(word => /[a-z0-9]/i.test(word)).length;
     if (parseFloat(style.fontSize) < SMALLEST_TEXT)
       report.small.push(`${parseFloat(style.fontSize)} px: ${text.slice(0, 40)}`);
     report.fonts.push(style.fontFamily);
@@ -153,7 +155,7 @@ def main(source, output):
     preview = output.with_suffix(".preview.png")
     image.resize((width, height), Image.LANCZOS).save(preview)
     print(f"{output}  {image.width}x{image.height} px, shown at {width}x{height}")
-    print(f"{preview}  as the reviewer sees it")
+    print(f"{preview}  as the reviewer sees it, {report['words']} words")
 
     problems = {
         f"text below {SMALLEST_TEXT} px": report["small"],
