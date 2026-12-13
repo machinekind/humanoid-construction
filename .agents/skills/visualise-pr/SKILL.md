@@ -49,6 +49,8 @@ disagree, show which reference the PR follows and how the design changes.
 ## Choose what matters
 
 Use the PR's actual base. Exclude changes inherited from earlier PRs.
+`scripts/revisions.sh <base> <head> <dir>` checks out both versions side
+by side, with the base at the commit where the PR branched off.
 
 A single panel suits a focused change that a reviewer can take in at a
 glance. For a large change, deliver a series of separate PNG files.
