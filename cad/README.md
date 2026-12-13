@@ -16,40 +16,42 @@ a RoboParty SolidWorks filename, find its local part number in the
 
 ### CNC
 
-- [Ankle-Roll-design — Ankle roll connector, unnumbered design variant](parts/cnc/Ankle-Roll-design.FCStd)
-- [RB000152_02 — Arm link 1](parts/cnc/RB000152_02.FCStd) · [Drawing](drawings/RB000152_02-drawing.FCStd)
-- [RB000152_02-mirror — Mirrored arm link 1](parts/cnc/RB000152_02-mirror.FCStd)
-- [RB000153_02 — Arm link 2](parts/cnc/RB000153_02.FCStd) · [Drawing](drawings/RB000153_02-drawing.FCStd)
-- [RB000153_02-mirror — Mirrored arm link 2](parts/cnc/RB000153_02-mirror.FCStd)
-- [RB000154_02 — Arm link 3](parts/cnc/RB000154_02.FCStd) · [Drawing](drawings/RB000154_02-drawing.FCStd)
-- [RB000154_02-mirror — Mirrored arm link 3](parts/cnc/RB000154_02-mirror.FCStd)
-- [RB000155_01 — Arm link 4](parts/cnc/RB000155_01.FCStd) · [Drawing](drawings/RB000155_01-drawing.FCStd)
-- [RB000155_01-design — Arm link 4, SolidWorks design variant](parts/cnc/RB000155_01-design.FCStd)
-- [RB000155_01-mirror — Arm link 4, mirror of RB000155_01-design](parts/cnc/RB000155_01-mirror.FCStd)
-- [RB000156_01 — IMU carrier](parts/cnc/RB000156_01.FCStd) · [Drawing](drawings/RB000156_01-drawing.FCStd)
-- [RB000157_01 — Side plate cross member](parts/cnc/RB000157_01.FCStd) · [Drawing](drawings/RB000157_01-drawing.FCStd)
-- [RB000158_02 — Inner thigh plate](parts/cnc/RB000158_02.FCStd) · [Drawing](drawings/RB000158_02-drawing.FCStd)
-- [RB000159_02 — Battery bottom cover](parts/cnc/RB000159_02.FCStd) · [Drawing](drawings/RB000159_02-drawing.FCStd)
-- [RB000160_02 — Shoulder bracket](parts/cnc/RB000160_02.FCStd) · [Drawing](drawings/RB000160_02-drawing.FCStd)
-- [RB000161_01 — 200 mm foot](parts/cnc/RB000161_01.FCStd) · [Drawing](drawings/RB000161_01-drawing.FCStd)
-- [RB000162_01 — Foot linkage](parts/cnc/RB000162_01.FCStd) · [Drawing](drawings/RB000162_01-drawing.FCStd)
-- [RB000163_01 — Ankle roll connector](parts/cnc/RB000163_01.FCStd) · [Drawing](drawings/RB000163_01-drawing.FCStd)
-- [RB000164_01 — Hip joint mount](parts/cnc/RB000164_01.FCStd) · [Drawing](drawings/RB000164_01-drawing.FCStd)
-- [RB000165_01 — Sole plate](parts/cnc/RB000165_01.FCStd) · [Drawing](drawings/RB000165_01-drawing.FCStd)
-- [RB000166_02 — Output flange link](parts/cnc/RB000166_02.FCStd) · [Drawing](drawings/RB000166_02-drawing.FCStd)
-- [RB000167_03 — Universal connector](parts/cnc/RB000167_03.FCStd) · [Drawing](drawings/RB000167_03-drawing.FCStd)
-- [RB000168_02 — Counterbored connector flange](parts/cnc/RB000168_02.FCStd) · [Drawing](drawings/RB000168_02-drawing.FCStd)
-- [RB000169_02 — Shank](parts/cnc/RB000169_02.FCStd) · [Drawing](drawings/RB000169_02-drawing.FCStd)
-- [RB000170_02 — Rear chest plate](parts/cnc/RB000170_02.FCStd) · [Drawing](drawings/RB000170_02-drawing.FCStd)
-- [RB000171_01 — Chest clamping plate](parts/cnc/RB000171_01.FCStd) · [Drawing](drawings/RB000171_01-drawing.FCStd)
-- [RB000172_01 — Calibration pin](parts/cnc/RB000172_01.FCStd) · [Drawing](drawings/RB000172_01-drawing.FCStd)
-- [RB000173_01 — Shank bearing retainer](parts/cnc/RB000173_01.FCStd) · [Drawing](drawings/RB000173_01-drawing.FCStd)
-- [RB000174_03 — Waist support](parts/cnc/RB000174_03.FCStd) · [Drawing](drawings/RB000174_03-drawing.FCStd)
-- [RB000174_03-design — Waist support, SolidWorks design variant](parts/cnc/RB000174_03-design.FCStd)
-- [RB000175_02 — Long linkage rod](parts/cnc/RB000175_02.FCStd) · [Drawing](drawings/RB000175_02-drawing.FCStd)
-- [RB000176_02 — Short linkage rod](parts/cnc/RB000176_02.FCStd) · [Drawing](drawings/RB000176_02-drawing.FCStd)
-- [RB000177_02 — Hip clamping plate](parts/cnc/RB000177_02.FCStd) · [Drawing](drawings/RB000177_02-drawing.FCStd)
-- [RB000179_01 — Arm link 5](parts/cnc/RB000179_01.FCStd) · [Drawing](drawings/RB000179_01-drawing.FCStd)
+| Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
+| --- | ---: |
+| [Ankle-Roll-design — Ankle roll connector, unnumbered design variant](parts/cnc/Ankle-Roll-design.FCStd) | 0 |
+| [RB000152_02 — Arm link 1](parts/cnc/RB000152_02.FCStd) · [Drawing](drawings/RB000152_02-drawing.FCStd) | 2 |
+| [RB000152_02-mirror — Mirrored arm link 1](parts/cnc/RB000152_02-mirror.FCStd) | 0 |
+| [RB000153_02 — Arm link 2](parts/cnc/RB000153_02.FCStd) · [Drawing](drawings/RB000153_02-drawing.FCStd) | 4 |
+| [RB000153_02-mirror — Mirrored arm link 2](parts/cnc/RB000153_02-mirror.FCStd) | 0 |
+| [RB000154_02 — Arm link 3](parts/cnc/RB000154_02.FCStd) · [Drawing](drawings/RB000154_02-drawing.FCStd) | 4 |
+| [RB000154_02-mirror — Mirrored arm link 3](parts/cnc/RB000154_02-mirror.FCStd) | 0 |
+| [RB000155_01 — Arm link 4](parts/cnc/RB000155_01.FCStd) · [Drawing](drawings/RB000155_01-drawing.FCStd) | 4 |
+| [RB000155_01-design — Arm link 4, SolidWorks design variant](parts/cnc/RB000155_01-design.FCStd) | 0 |
+| [RB000155_01-mirror — Arm link 4, mirror of RB000155_01-design](parts/cnc/RB000155_01-mirror.FCStd) | 0 |
+| [RB000156_01 — IMU carrier](parts/cnc/RB000156_01.FCStd) · [Drawing](drawings/RB000156_01-drawing.FCStd) | 1 |
+| [RB000157_01 — Side plate cross member](parts/cnc/RB000157_01.FCStd) · [Drawing](drawings/RB000157_01-drawing.FCStd) | 2 |
+| [RB000158_02 — Inner thigh plate](parts/cnc/RB000158_02.FCStd) · [Drawing](drawings/RB000158_02-drawing.FCStd) | 2 |
+| [RB000159_02 — Battery bottom cover](parts/cnc/RB000159_02.FCStd) · [Drawing](drawings/RB000159_02-drawing.FCStd) | 1 |
+| [RB000160_02 — Shoulder bracket](parts/cnc/RB000160_02.FCStd) · [Drawing](drawings/RB000160_02-drawing.FCStd) | 2 |
+| [RB000161_01 — 200 mm foot](parts/cnc/RB000161_01.FCStd) · [Drawing](drawings/RB000161_01-drawing.FCStd) | 2 |
+| [RB000162_01 — Foot linkage](parts/cnc/RB000162_01.FCStd) · [Drawing](drawings/RB000162_01-drawing.FCStd) | 2 |
+| [RB000163_01 — Ankle roll connector](parts/cnc/RB000163_01.FCStd) · [Drawing](drawings/RB000163_01-drawing.FCStd) | 4 |
+| [RB000164_01 — Hip joint mount](parts/cnc/RB000164_01.FCStd) · [Drawing](drawings/RB000164_01-drawing.FCStd) | 1 |
+| [RB000165_01 — Sole plate](parts/cnc/RB000165_01.FCStd) · [Drawing](drawings/RB000165_01-drawing.FCStd) | 0 |
+| [RB000166_02 — Output flange link](parts/cnc/RB000166_02.FCStd) · [Drawing](drawings/RB000166_02-drawing.FCStd) | 4 |
+| [RB000167_03 — Universal connector](parts/cnc/RB000167_03.FCStd) · [Drawing](drawings/RB000167_03-drawing.FCStd) | 4 |
+| [RB000168_02 — Counterbored connector flange](parts/cnc/RB000168_02.FCStd) · [Drawing](drawings/RB000168_02-drawing.FCStd) | 4 |
+| [RB000169_02 — Shank](parts/cnc/RB000169_02.FCStd) · [Drawing](drawings/RB000169_02-drawing.FCStd) | 2 |
+| [RB000170_02 — Rear chest plate](parts/cnc/RB000170_02.FCStd) · [Drawing](drawings/RB000170_02-drawing.FCStd) | 1 |
+| [RB000171_01 — Chest clamping plate](parts/cnc/RB000171_01.FCStd) · [Drawing](drawings/RB000171_01-drawing.FCStd) | 1 |
+| [RB000172_01 — Calibration pin](parts/cnc/RB000172_01.FCStd) · [Drawing](drawings/RB000172_01-drawing.FCStd) | 4 |
+| [RB000173_01 — Shank bearing retainer](parts/cnc/RB000173_01.FCStd) · [Drawing](drawings/RB000173_01-drawing.FCStd) | 4 |
+| [RB000174_03 — Waist support](parts/cnc/RB000174_03.FCStd) · [Drawing](drawings/RB000174_03-drawing.FCStd) | 1 |
+| [RB000174_03-design — Waist support, SolidWorks design variant](parts/cnc/RB000174_03-design.FCStd) | 0 |
+| [RB000175_02 — Long linkage rod](parts/cnc/RB000175_02.FCStd) · [Drawing](drawings/RB000175_02-drawing.FCStd) | 2 |
+| [RB000176_02 — Short linkage rod](parts/cnc/RB000176_02.FCStd) · [Drawing](drawings/RB000176_02-drawing.FCStd) | 2 |
+| [RB000177_02 — Hip clamping plate](parts/cnc/RB000177_02.FCStd) · [Drawing](drawings/RB000177_02-drawing.FCStd) | 2 |
+| [RB000179_01 — Arm link 5](parts/cnc/RB000179_01.FCStd) · [Drawing](drawings/RB000179_01-drawing.FCStd) | 2 |
 
 ### Printed
 
@@ -93,13 +95,15 @@ a RoboParty SolidWorks filename, find its local part number in the
 
 ### Electronics
 
-- [Battery-48V-15Ah — Roboto 48 V 15 Ah battery envelope](components/electronics/Battery-48V-15Ah.FCStd)
-- [HiPNUC HI14M0-USB M12 envelope](components/electronics/HI14M0-USB.FCStd)
-- [IMU-Cabled-Envelope — IMU with cable, source integration envelope](components/electronics/IMU-Cabled-Envelope.FCStd)
-- [OrangePi-5Plus-Envelope — Orange Pi 5 Plus, legacy integration envelope](components/electronics/OrangePi-5Plus-Envelope.FCStd)
-- [RBE-Board — RBE V2.0 substrate](components/electronics/RBE-Board.FCStd)
-- [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd)
-- [RDK-X5-PCB — RDK X5 board mounting outline](components/electronics/RDK-X5-PCB.FCStd)
+| Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
+| --- | ---: |
+| [Battery-48V-15Ah — Roboto 48 V 15 Ah battery envelope](components/electronics/Battery-48V-15Ah.FCStd) | 1 |
+| [HiPNUC HI14M0-USB M12 envelope](components/electronics/HI14M0-USB.FCStd) | 0 |
+| [IMU-Cabled-Envelope — IMU with cable, source integration envelope](components/electronics/IMU-Cabled-Envelope.FCStd) | 1 |
+| [OrangePi-5Plus-Envelope — Orange Pi 5 Plus, legacy integration envelope](components/electronics/OrangePi-5Plus-Envelope.FCStd) | 0 |
+| [RBE-Board — RBE V2.0 substrate](components/electronics/RBE-Board.FCStd) | 1 |
+| [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd) | 0 |
+| [RDK-X5-PCB — RDK X5 board mounting outline](components/electronics/RDK-X5-PCB.FCStd) | 0 |
 
 ### Fasteners
 

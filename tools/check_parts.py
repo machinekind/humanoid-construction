@@ -247,7 +247,10 @@ def check_mounts(assembly, links):
     seats = {}
     for link in links:
         parent = link.getParentGeoFeatureGroup()
-        if parent is None:
+        group = link
+        while group is not None and group not in members:
+            group = group.getParentGeoFeatureGroup()
+        if group is None:
             raise ValueError(f"{assembly.Label}: {link.Label} is outside the assembly")
         number = getattr(link.LinkedObject, "PartNumber", "")
         if not number.startswith(SCREWS):
@@ -257,6 +260,24 @@ def check_mounts(assembly, links):
         if seat in seats:
             raise ValueError(f"{assembly.Label}: {link.Label} and {seats[seat]} share a screw seat")
         seats[seat] = link.Label
+
+
+def check_joint_frames(joints):
+    """Measure the freedoms constrained by each type of joint in the working robot."""
+    for joint in joints.Group:
+        if getattr(joint, "JointType", None) not in {"Ball", "Revolute", "Fixed"} or joint.Suppressed:
+            continue
+        left = joint.Reference1[0].Placement * joint.Placement1
+        right = joint.Reference2[0].Placement * joint.Placement2
+        gap = (left.Base - right.Base).Length
+        if gap > 1e-5:
+            raise ValueError(f"{joint.Label}: joint centres differ by {gap:.6g} mm")
+        if joint.JointType == "Revolute":
+            axis = App.Vector(0, 0, 1)
+            if (left.Rotation.multVec(axis) - right.Rotation.multVec(axis)).Length > 1e-5:
+                raise ValueError(f"{joint.Label}: revolute axes do not align")
+        if joint.JointType == "Fixed" and not left.isSame(right, 1e-5):
+            raise ValueError(f"{joint.Label}: fixed frames do not align")
 
 
 def check_assembly(doc, assembly):
@@ -286,6 +307,8 @@ def check_assembly(doc, assembly):
         else:
             doc.recompute()
         check_objects(doc)
+        if joints and not hasattr(assembly, "Source"):
+            check_joint_frames(joints)
         for obj, saved in placements.items():
             if not saved.isSame(obj.Placement, 1e-5):
                 raise ValueError(f"{doc.Label}: solving moves {obj.Label} from its saved placement")

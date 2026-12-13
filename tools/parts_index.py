@@ -94,27 +94,37 @@ def check_cross_reference(path, paths_by_number):
                 raise ValueError(f"{path}:{rows.line_num}: unknown local part number {number!r}")
 
 
-def installed_fasteners(cad):
-    """Count occurrences in the robot, including repeated links to a subassembly."""
+def installed_parts(cad):
+    """Follow assembly members, counting each placement of a subassembly separately."""
     assemblies = {path.resolve() for path in assembly_files(cad)}
-    fasteners = (cad / "components/fasteners").resolve()
     counts = Counter()
 
-    def visit(path, parents):
-        if path in parents:
+    def visit(path, root, parents):
+        if (path, root) in parents:
             raise ValueError(f"{path}: circular assembly link")
-        links = read_document(path).iterfind("ObjectData/Object/Properties/Property[@name='LinkedObject']/XLink")
-        for link in links:
-            filename = link.get("file")
-            if not filename:
+        objects = {o.get("name"): o for o in read_document(path).findall("ObjectData/Object")}
+        pending = [root]
+        seen = set()
+        while pending:
+            name = pending.pop()
+            if name in seen:
                 continue
-            target = (path.parent / PureWindowsPath(filename).as_posix()).resolve()
+            seen.add(name)
+            if name not in objects:
+                raise ValueError(f"{path}: missing assembly member {name!r}")
+            obj = objects[name]
+            pending.extend(child.get("value") for child in
+                           obj.findall("Properties/Property[@name='Group']/LinkList/Link"))
+            link = obj.find("Properties/Property[@name='LinkedObject']/XLink")
+            if link is None or not link.get("file"):
+                continue
+            target = (path.parent / PureWindowsPath(link.get("file")).as_posix()).resolve()
             if target in assemblies:
-                visit(target, parents | {path})
-            elif target.parent == fasteners:
+                visit(target, link.get("name"), parents | {(path, root)})
+            else:
                 counts[target] += 1
 
-    visit((cad / "assemblies/Roboto.FCStd").resolve(), set())
+    visit((cad / "assemblies/Roboto.FCStd").resolve(), "Assembly", set())
     return counts
 
 
@@ -128,7 +138,7 @@ def render(cad, *, check_references=False):
              "[Choosing a model](migration.md#choosing-a-model) ·",
              "[Mounting references for components](components/README.md)", ""]
     object_names = {}
-    fasteners = installed_fasteners(cad)
+    quantities = installed_parts(cad)
     drawings_by_model = {}
     for drawing in drawing_files(cad):
         models = assembly_dependencies(drawing, check=check_references, cad=cad, object_names=object_names)
@@ -146,8 +156,8 @@ def render(cad, *, check_references=False):
             heading = " / ".join("CNC" if name == "cnc" else name.capitalize()
                                  for name in relative.parts[1:])
             lines.extend([f"### {heading}", ""])
-        is_fastener = relative == Path("components/fasteners")
-        if is_fastener:
+        show_quantity = relative.as_posix() in {"parts/cnc", "components/electronics", "components/fasteners"}
+        if show_quantity:
             lines.extend(["| Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |",
                           "| --- | ---: |"])
         for path in paths:
@@ -161,13 +171,12 @@ def render(cad, *, check_references=False):
             title = " ".join(title.splitlines()).replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
             target = quote(path.relative_to(cad).as_posix())
             link = f"[{title}]({target})"
-            if is_fastener:
-                lines.append(f"| {link} | {fasteners[path.resolve()]} |")
-                continue
-            entry = f"- {link}"
             for drawing in drawings_by_model.get(path.resolve(), []):
-                entry += f" · [Drawing]({quote(drawing.relative_to(cad).as_posix())})"
-            lines.append(entry)
+                link += f" · [Drawing]({quote(drawing.relative_to(cad).as_posix())})"
+            if show_quantity:
+                lines.append(f"| {link} | {quantities[path.resolve()]} |")
+            else:
+                lines.append(f"- {link}")
         lines.append("")
     if check_references:
         check_cross_reference(cad / "solidworks-index.csv", paths_by_number)
