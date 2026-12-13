@@ -140,3 +140,8 @@ and colour fidelity. At a glance, the headline and changed feature
 should stand out even with the logo hidden. Check that the set covers
 every significant change. For a series, use numbered, descriptive
 filenames and return a separate link to each PNG in reading order.
+
+In your reply, list every presentation choice you made that the style
+reference does not record, such as a colour, symbol, type size or naming
+rule. Give its exact value, meaning and reason. The developer decides
+whether to add it to the reference.
