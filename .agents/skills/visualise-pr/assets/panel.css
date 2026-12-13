@@ -1,0 +1,256 @@
+/* Machinekind review panel: one column at the width of a pull request comment.
+   Lengths are CSS pixels at that width; scripts/export_panel.py enlarges the
+   PNG. The values are recorded in references/machinekind-style.md. */
+
+:root {
+  --width: 700px;
+  --margin: 40px;
+  --gap: 16px;
+
+  --ink: #0d0f10;
+  --dim: rgb(255 255 255 / 82%);
+  --faint: rgb(255 255 255 / 55%);
+  --hair: rgb(255 255 255 / 20%);
+  --accent: #d86a6a;
+
+  /* What an annotation colour says about the feature it marks. */
+  --revised: #80dbc2;
+  --previous: #ff8b82;
+  --reference: #fac17f;
+  --overlap: repeating-linear-gradient(45deg, #ffb3a5 0 2px, #b13f3c 2px 6px);
+
+  --display: "Big Shoulders Display", "Big Shoulders Display Thin", "Oswald", "Arial Narrow", sans-serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+}
+
+.panel {
+  box-sizing: border-box;
+  width: var(--width);
+  padding: var(--margin);
+  background: var(--ink);
+  color: var(--dim);
+  font: 400 15px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* :where() keeps these two rules weaker than every rule below. */
+:where(.panel) :where(h1, h2, p, ul, figure, table) {
+  margin: 0;
+}
+
+:where(.panel) * + :where(p, ul, table, figure, .pair, .split) {
+  margin-top: var(--gap);
+}
+
+/* ---------- Heading ---------- */
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 11.5px/1.3 var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.kicker::before {
+  content: "";
+  flex: none;
+  width: 40px;
+  height: 1px;
+  background: var(--hair);
+}
+
+.kicker .count {
+  color: var(--revised);
+}
+
+h1 {
+  margin-top: var(--gap);
+  color: #fff;
+  font: 500 56px/0.96 var(--display);
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+h1 .stop {
+  color: var(--accent);
+}
+
+.lead {
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- One change ---------- */
+section {
+  margin-top: calc(2 * var(--gap));
+  padding-top: calc(2 * var(--gap));
+  border-top: 1px solid var(--hair);
+}
+
+h2 {
+  font: 500 19px/1.14 var(--sans);
+}
+
+/* Two views side by side, or an explanation beside its evidence. */
+.pair,
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  align-items: start;
+}
+
+.split {
+  gap: calc(2 * var(--gap));
+}
+
+:is(.pair, .split) > * {
+  margin-top: 0;
+}
+
+.state {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.previous {
+  color: var(--previous);
+  stroke: var(--previous);
+}
+
+.revised {
+  color: var(--revised);
+  stroke: var(--revised);
+}
+
+.reference {
+  color: var(--reference);
+  stroke: var(--reference);
+}
+
+/* ---------- A view with leaders and labels ----------
+   Set --w and --h on .view to the size of its image in the units of the
+   coordinates you place labels with: pixels of a render, or millimetres of a
+   section together with --x0 and --y0 from its view box. */
+.view {
+  position: relative;
+  margin-top: 8px;
+}
+
+.view img {
+  display: block;
+  width: 100%;
+}
+
+.view svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1px;
+}
+
+.view svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+.label {
+  position: absolute;
+  left: calc((var(--x) - var(--x0, 0)) / var(--w) * 100%);
+  top: calc((var(--y) - var(--y0, 0)) / var(--h) * 100%);
+  transform: translate(6px, -50%);
+  font: 500 13px/1.25 var(--sans);
+  white-space: nowrap;
+}
+
+.label.end {
+  transform: translate(calc(-100% - 6px), -50%);
+}
+
+.value {
+  font: 500 13px/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ---------- Key, measurements and notes ---------- */
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 0;
+  list-style: none;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.key li {
+  color: var(--dim);
+}
+
+.key li::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+}
+
+.key .previous::before {
+  background: var(--previous);
+}
+
+.key .revised::before {
+  background: var(--revised);
+}
+
+.key .reference::before {
+  background: var(--reference);
+}
+
+.key .overlap::before {
+  background: var(--overlap);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 7px 16px 7px 0;
+  border-bottom: 1px solid var(--hair);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+th {
+  color: var(--faint);
+  font: 400 11.5px/1.3 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.open {
+  padding-left: 12px;
+  border-left: 1px solid var(--reference);
+}
+
+.note {
+  color: var(--faint);
+  font: 400 11.5px/1.3 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

@@ -138,6 +138,11 @@ composing a panel. It holds the colours, type, layout and signature
 rules. This style is the default for every panel. Adapt a rule only
 where it would make the change harder to see.
 
+Build the panel from `assets/panel.html` and `assets/panel.css`. They
+set up the style at the width of a pull request comment: heading, paired
+views with leaders and labels, key, measurements and open questions.
+Copy both files next to your images and replace the placeholder content.
+
 ## Deliver
 
 Verify geometry, measurements and behaviour against the models. Label

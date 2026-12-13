@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Review panel</title>
+<link rel="stylesheet" href="panel.css">
+
+<main class="panel">
+  <header>
+    <!-- Where the change is. In a series, start with <span class="count">01 / 03</span>. -->
+    <p class="kicker">Subsystem or part</p>
+    <h1>The result in plain words<span class="stop">.</span></h1>
+    <p class="lead">What was wrong, what the pull request changes and why it matters to the reviewer.</p>
+  </header>
+
+  <!-- One section for each change the reviewer has to judge. -->
+  <section>
+    <h2>The affected part and what happens to it</h2>
+    <div class="pair">
+      <figure>
+        <figcaption class="state previous">Before</figcaption>
+        <!-- --w and --h: the image size in the units of the label coordinates. -->
+        <div class="view" style="--w: 1200; --h: 900">
+          <img src="before.png" alt="">
+          <svg viewBox="0 0 1200 900" preserveAspectRatio="none">
+            <line class="previous" x1="760" y1="180" x2="610" y2="420"/>
+          </svg>
+          <span class="label previous" style="--x: 760; --y: 180">What to look at</span>
+        </div>
+      </figure>
+      <figure>
+        <figcaption class="state revised">After</figcaption>
+        <div class="view" style="--w: 1200; --h: 900">
+          <img src="after.png" alt="">
+          <svg viewBox="0 0 1200 900" preserveAspectRatio="none">
+            <line class="revised" x1="760" y1="180" x2="610" y2="420"/>
+          </svg>
+          <span class="label revised" style="--x: 760; --y: 180">What it became</span>
+        </div>
+      </figure>
+    </div>
+    <ul class="key">
+      <li class="previous">Previous position</li>
+      <li class="revised">Revised position</li>
+      <li class="reference">Reference that stays in place</li>
+      <li class="overlap">Solids that overlap</li>
+    </ul>
+    <p>The explanation the reviewer needs beside this evidence, in one or two sentences.</p>
+    <table>
+      <tr><th>Check</th><th>Before</th><th>After</th><th>Required</th></tr>
+      <tr><td>Measured quantity</td><td class="value">0.00 mm</td><td class="value">0.00 mm</td><td class="value">≥ 0.00 mm</td></tr>
+    </table>
+    <p class="open">What still needs verification, and the decision that depends on it.</p>
+  </section>
+</main>
+</html>
