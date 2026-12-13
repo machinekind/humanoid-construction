@@ -8,7 +8,8 @@
     only=REGEX     cut only solids whose "path | part" matches
     datum=REGEX    give point, normal and up in the frame of the first matching
                    solid, to cut two revisions at the same place on one part
-    window=W,H     drawn area centred on the point (default: fitted to the cut)
+    window=W,H     drawn area centred on the point (default: fitted to the cut);
+                   solids cut outside it are left out
     fill=REGEX=#FILL[/#OUTLINE]
                    colours for matching solids instead of the saved one; repeatable
 
@@ -88,6 +89,11 @@ def main(words):
               if not options["only"] or re.search(options["only"], f"{s[0]} | {part_name(s[1])}")]
     reach = max((s[2].BoundBox.getPoint(i) - point).Length for s in wanted for i in range(8))
     plane = Part.Face(Part.Wire(Part.makeCircle(reach * 1.1, point, normal)))
+    if options["window"]:
+        width, height = (float(value) for value in options["window"].split(","))
+        corner = point - right * (width / 2) - up * (height / 2)
+        plane = Part.Face(Part.makePolygon(
+            [corner, corner + right * width, corner + right * width + up * height, corner + up * height, corner]))
 
     paths, cut, report = [], [], {"solids": [], "overlaps": []}
     for labels, source, shape in wanted:
@@ -122,7 +128,6 @@ def main(words):
             print(f"overlap {entry['volume_mm3']} mm³: {cut[first][0]}  x  {cut[second][0]}", flush=True)
 
     if options["window"]:
-        width, height = (float(value) for value in options["window"].split(","))
         box = [-width / 2, -height / 2, width, height]
     else:
         corners = [(b.getPoint(i) - point) for _, _, b in cut for i in range(8)]
