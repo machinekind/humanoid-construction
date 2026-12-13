@@ -68,6 +68,10 @@ Group the changes by subsystem or review question before laying out the
 views. Keep related changes on one panel and give unrelated topics their
 own. When in doubt, choose the smaller panel and the shorter series.
 
+When the changes sit in several places on one assembly, mark them on an
+overview with numbered markers. Use the same numbers in the headings of
+the details.
+
 Lead with the change most likely to affect a design decision. Show one
 representative example of repeated fixes and say how many places it
 covers. Keep distinct problems visible even when they affect the same
