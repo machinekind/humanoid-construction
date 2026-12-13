@@ -12,6 +12,16 @@ from zipfile import BadZipFile, ZipFile
 CAD = Path(__file__).resolve().parents[1] / "cad"
 SECTIONS = {"parts": "Robot parts", "fixtures": "Calibration fixtures", "components": "Components"}
 
+# RoboParty loose kit V1.1.3, items 68–88. Keep head types distinct.
+KIT_FASTENERS = {
+    "SHCS-M2.5x8": 20, "SHCS-M3x6": 20, "SHCS-M3x8": 80, "SHCS-M3x10": 80,
+    "SHCS-M3x12": 50, "SHCS-M3x16": 80, "SHCS-M4x8": 200, "SHCS-M4x10": 100,
+    "SHCS-M4x12": 100, "SHCS-M4x14": 20, "SHCS-M5x10": 80, "SHCS-M5x12": 100,
+    "SHCS-M5x14": 100, "SHCS-M6x16": 2, "Pin-4x18": 30, "Pin-4x22": 30,
+    "SHCS-M6x12": 2, "LowHead-M4x12": 20, "LowHead-M5x16": 20, "LowHead-M4x8": 20,
+    "Standoff-M3x15": 10,
+}
+
 
 def model_files(cad=CAD):
     for section in SECTIONS:
@@ -98,6 +108,7 @@ def installed_parts(cad):
     """Follow assembly members, counting each placement of a subassembly separately."""
     assemblies = {path.resolve() for path in assembly_files(cad)}
     counts = Counter()
+    moving = Counter()
 
     def visit(path, root, parents):
         if (path, root) in parents:
@@ -121,10 +132,16 @@ def installed_parts(cad):
             target = (path.parent / PureWindowsPath(link.get("file")).as_posix()).resolve()
             if target in assemblies:
                 visit(target, link.get("name"), parents | {(path, root)})
+            elif link.get("name") in {"Ball", "Rotor", "KitRotor"}:
+                # The split inner ring and rotating flange ship with the outer body.
+                moving[target] += 1
             else:
                 counts[target] += 1
 
     visit((cad / "assemblies/Roboto.FCStd").resolve(), "Assembly", set())
+    for path in counts.keys() | moving.keys():
+        if (path.stem.startswith("DM-J") or path.stem == "Bearing-G8" or path in moving) and moving[path] != counts[path]:
+            raise ValueError(f"{path}: {counts[path]} bodies and {moving[path]} moving inserts")
     return counts
 
 
@@ -135,6 +152,8 @@ def render(cad, *, check_references=False):
              "[parts_index.py](../tools/parts_index.py), so do not edit it by hand. If you have",
              "a RoboParty SolidWorks filename, find its local part number in the",
              "[cross-reference](solidworks-index.csv).", "",
+             "One drive includes its output flange. One spherical bearing includes its",
+             "inner ring. A zero quantity indicates a reference or spare model.", "",
              "[Choosing a model](migration.md#choosing-a-model) ·",
              "[Mounting references for components](components/README.md)", ""]
     object_names = {}
@@ -156,8 +175,19 @@ def render(cad, *, check_references=False):
             heading = " / ".join("CNC" if name == "cnc" else name.capitalize()
                                  for name in relative.parts[1:])
             lines.extend([f"### {heading}", ""])
-        show_quantity = relative.as_posix() in {"parts/cnc", "components/electronics", "components/fasteners"}
-        if show_quantity:
+        show_quantity = section != "fixtures"
+        hardware = relative.as_posix() == "components/fasteners"
+        if hardware:
+            lines.extend([
+                "Compare the installed hardware with items 68–88 of the",
+                "[V1.1.3 kit](https://github.com/Roboparty/roboto_origin/tree/"
+                "d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs).",
+                "**Extra** is the quantity needed beyond the listed stock. Items 85–87",
+                "are counted as low heads. Check head height before substitution.", "",
+                "| Model | In [Roboto](assemblies/Roboto.FCStd) | In kit | Extra |",
+                "| --- | ---: | ---: | ---: |",
+            ])
+        elif show_quantity:
             lines.extend(["| Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |",
                           "| --- | ---: |"])
         for path in paths:
@@ -173,7 +203,10 @@ def render(cad, *, check_references=False):
             link = f"[{title}]({target})"
             for drawing in drawings_by_model.get(path.resolve(), []):
                 link += f" · [Drawing]({quote(drawing.relative_to(cad).as_posix())})"
-            if show_quantity:
+            if hardware:
+                used, supplied = quantities[path.resolve()], KIT_FASTENERS.get(number, 0)
+                lines.append(f"| {link} | {used} | {supplied} | {max(0, used - supplied)} |")
+            elif show_quantity:
                 lines.append(f"| {link} | {quantities[path.resolve()]} |")
             else:
                 lines.append(f"- {link}")

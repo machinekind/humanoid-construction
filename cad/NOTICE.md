@@ -23,6 +23,10 @@ The FreeCAD versions of RoboParty designs in this library are licensed under
 - On 2026-12-12 the FreeCAD parts, fixtures and assemblies gained mounting
   datums and upright working axes. The CNC drawing links restore the
   original projection frames.
+- On 2026-12-12 the working assembly gained revised screw seats, panel
+  fittings, a retaining key recess in the printed carrier, RBE board
+  mounts and corrected connector placements. CNC title fields now
+  reflect the linked parts and installed quantities.
 
 RoboParty's [licence map](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/LICENSES.md)
 and [third-party notices](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/THIRD_PARTY_NOTICES.md)
@@ -38,6 +42,7 @@ and models. Product names identify the component that a model represents.
 The [fastener bodies](components/README.md#fasteners) were generated on
 2026-12-12 with [FreeCAD Fasteners 0.6.04](https://github.com/shaise/FreeCAD_FastenersWB/tree/101c030a2d86cd9481f981e7efb92a7313135356).
 The workbench is [LGPL-2.1-or-later](https://github.com/shaise/FreeCAD_FastenersWB/blob/101c030a2d86cd9481f981e7efb92a7313135356/package.xml).
+The M3 board nuts use its ISO 4032 profile with a removable nominal bore.
 The library distributes the resulting standard hardware geometry and
 FreeCAD features under [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt).
 The documents contain no workbench code.

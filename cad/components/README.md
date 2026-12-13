@@ -5,6 +5,12 @@ the **Data** tab. Under **Component reference**, `Reference` gives the source
 of the dimensions, `Frame` the origin and axes, and `Scope` what the model
 includes and omits. The RBE substrate records its STEP file in `Source`.
 
+Check `Representation` before editing. A `parametric` model has editable
+construction features. A `library` model is a fixed copy of a generated
+size, and `supplier` identifies a preserved manufacturer solid. On a
+`library-with-features` model only the operations after the copied solid
+are editable. Use another library size to change the underlying hardware.
+
 Show `MountFrame` in the tree to locate a component. Shared hardware has
 one local frame. Orient each instance with its link. The frame on a panel
 fitting follows the axis at the panel plane, and the handle frame follows
@@ -12,11 +18,22 @@ the midpoint of the two feet as the span changes.
 
 | Component | Origin and mounting geometry |
 | --- | --- |
-| Damiao actuators | `CaseFrame` marks the housing and `OutputFrame` the rotating output. The bolt patterns are in hidden sketches. Each sketch label gives the thread size and depth. |
+| Damiao actuators | `CaseFrame` belongs to the housing. Use `Rotor.OutputFrame` and `Rotor.OutputMount` on the rotating flange, or `KitRotor.KitOutputFrame` and `KitRotor.KitOutputMount` on the kit flange. Each sketch label gives the thread size and depth. |
 | Bearings and universal joint cross | The bore of a bearing lies on the Z axis. The arms of the cross lie on the X and Y axes. |
 | Screws and dowel pins | The origin of a screw is under its head, and the shank points towards −Z. A dowel pin starts at the origin and extends towards +Z. |
 | Electronics | The RDK X5 has a `MountFrame` at one of its mounting holes. For the RBE board, see [RBE board fit](#rbe-board-fit). Allow room for connectors, cables and cooling. |
-| Panel fittings | The origin is at a bottom corner. The handle includes the grip profile and two recessed M6 seats on 100 mm centres. The switches and charging socket show overall dimensions only. |
+| Panel fittings | Use `MountFrame` on the outer face of the rear plate. The handle includes the grip profile and two recessed M6 seats on 100 mm centres. |
+
+The switch and socket profiles follow the stepped envelopes in the
+RoboParty display meshes. The barrels use the tap drill diameter through
+the 6 mm plate. Use the [rear plate drawing](../drawings/RB000170_02-drawing.FCStd)
+for the M22×1.5 and M16×1 threads. In the torso, the stop button's
+**Clocking** angle turns its contact block around the panel axis.
+At 18° the block clears the battery by 0.35 mm and the closest M3 screw
+by 0.23 mm in the nominal model. The printed [carrier](../parts/printed/PCB-Carrier.FCStd)
+has a local recess for the retaining key. Set the body's **Tip** to
+`BaseGeometry` to see the released shape before `KeyRelief`.
+Allow for tolerances and wire terminals when adapting this fit.
 
 ## Fasteners
 
@@ -28,11 +45,11 @@ set **Linked Object** to the `Body` of the other size. The head stays
 seated. To generate another size, turn **Thread** off and keep the
 under-head plane at Z = 0.
 
-Some holes have a sharp edge at the screw seat. The M4×8, M4×10, M5×10,
-M5×12, M5×16 and [M6×10](fasteners/SHCS-M6x10.FCStd) bodies end in a
+Some holes have a sharp edge at the screw seat. The M3×20, M4×6, M4×8, M4×10,
+M5×8, M5×10, M5×12, M5×16 and [M6×10](fasteners/SHCS-M6x10.FCStd) bodies end in a
 groove that omits the under-head radius. When designing a new seat, set
-the body tip to the first feature to check the full profile. Allow R0.2
-for M4 and M5 and R0.25 for M6.
+the body tip to the first feature to check the full profile. Allow R0.1
+for M3, R0.2 for M4 and M5 and R0.25 for M6.
 
 The same workbench supplies the ISO 7380-1 M4×8 button head
 (Ø7.6 × 2.2 mm) and ISO 8734 dowels for kit items 82 and 83
@@ -55,6 +72,14 @@ axes and omits the caps and retaining rings.
 
 ## Actuators
 
+The [J10010L drawing](https://github.com/dmBots/DM-J10010L-2EC/blob/8cb9a8878504b0ef120d860c2606ef676dc93e66/drawings/2d/dm-j10010l-2ec-2D%E5%B0%BA%E5%AF%B8%E5%9B%BE.pdf)
+specifies 5 mm of thread on both M4 case faces and on the M5 output.
+The plain bore in the STEP extends beyond the thread. Measure screw
+reach from the mating face. The working assembly uses 4 mm at the waist
+and hip cases, 3.5 mm at the hip outputs and 4.5 mm at the knee outputs.
+These are nominal dimensions for fit checks. Verify thread engagement
+and clamp load for the intended joint before manufacture.
+
 Link the housing (`Body`) and one output flange per drive. The
 [DM-J4340P-2EC](actuators/DM-J4340P-2EC.FCStd) offers two flange bodies.
 
@@ -76,8 +101,20 @@ holes are on an 87.084 × 49.208 mm pattern. The module origin and substrate
 `MountFrame` are at the centre of that pattern on the underside. The
 corresponding datum on the [tray](../parts/printed/PCB-Carrier.FCStd)
 is `BoardFrame`. The tray's own `MountFrame` is on the torso centreline.
+The working mount uses four M3×20 socket screws through the 2.63 mm
+PCB and 14 mm carrier, with ISO 4032 nuts underneath. This removable
+arrangement reserves room for the heads and nuts when designing nearby
+parts. It is a fit option inferred from the through holes.
+
 Edit `Dimensions.CN2X` and `Dimensions.CN2Y` in the substrate to move the
-two XT60 drills and the linked connector together.
+two XT60 drills and the linked connector together. For a variant, replace
+the **Linked Object** of the bare board with the copied substrate's
+`Body`. The connector reads the dimensions through that link.
+
+The XT60 body comes from the mechanical PCB STEP. The mounted version
+uses the straight portion of each slot as an envelope for the compressed
+spring tabs. The package library also holds `XT60Free` with the original
+tabs for checking insertion. The model does not simulate spring force.
 
 ## Designing an RDK X5 mount
 
@@ -115,9 +152,17 @@ For the RDK X5, save a new document and link the top-level `Body` in
 The edge connectors and pin headers can be hidden separately. Allow room
 for mated plugs, cable bends and the cooler in your design.
 
-For either Damiao drive, link the `Body` in the matching `-detail.FCStd`
-to a local copy of the mounting group. Copy the housing link's **Placement**
-and hide the working housing and flange. The detailed drive is rigid.
-Use **Motor** for solid interference checks. The J10010L also includes
-three open shells for visual reference. Restore the working links before
-moving a joint. The [kit flange](#actuators) remains a separate fit option.
+For a Damiao drive, open the matching `-detail.FCStd`. If it contains only
+one rigid `Motor`, move the file aside and rerun the macro. In a local copy
+of the assembly, add two links and hide the working geometry they replace.
+
+| Detail link | Parent and placement to copy |
+| --- | --- |
+| `Housing` | Same group and **Placement** as the working housing link |
+| `Output` | Same group and **Placement** as the working flange link |
+
+The two placements can differ even at the saved joint angle. The importer
+splits the STEP at the flange seat for external clearance checks. The split
+does not describe internal bearings. The J10010L open shells are visual
+references only. For the [kit flange](#actuators) fit, keep `KitRotor`
+visible and omit the supplier `Output`.

@@ -32,8 +32,8 @@ Directional parts open in their neutral orientation. A part used on both
 sides takes one representative pose, usually the right side. Each link
 places it on its own seat. Use the hidden `MountFrame` to locate a part
 or fixture. Its Z axis can follow a bore even when that bore is horizontal.
-For a drive, choose `CaseFrame` or `OutputFrame` according to which side
-of the joint carries the new part.
+For a drive, use `CaseFrame` on the case link. On the moving side, select
+`OutputFrame` or `KitOutputFrame` through the installed flange link.
 
 On a reoriented import, `Body.SourceFrame` maps original points into the
 working part. To replace the source solid, apply this placement once to
@@ -65,7 +65,14 @@ The models do not show threads or tolerances. The
 RoboParty drew. To order a CNC part, use RoboParty's
 [CNC production package](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/02_Manufacturing/CNC_Machining).
 Its drawing gives threads and tolerances, and its BOM gives material and
-finish.
+finish. Use the linked FreeCAD revision and the [catalog](README.md) for
+quantities per robot. In particular, the connector flange is `RB000168_02`.
+
+For mass estimates, CNC bodies with a material specification use FreeCAD's
+standard 6061-T6, 7075-T6 and 1C45 cards at 2700, 2810 and 7800 kg/m³,
+respectively. These cards supply nominal densities. The purchasing grade
+comes from `MaterialSpecification`. The cards do not establish the temper
+or heat treatment of a supplied part.
 
 ## Adapting a part
 
@@ -131,8 +138,9 @@ python3 tools/check_parts.py cad/parts/cnc/RB000160_02.FCStd
 For a part, the check recomputes the model and tests that the result is a
 valid solid. For an assembly, it also tests the links and joint references,
 solves the joints and confirms that no part leaves its saved position. For
-a drawing, it tests the link to the model, the views and that every
-dimension is attached to them, and it reports a `MISSING PROFILE` dimension.
+a drawing, it checks the model link, title fields and projected views.
+It resolves the vertices, edges and profiles used by the dimensions and
+rejects empty sheets or dimensions without a positive measurement.
 It cannot tell whether a dimension is on the edge that you intend.
 Without arguments, it checks the whole library. The script needs
 `freecadcmd` on your `PATH`. The check follows each link to a group
@@ -171,8 +179,9 @@ Then compare the models:
 python tools/check_parts.py --source "$V2" --converted /tmp/roboto-transfer
 ```
 
-The comparison looks only at the **Source geometry** feature of each model,
-so features that you added later do not affect it. For the RBE substrates
+The comparison restores the original axes of **Source geometry** and
+checks the vertices and centre of mass as well as overall dimensions,
+area and volume. Later features do not affect it. For the RBE substrates
 it also compares the hole centres and diameters with the respective STEP
 files. To compare selected models, add their paths to the command.
 
@@ -196,7 +205,7 @@ For comparison with that import, use these mounting references in the
 | Arms | Both arms use the same production links and six sets of six M3×16 screws per arm. The import follows the 14 mm shank in the source file. |
 | Knee | Locate the ten screws from the thigh counterbores. The two stops take M4×14 and the other eight seats take M4×8. |
 | Ankle | Locate each rod by the centres of its two spherical bearings. The centre distances are 180 mm and 110 mm. Check the [output flange](components/README.md#actuators) separately for boss clearance. |
-| Electronics tray | Use the [RBE V2.0 drill and connector pattern](components/README.md#rbe-board-fit) on the [production carrier](parts/printed/PCB-Carrier.FCStd). |
+| Electronics tray | Use the [RBE V2.0 drill and connector pattern](components/README.md#rbe-board-fit) on the [carrier](parts/printed/PCB-Carrier.FCStd) with clearance for the stop button key. |
 
 The working assemblies are maintained directly in FreeCAD. To inspect an
 original SolidWorks assembly, use the same source checkout as for the part
@@ -221,8 +230,10 @@ python tools/import_drawings.py --source "$V2" --opensw "$OPENSW" --check
 
 The comparison covers the sheet size and the title block, the name, scale,
 direction and position of each view, and the value, limits and text of each
-dimension and callout. A drawing fails it at the dimensions of a model that
-you changed. To compare one drawing, add `--part` and its number, for
+dimension and callout. Both the import and comparison take the part
+number, mass and installed quantity from the FreeCAD project. Other
+fields come from the original sheet. To compare one drawing, add
+`--part` and its number, for
 example `--part RB000155_01`.
 
 To rebuild a drawing from its SolidWorks original, for example arm link 4,

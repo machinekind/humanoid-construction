@@ -129,7 +129,24 @@ def compare_shapes(actual, source, name):
             raise ValueError(f"{name}: {bound} differs from the source")
 
 
-def board_cylinders(shape):
+def check_source_frame(actual, source, name):
+    """Detect a reversed part even when its envelope and volume are symmetric."""
+    if source.ShapeType == "Solid" and (actual.Solids[0].CenterOfMass - source.CenterOfMass).Length > 0.005:
+        raise ValueError(f"{name}: centre of mass differs in the source frame")
+
+    def points(shape):
+        return {tuple(round(x, 5) for x in v.Point) for v in shape.Vertexes}
+
+    # Most vertices match exactly after rounding. Keep the same 5 µm tolerance
+    # as the envelope check for points that straddle a rounding boundary.
+    a, b = points(actual), points(source)
+    for left, right in ((a, b), (b, a)):
+        for point in left - right:
+            if not any(math.dist(point, other) <= 0.005 for other in right):
+                raise ValueError(f"{name}: vertex {point} differs in the source frame")
+
+
+def vertical_cylinders(shape):
     """Return each vertical cylinder once, even when STEP splits its wall into two faces."""
     return {(round(s.Center.x, 5), round(s.Center.y, 5), round(s.Radius, 5))
             for face in shape.Faces if isinstance(s := face.Surface, Part.Cylinder)
@@ -138,11 +155,14 @@ def board_cylinders(shape):
 
 def check_rbe_connector(doc):
     links = doc.findObjects("App::Link")
-    substrate = "RBE-Board-design" if hasattr(doc.Assembly, "Source") else "RBE-Board"
-    boards = [o for o in links if getattr(o.LinkedObject, "PartNumber", None) == substrate]
+    original = hasattr(doc.Assembly, "Source")
+    if original:
+        boards = [o for o in links if getattr(o.LinkedObject, "PartNumber", "") == "RBE-Board-design"]
+    else:
+        boards = [o for o in links if o.LinkedObject.Document.getObject("CN2Drill")]
     plugs = [o for o in links if o.LinkedObject.Label.startswith("CONN-TH_XT60PW-M")]
     if len(boards) != 1 or len(plugs) != 1:
-        raise ValueError(f"{doc.Label}: expected {substrate} and one XT60 connector")
+        raise ValueError(f"{doc.Label}: expected one RBE substrate and one XT60 connector")
 
     def placement(link):
         parent = link.getParentGeoFeatureGroup()
@@ -151,9 +171,19 @@ def check_rbe_connector(doc):
     board, plug = boards[0], plugs[0]
     connector = plug.LinkedObject.Shape.copy()
     connector.Placement = placement(board).inverse() * placement(plug) * connector.Placement
-    pins = [(x, y) for x, y, r in board_cylinders(connector) if abs(r - 1.30) < 0.001]
-    holes = [(x, y) for x, y, r in board_cylinders(board.LinkedObject.Shape) if abs(r - 1.45) < 0.001]
-    if substrate == "RBE-Board":
+    pins = [(x, y) for x, y, r in vertical_cylinders(connector) if abs(r - 1.30) < 0.001]
+    holes = [(x, y) for x, y, r in vertical_cylinders(board.LinkedObject.Shape) if abs(r - 1.45) < 0.001]
+    if not original:
+        if not connector.Solids or sum(abs(s.Volume) for s in connector.common(board.LinkedObject.Shape).Solids) > 0.0001:
+            raise ValueError(f"{doc.Label}: expected a solid XT60 clear of the laminate")
+        top = board.LinkedObject.Shape.optimalBoundingBox(False).ZMax
+        if abs(connector.Placement.Base.z - top) > 0.001:
+            raise ValueError(f"{doc.Label}: XT60 is not seated on the PCB")
+        contacts = [face for face in connector.Faces if isinstance(face.Surface, Part.Cylinder)
+                    and abs(face.Surface.Radius - 1.30) < 0.001 and abs(face.Surface.Axis.z) > 0.99999]
+        if not contacts or any(f.BoundBox.ZMin >= top or f.BoundBox.ZMax < top - 0.001 for f in contacts):
+            raise ValueError(f"{doc.Label}: XT60 pins do not enter the PCB")
+        check_rbe_sockets(doc, board, links)
         # Check the footprint in the current design, including edits to the connector location.
         dimensions = board.LinkedObject.Document.Dimensions
         x, y = dimensions.CN2X.Value, dimensions.CN2Y.Value
@@ -162,6 +192,36 @@ def check_rbe_connector(doc):
             raise ValueError(f"{doc.Label}: the drill pattern does not follow CN2")
     if len(pins) != 2 or len(holes) != 2 or any(math.dist(h, p) > 0.005 for h, p in zip(sorted(holes), sorted(pins))):
         raise ValueError(f"{doc.Label}: XT60 pins do not line up with the CN2 holes")
+
+
+def check_rbe_sockets(doc, board, links):
+    """Measure the four USB stakes and the seating planes in substrate coordinates."""
+    pcb = board.LinkedObject.Shape
+    top = pcb.optimalBoundingBox(False).ZMax
+    slots = vertical_cylinders(pcb)
+    offsets = {"USB1": 0, "CN3": 0.05, "U2": 0, "U3": 0, "U5": 0, "U6": 0}
+    for link in links:
+        ref = link.Label.split(" · ")[0]
+        if ref not in offsets:
+            continue
+        pose = board.Placement.inverse() * link.Placement
+        if abs(pose.Base.z - top - offsets.pop(ref)) > 0.001:
+            raise ValueError(f"{doc.Label}: {ref} is not seated on the PCB")
+        if ref == "USB1":
+            # The opening must face the board edge. A half turn can still fit the four slots.
+            if pose.Rotation.multVec(App.Vector(0, 1, 0)).y < 1 - 1e-6:
+                raise ValueError(f"{doc.Label}: USB1 faces into the board")
+            for x in (-4.32, 4.32):
+                for y in (0, -3.8):
+                    tab = pose.multVec(App.Vector(x, y, 0))
+                    for end in (-0.4, 0.4):
+                        if not any(math.dist((tab.x, tab.y + end, 0.35), slot) < 0.005 for slot in slots):
+                            raise ValueError(f"{doc.Label}: missing slot under USB1 tab at {tab}")
+        shape = link.LinkedObject.Shape.transformed(pose.toMatrix())
+        if sum(abs(s.Volume) for s in shape.common(pcb).Solids) > 0.0001:
+            raise ValueError(f"{doc.Label}: {ref} intersects the PCB")
+    if offsets:
+        raise ValueError(f"{doc.Label}: missing board connectors {sorted(offsets)}")
 
 
 def check_import(doc, reference):
@@ -178,10 +238,12 @@ def check_import(doc, reference):
         pairs.append((surfaces, sheets))
     for obj, source in pairs:
         original = in_source_frame(obj.Shape, root)
-        compare_shapes(original, source, f"{doc.Label}.{obj.Name}")
+        name = f"{doc.Label}.{obj.Name}"
+        compare_shapes(original, source, name)
+        check_source_frame(original, source, name)
         # A relocated hole can leave the area, volume and bounding box unchanged.
         if (getattr(obj.getParentGeoFeatureGroup(), "SourceElement", "").startswith("product:Board~")
-                and board_cylinders(original) != board_cylinders(source)):
+                and vertical_cylinders(original) != vertical_cylinders(source)):
             raise ValueError(f"{doc.Label}: PCB hole positions or diameters differ from the source")
 
 
@@ -214,6 +276,8 @@ def check_mount_clearances(assembly, links):
         (("LowHead-",), ("DM-J",)),
         (("Head-Upper",), ("Head-Lower",)),
         (("Carry-Handle-Envelope",), ("SHCS-",)),
+        (("LB22SA2M1-", "LB16A-", "GX16-"),
+         ("RB000170_", "PCB-Carrier", "Battery-", "Nut-", *SCREWS)),
     )
     prefixes = tuple(prefix for pair in interfaces for side in pair for prefix in side)
     parts = []
@@ -244,6 +308,26 @@ def mounting_frame(doc, name):
     if frame is None or frame.TypeId != "App::LocalCoordinateSystem":
         raise ValueError(f"{doc.Label}: missing {name}")
     return frame
+
+
+def check_drive(doc):
+    """A frame and its drill pattern must resolve through the same moving link."""
+    if mounting_frame(doc, "CaseFrame").getParentGeoFeatureGroup() != doc.Body:
+        raise ValueError(f"{doc.Label}: CaseFrame is not on the housing")
+    for prefix in ("", "Kit") if doc.getObject("KitRotor") else ("",):
+        body = doc.getObject(prefix + "Rotor")
+        frame = mounting_frame(doc, prefix + "OutputFrame")
+        sketch = doc.getObject(prefix + "OutputMount")
+        if not body or not sketch or any(o.getParentGeoFeatureGroup() != body for o in (frame, sketch)):
+            raise ValueError(f"{doc.Label}: {prefix} output references must belong to the flange")
+        if not frame.Placement.isIdentity() or not sketch.Placement.isSame(frame.Placement, 1e-6):
+            raise ValueError(f"{doc.Label}: {body.Label} output datum is off the mounting face")
+        holes = vertical_cylinders(body.Shape)
+        markers = {(round(c.Center.x, 5), round(c.Center.y, 5), round(c.Radius, 5))
+                   for c in sketch.Geometry if isinstance(c, Part.Circle)}
+        expected = 6 if doc.getObject("KitRotor") else 9
+        if len(markers) != expected or not markers.issubset(holes):
+            raise ValueError(f"{doc.Label}: {sketch.Name} does not match the output bores")
 
 
 def check_neutral_axes(robot):
@@ -277,6 +361,82 @@ def check_neutral_axes(robot):
             raise ValueError(f"{leg.Label}: expected toes along +X and the sole on Z = 0 at zero joint angles")
 
 
+def installed_links(group, origin):
+    """Include screws and flanges across the boundaries of linked limb documents."""
+    for member in group.Group:
+        if member.TypeId == "App::Part":
+            yield from installed_links(member, origin * member.Placement)
+        elif member.TypeId == "App::Link":
+            target = member.LinkedObject
+            placement = origin * member.Placement
+            if target.TypeId == "Assembly::AssemblyObject":
+                yield from installed_links(target, placement)
+            else:
+                yield member, placement
+
+
+def check_thread_depth(assembly):
+    """The J10010L drawing specifies 5 mm of thread in the deeper pilot bores."""
+    taps, screws = [], []
+    z = App.Vector(0, 0, 1)
+    for link, pose in installed_links(assembly, assembly.Placement):
+        body = link.LinkedObject
+        number = getattr(body, "PartNumber", "")
+        if number.startswith(SCREWS):
+            screws.append((link, pose.Base, pose.Rotation.multVec(z), -body.Shape.BoundBox.ZMin))
+        elif number == "DM-J10010L-2EC" or (
+            body.Name == "Rotor" and body.Document.Body.PartNumber == "DM-J10010L-2EC"
+        ):
+            doc = body.Document
+            patterns = (doc.OutputMount,) if body.Name == "Rotor" else (doc.CaseFront, doc.CaseRear)
+            for sketch in patterns:
+                face = pose * sketch.Placement
+                outward = face.Rotation.multVec(-z if sketch == doc.CaseRear else z)
+                taps.extend((face.multVec(circle.Center), outward) for circle in sketch.Geometry)
+    for link, head, axis, length in screws:
+        for mouth, normal in taps:
+            gap = head - mouth
+            if gap.Length > length or axis.dot(normal) < 1 - 1e-6 or axis.cross(gap).Length > 0.005:
+                continue
+            reach = length - gap.dot(axis)
+            if reach > 5.001:
+                raise ValueError(f"{link.Document.Label}: {link.Label} reaches {reach:.3f} mm into a 5 mm thread")
+
+
+def check_board_mount(carrier):
+    links = [o for o in carrier.Group if o.TypeId == "App::Link"]
+    tray = next((o for o in links if o.LinkedObject.Document.getObject("BoardFrame")), None)
+    module = next((o for o in links if o.LinkedObject.TypeId == "Assembly::AssemblyObject"), None)
+    if not tray or not module:
+        raise ValueError(f"{carrier.Label}: missing tray or board module")
+    frame = tray.Placement * tray.LinkedObject.Document.BoardFrame.Placement
+    if not frame.isSame(module.Placement, 1e-5):
+        raise ValueError(f"{carrier.Label}: RBE module is off the tray datum")
+    board = module.LinkedObject.Document.Component
+    pcb = board.LinkedObject.Shape
+    plane = board.getParentGeoFeatureGroup().Placement * board.Placement
+    holes = [plane.multVec(App.Vector(x, y, 0)) for x, y, radius in vertical_cylinders(pcb)
+             if abs(radius - 1.55) < 0.001]
+    if len(holes) != 4:
+        raise ValueError(f"{carrier.Label}: expected four RBE mounting holes")
+    relative = frame.inverse() * tray.Placement
+    base = tray.LinkedObject.Shape.transformed(relative.toMatrix())
+    bores = [f for f in base.Faces if isinstance(c := f.Surface, Part.Cylinder)
+             and abs(c.Radius - 1.6) < 0.001 and abs(c.Axis.z) > 0.99999]
+    top = pcb.optimalBoundingBox(False).ZMax
+    for hole in holes:
+        bottoms = [f.BoundBox.ZMin for f in bores
+                   if math.dist((hole.x, hole.y), (f.Surface.Center.x, f.Surface.Center.y)) < 0.005]
+        if not bottoms:
+            raise ValueError(f"{carrier.Label}: no tray bore at {hole}")
+        for prefix, z, direction in (("SHCS-M3x", top, 1), ("Nut-M3", min(bottoms), -1)):
+            seats = [frame.inverse() * o.Placement for o in links
+                     if getattr(o.LinkedObject, "PartNumber", "").startswith(prefix)]
+            if not any((p.Base - hole - App.Vector(0, 0, z)).Length < 0.005
+                       and p.Rotation.multVec(App.Vector(0, 0, 1)).z * direction > 0.99999 for p in seats):
+                raise ValueError(f"{carrier.Label}: missing {prefix} seat at {hole}")
+
+
 def check_mounts(assembly, links):
     """Check the moving groups and the installed fasteners in a native assembly."""
     members = [o for o in assembly.Group if o.TypeId in ("App::Part", "App::Link", "Assembly::AssemblyLink")]
@@ -291,6 +451,9 @@ def check_mounts(assembly, links):
         raise ValueError(f"{assembly.Label}: {frame.Name} must stay at the grounded assembly origin")
     if robot:
         check_neutral_axes(doc)
+        check_thread_depth(assembly)
+    if doc.getObject("CarrierMount"):
+        check_board_mount(doc.Carrier)
     for member in members:
         if not assembly.isPartConnected(member):
             raise ValueError(f"{assembly.Label}: no path to ground for {member.Label}")
@@ -305,11 +468,27 @@ def check_mounts(assembly, links):
         number = getattr(link.LinkedObject, "PartNumber", "")
         if not number.startswith(SCREWS):
             continue
+        if not hasattr(link, "Seat") or not any(
+            path == "LinkPlacement" and "Seat" in expression for path, expression in link.ExpressionEngine
+        ):
+            raise ValueError(f"{assembly.Label}: {link.Label} does not follow its mounting part")
         # A screw's local origin is the centre of its under-head bearing face.
         seat = tuple(round(v, 4) for v in parent.getGlobalPlacement().multVec(link.Placement.Base))
         if seat in seats:
             raise ValueError(f"{assembly.Label}: {link.Label} and {seats[seat]} share a screw seat")
         seats[seat] = link.Label
+
+
+def check_ball_seat(group, centre, joint, member):
+    """Measure the spherical surfaces in the group's own coordinates."""
+    for link in group.Group:
+        if (link.TypeId != "App::Link" or link.LinkedObject.Name != member
+                or not link.LinkedObject.Document.getObject("BallSeat")):
+            continue
+        if any(isinstance(s := face.Surface, Part.Sphere) and (s.Center - centre).Length < 1e-5
+               for face in link.Shape.Faces):
+            return
+    raise ValueError(f"{joint.Label}: no bearing surface at the joint centre in {group.Label}")
 
 
 def check_joint_frames(joints):
@@ -322,6 +501,11 @@ def check_joint_frames(joints):
         gap = (left.Base - right.Base).Length
         if gap > 1e-5:
             raise ValueError(f"{joint.Label}: joint centres differ by {gap:.6g} mm")
+        if joint.JointType == "Ball" and joint.Name in {
+            "LongUpperBall", "LongLowerBall", "ShortUpperBall", "ShortLowerBall",
+        }:
+            check_ball_seat(joint.Reference1[0], joint.Placement1.Base, joint, "Ball")
+            check_ball_seat(joint.Reference2[0], joint.Placement2.Base, joint, "Body")
         if joint.JointType == "Revolute":
             axis = App.Vector(0, 0, 1)
             if (left.Rotation.multVec(axis) - right.Rotation.multVec(axis)).Length > 1e-5:
@@ -407,9 +591,10 @@ def check_document(path, reference=None):
             raise ValueError(f"{path}: no solid part")
         for obj in roots:
             if hasattr(obj, "PartNumber"):
-                names = ("CaseFrame", "OutputFrame") if obj.PartNumber.startswith("DM-J") else ("MountFrame",)
-                for name in names:
-                    mounting_frame(doc, name)
+                if obj.PartNumber.startswith("DM-J"):
+                    check_drive(doc)
+                else:
+                    mounting_frame(doc, "MountFrame")
             shape = obj.Shape
             if (shape.isNull() or not shape.isValid() or not shape.Solids
                     or any(s.Volume <= 0 for s in shape.Solids)):

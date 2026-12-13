@@ -63,7 +63,10 @@ see its origin. In the complete robot, `FloorFrame` marks the ground datum.
    and change the **Linked Object** of the intended occurrence.
 2. Put a fixed attachment in the **Part** group that carries it. Use the
    link’s **Seat** offset where present, or **Placement** for an independent
-   link. A motor case and its output flange belong to different groups.
+   link. Each screw follows its host through `LinkPlacement = Component.Placement * Seat`.
+   Use the actual host's internal name in the expression. Adjust **Seat**
+   in the host's local axes when a hole moves within the part. A motor
+   case and its output flange belong to different groups.
 3. For a moving attachment, create a separate group and connect it with
    a joint. The joint offsets locate the axis in each group’s frame.
    On a joint driven by **Joint angles**, edit **Neutral Frame** to change
@@ -72,3 +75,9 @@ see its origin. In the complete robot, `FloorFrame` marks the ground datum.
 Use the [mounting references](../components/README.md) when designing
 around a purchased part. The solver enforces joint geometry. Inspect
 clearances separately, including the space for cables and tools.
+
+On the hip plates, `PositiveYFrame` and `NegativeYFrame` refer to the
+plate's own axes. Use `LeftHip` and `RightHip` in the robot to identify
+the installed sides. The ankle rods have `MountFrame` and `OppositeFrame`
+at the two bearing centres. Use the leg's upper and lower ball joints
+to identify the lever and foot ends. The short rod is reversed on the left.
