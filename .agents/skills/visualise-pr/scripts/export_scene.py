@@ -52,6 +52,8 @@ def main(words):
                 vertices=numpy.array(vertices, "float32"),
                 triangles=numpy.array(triangles, "int32"),
                 colours=numpy.array(rgb, "uint8"),
+                volume=local.Volume,  # mm³, exact, for comparing versions
+                area=local.Area,
             )
             meshed.add(key)
         matrix = shape.Placement.toMatrix()
