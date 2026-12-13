@@ -46,8 +46,9 @@ def parse_arguments():
     parser.add_argument("--centre", metavar="X,Y,Z", help="point shown at the image centre, in mm")
     parser.add_argument("--scale", type=float, metavar="PX_PER_MM", help="fixed scale; fitted to the image if omitted")
     parser.add_argument("--size", default="1600x1200", metavar="WxH", help="image size in pixels")
-    parser.add_argument("--tint", action="append", default=[], metavar="REGEX=#RRGGBB",
-                        help="outline matching solids and wash them with a colour; repeatable")
+    parser.add_argument("--outline", action="append", default=[], metavar="REGEX=#RRGGBB[@PERCENT]",
+                        help="outline matching solids in a colour and keep their own colours; "
+                             "@PERCENT also washes them with it at that opacity; repeatable")
     parser.add_argument("--occlusion", type=int, default=16, metavar="RAYS", help="shadow rays per sample, 0 to disable")
     parser.add_argument("--supersample", type=int, default=2, metavar="N", help="N x N samples per pixel")
     return parser.parse_args()
@@ -182,10 +183,11 @@ def render(arguments):
     image = Image.fromarray(np.concatenate([colour, alpha], axis=2).round().astype("uint8"), "RGBA")
     owner = owner.reshape(height, samples, width, samples)[:, 0, :, 0]
 
-    for tint in arguments.tint:
-        pattern, _, colour_code = tint.rpartition("=")
+    for outline in arguments.outline:
+        pattern, _, colour_code = outline.rpartition("=")
+        colour_code, _, percent = colour_code.partition("@")
         selected = np.array([matches(pattern, i) for i in instances] + [False])[owner]
-        image = wash(image, selected, colour_code)
+        image = mark(image, selected, colour_code, float(percent or 0) / 100)
 
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
     image.save(arguments.output)
@@ -211,12 +213,12 @@ def openness(scene, points, normal, rays):
     return clear / rays
 
 
-def wash(image, selected, colour_code):
-    """Tint the selected pixels and draw an outline around them."""
+def mark(image, selected, colour_code, wash):
+    """Draw an outline around the selected pixels and wash them at the given opacity."""
     rgb = tuple(int(colour_code.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4))
     flat = Image.new("RGBA", image.size, (*rgb, 255))
     inside = Image.fromarray(selected.astype("uint8") * 255)
-    image = Image.composite(flat, image, inside.point(lambda value: value * 0.3))
+    image = Image.composite(flat, image, inside.point(lambda value: value * wash))
     width = max(3, round(min(image.size) / 400) * 2 + 1)
     grown = np.array(inside.filter(ImageFilter.MaxFilter(width))) > 0
     outline = Image.fromarray((grown & ~selected).astype("uint8") * 255).filter(ImageFilter.GaussianBlur(0.6))
