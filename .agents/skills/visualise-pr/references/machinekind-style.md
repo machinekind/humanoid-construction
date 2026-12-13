@@ -1,0 +1,86 @@
+# Machinekind dark style
+
+Pair a tall, condensed white headline with the illustration on an
+uninterrupted ink background (`#0d0f10`). Set the headline flush left
+and finish it with a soft red full stop (`#d86a6a`).
+Leave generous space between the words and the geometry.
+
+State the engineering result in plain English. For a clearance fix, pair
+**THE SHAFT CLEARS THE COVER.** with a section showing the measured gap
+at the closest point. Explain which edit created the gap. Omit hype
+and exclamation marks. Leave commit hashes, branch names, PR numbers and
+file paths to the accompanying text.
+
+## Compose around the change
+
+- **Local detail.** Crop to the feature and its mating part. Anchor a
+  compact title near the lower left. Add a locator only if needed.
+- **Wide panel.** Centre the left text block vertically opposite a large
+  view on the right. Align the headline and optional supporting line.
+- **Several locations.** Use the assembly as a map. Key numbered leaders
+  to matching detail headings. Give the comparisons room first, then
+  size the overview and title around them.
+- **Series.** Make each file stand on its own. Keep the views,
+  measurements, key and open questions of one comparison together.
+  Split crowded views across images before shrinking labels. Repeat
+  margins, type sizes and annotation styles across the series.
+
+Size the canvas to the change. When in doubt, keep it minimal. Scale from
+128 px margins and 44 px gaps between text blocks at 1920 × 1080, or
+88 px margins on a 1080 px square. Separate groups with whitespace or
+white rules at 20% opacity, 1 px thick at display size. Use square
+corners. Avoid boxed cards, shadows, glows and decorative icons.
+
+## Type on ink
+
+Use these proportions as a starting point at 1920 × 1080 before export.
+Line height is relative to font size. Tracking is in em.
+
+| Role | Face and weight | Size | Line height | Tracking | White opacity |
+| --- | --- | --- | --- | --- | --- |
+| Uppercase headline | Big Shoulders Display 500 | 168 px | 0.86 | 0.012 | 100% |
+| Supporting sentence | IBM Plex Sans 400 | 36 px | 1.42 | −0.01 | 82% |
+| Uppercase label above title | IBM Plex Mono 500 | 22 px | 1.3 | 0.20 | 82% |
+| Measurements and IDs | IBM Plex Mono 500 | 21 px | 1.3 | 0.04 | 82% |
+| Secondary technical notes | IBM Plex Mono 400 | 21 px | 1.3 | 0.14 | 55% |
+
+Break longer headlines at a phrase boundary. Use 116–132 px and a line
+height of at least 0.96 for wrapped capitals. When a subsystem or part
+name helps locate the change, put it above the title after a thin rule
+(76 px plus a 24 px gap). Omit captions and footers that add no information.
+
+Use IBM Plex Sans 500 in sentence case for small headings and labels
+at 82% white. Use tabular numerals and preserve unit case. Big Shoulders
+Display may appear as Big Shoulders Display Thin, weight Medium. Fall
+back to Oswald or Arial Narrow for titles, system sans for prose and
+system monospace for data.
+
+## Draw attention to the engineering
+
+Light the model so edges, recesses and mating faces remain distinct.
+Use functional colours to distinguish revisions, groups of parts,
+clearances or interference. Give each colour one meaning and label it
+directly or in a key. Place labels in open space with fine leaders
+ending on the feature. On overlays, label the dashed original and solid
+replacement directly.
+
+Use labelled outlines or translucent highlights over the original
+colours to pick out affected instances. Carry the same key from the
+locator to the section so the reviewer can follow each part.
+
+For a photo that serves as evidence, show the actual assembly under
+review in its true colours. For a decorative machine photo, convert to
+greyscale, multiply by brand red (`#bd3e3e`) and darken the lower edge
+beneath text. Keep this darker red off small text on ink. Avoid stock
+imagery.
+
+## Optional signature
+
+Use supplied official artwork only. Place the white symbol or horizontal
+lockup at the upper left, at least 32 px or 140 px wide respectively
+at display size. Leave one sixth of the symbol width clear around the
+complete logo. Never redraw, typeset, recolour or distort it.
+
+In unused space, an oversized brand-red symbol may enter from the right,
+cropped by the frame at 15% opacity. Omit it if it competes with the
+drawing. The composition should read as Machinekind without a logo.
