@@ -50,9 +50,16 @@ disagree, show which reference the PR follows and how the design changes.
 
 Use the PR's actual base. Exclude changes inherited from earlier PRs.
 
+A single panel suits a focused change that a reviewer can take in at a
+glance. For a large change, deliver a series of separate PNG files.
+Group the changes by subsystem or review question before laying out the
+views. Keep related changes on one panel and give unrelated topics their
+own. When in doubt, choose the smaller panel and the shorter series.
+
 Lead with the change most likely to affect a design decision. Show one
-representative example of repeated fixes. Leave housekeeping and purely
-textual changes in the PR description.
+representative example of repeated fixes and say how many places it
+covers. Leave housekeeping and purely textual changes in the PR
+description.
 
 ## Match the view to the change
 
@@ -99,9 +106,13 @@ file paths to the accompanying text.
   compact title near the lower left. Add a locator only if needed.
 - **Wide panel.** Centre the left text block vertically opposite a large
   view on the right. Align the headline and optional supporting line.
-- **Series.** Keep each comparison together. Split independent or crowded
-  views across images before shrinking labels. Repeat margins, type
-  sizes and annotation styles throughout.
+- **Several locations.** Use the assembly as a map. Key numbered leaders
+  to matching detail headings. Give the comparisons room first, then
+  size the overview and title around them.
+- **Series.** Make each file stand on its own. Keep the views,
+  measurements, key and open questions of one comparison together.
+  Split crowded views across images before shrinking labels. Repeat
+  margins, type sizes and annotation styles across the series.
 
 Size the canvas to the change. When in doubt, keep it minimal. Scale from
 128 px margins and 44 px gaps between text blocks at 1920 × 1080, or
@@ -177,4 +188,6 @@ decisive difference? Revise any view that fails this test.
 
 Export opaque PNGs at 2× outside the repository. Check leader endpoints
 and colour fidelity. At a glance, the headline and changed feature
-should stand out even with the logo hidden. Return links to the files.
+should stand out even with the logo hidden. Check that the set covers
+every significant change. For a series, use numbered, descriptive
+filenames and return a separate link to each PNG in reading order.
