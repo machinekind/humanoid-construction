@@ -5,8 +5,9 @@ description: Show a reviewing engineer what a pull request or project change doe
 
 # Visualise a pull request
 
-A pull request illustration lets engineers see what changed from the
-base branch without opening the model.
+A pull request illustration makes the review easier: engineers see
+what changed from the base branch without opening the model. It is a
+working document for the reviewer. It does not promote the change.
 
 A panel has two goals, in this order:
 
