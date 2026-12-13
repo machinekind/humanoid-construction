@@ -1,0 +1,144 @@
+---
+name: visualise-pr
+description: Show a reviewing engineer what a pull request or project change does, in Machinekind's dark style. Use for engineering review panels, CAD comparisons and visual updates for publication.
+---
+
+# Visualise a pull request
+
+A pull request illustration makes the review easier: engineers see
+what changed from the base branch without opening the model. It is a
+working document for the reviewer. It does not promote the change.
+
+A panel has two goals, in this order:
+
+1. **Tell the reviewing engineer correctly and clearly what the pull
+   request changed.** Take every view, label and number from the two
+   versions of the design, so the reviewer can check it. Show only what
+   the reviewer needs in order to judge the change. A glance at the
+   panel should be enough to understand it.
+2. **Be beautiful.** Compose the panel with care in Machinekind's dark
+   style.
+
+Both goals matter. Where they pull apart, the first one wins. Keep the
+change easy to see and adapt the style around it.
+
+## Pair the panel with the pull request text
+
+Reviewers read a panel together with the PR description or comment it
+is posted in. Plan the two as one message. Assume the text will be there
+unless the developer says otherwise.
+
+- **The panel** shows what has to be seen: where the change is, the
+  previous and proposed states and the effect on fit, motion or editing.
+- **The text** holds what a reviewer may want to copy or look up: commit
+  hashes, branch names, file paths, part numbers, long lists of parts,
+  commands and links.
+
+On the panel, name a part by what it is, such as "motor cover". Give
+its number in the text, beside the same name.
+
+Write the text before you compose a panel. Save it as `pr-text.md`
+beside the panels and return it in your reply for the developer to post.
+
+Write it as the description of the pull request: impersonal and in the
+present tense, as in "The cover clears the shaft by 0.4 mm". Never use
+the first person. Describe the design and leave out how you examined
+it. Mention a check only if the reviewer has to repeat it, and then
+give the command or the step.
+
+Let the length follow the pull request. Say each thing the reviewer has
+to judge once, in as few words as make it clear, and give a large pull
+request the room it needs. Cut what would not change the reviewer's
+decision: restatements, praise for the work and counts that only show
+how much was checked.
+
+## Explain each change
+
+Read the diff alongside the PR description. Compare the two versions of
+each changed model as well, because the diff of a model file does not
+show what moved. List every change you find.
+
+Write the text from that list before choosing views. Lead with the
+changes that the reviewer has to judge: those that affect fit, motion,
+the build or what gets ordered. For each one, name the affected part
+and say what the PR changes. When a change is made to many parts, say
+how many and which they are, even where a panel shows only one of
+them. Add the previous state and the reason where the reviewer needs
+them. Sum up routine changes briefly. Check
+each statement and number against the two versions first.
+
+Then illustrate the text. Each panel or section shows one of its
+statements, in the same order and with the same names for parts and
+states. A statement that needs no picture stays in the text alone. If a
+view shows something the text does not say, add it to the text or
+remove the view.
+
+Let the views carry the explanation. Label the previous and proposed
+states and put comparable measurements on the drawing. Keep the words
+on a panel few: a headline that states the result, a short explanation
+under it and a caption on each view are usually enough. The explanation
+says in plain words what the picture shows and what the PR changed
+there. Write captions and labels as ordinary phrases, without middle
+dots between fragments. Say what still needs verification. Add a second
+heading only
+where a panel shows two separate things, and do not phrase a heading as
+a question. When sources disagree, show which reference the PR follows
+and how the design changes.
+
+## Choose what matters
+
+Use the PR's actual base. Exclude changes inherited from earlier PRs.
+`scripts/revisions.sh <base> <head> <dir>` checks out both versions side
+by side, with the base at the commit where the PR branched off.
+
+Work in two stages.
+
+1. **Choose the topics before creating any graphics.** Use the current
+   diff, the two versions of the design and the PR text to list the
+   questions a reviewer needs a picture to answer. For each question,
+   identify what the reviewer must see. Do not start with a preset
+   topic list or panel count, including those from an earlier PR.
+2. **Create the panels and review them together.** Group related
+   questions on one panel when the answers are clear at a glance.
+   Give unrelated topics their own panels. As you work, drop any panel
+   that adds nothing beyond the text or the other panels. Add panels
+   wherever a review question still lacks a clear visual answer.
+
+Check the whole set against the questions before numbering the panels.
+For a series, deliver each panel as a separate PNG.
+
+When the changes sit in several places on one assembly, mark them on an
+overview with numbered markers. Use the same numbers in the headings of
+the details.
+
+Lead with the change most likely to affect a design decision. Show one
+representative example of a change repeated on many parts. Say on the
+panel that it is an example and how many parts the change covers.
+Keep distinct problems visible even when they affect the same part.
+Leave housekeeping and purely textual changes in the PR description.
+
+For a fix, look for the original symptom in the linked issue, review
+notes or failing check. Trace the requirement to the relevant drawing,
+build step, supplier model or test. Distinguish a disagreement between
+sources from the change made by the PR.
+
+What would an engineer inspect, measure or move to decide whether the
+change works? Repeat that check under the same conditions on both
+versions. Show the result against the requirement, with units and any
+remaining error. If a check is still open, say what decision depends on it.
+
+## Deliver
+
+Verify geometry, measurements and behaviour against the models. Label
+schematics.
+
+Then read the views and labels without the explanations. Can a reviewer
+point to the affected feature, tell the two states apart and see the
+decisive difference? Revise any view that fails this test.
+
+Check leader endpoints and colour fidelity. At a glance, the headline
+and changed feature should stand out even with the logo hidden. Check
+that the set shows every statement of the text that needs a picture,
+and nothing that the text leaves out. For a series, use
+numbered, descriptive filenames and return a separate link to each PNG
+in reading order.
