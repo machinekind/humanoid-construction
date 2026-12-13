@@ -95,6 +95,9 @@ arguments to see its options.
   scene from a chosen direction and can outline selected parts in a
   colour. It reports the scale, centre and pixel position of each part.
   Reuse the scale and centre for the other version to match the views.
+- `freecadcmd scripts/section.py --pass <document> <out.svg> point=X,Y,Z
+  normal=X,Y,Z` cuts a section in millimetres. It hatches the area
+  where two solids overlap and prints the volume they share.
 
 If the critical difference is hidden or too small to see in context,
 add a close-up, section or diagram beside the model. Put measurements
