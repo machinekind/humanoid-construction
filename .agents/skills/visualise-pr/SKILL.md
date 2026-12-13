@@ -124,7 +124,12 @@ arguments to see its options.
 
 If the critical difference is hidden or too small to see in context,
 add a close-up, section or diagram beside the model. Put measurements
-on the features they describe. Explain the consequence in the caption.
+on the features they describe: draw a gap or an offset as a dimension
+line between the two faces, with its value. Explain the consequence in
+the caption.
+
+Crop each view to the feature and the parts that locate it. Give a view
+the space that its information needs, and set small views side by side.
 
 - **Fit.** Match viewpoint, scale and mounting datum. Section hidden
   interfaces. Hatch only confirmed intersections or dimension the gap.
