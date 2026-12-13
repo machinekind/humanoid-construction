@@ -19,6 +19,12 @@
   --reference: #fac17f;
   --overlap: repeating-linear-gradient(45deg, #ffb3a5 0 2px, #b13f3c 2px 6px);
 
+  /* Mating parts in a section: pass the same pairs to section.py as fill=. */
+  --mate-a: #537a84;
+  --mate-a-edge: #acd6df;
+  --mate-b: #52616b;
+  --mate-b-edge: #b9cfda;
+
   --display: "Big Shoulders Display", "Big Shoulders Display Thin", "Oswald", "Arial Narrow", sans-serif;
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -260,28 +266,49 @@ h2 {
   color: var(--dim);
 }
 
+/* The swatch takes --swatch and, for a section material, --edge. Set
+   --swatch in a style attribute to show the saved colour of a component. */
 .key li::before {
   content: "";
   display: inline-block;
+  box-sizing: border-box;
   width: 10px;
   height: 10px;
   margin-right: 8px;
+  border: 1px solid var(--edge, transparent);
+  background: var(--swatch) border-box;
 }
 
-.key .previous::before {
-  background: var(--previous);
+.key .previous {
+  --swatch: var(--previous);
 }
 
-.key .revised::before {
-  background: var(--revised);
+.key .revised {
+  --swatch: var(--revised);
 }
 
-.key .reference::before {
-  background: var(--reference);
+.key .reference {
+  --swatch: var(--reference);
 }
 
-.key .overlap::before {
-  background: var(--overlap);
+.key .overlap {
+  --swatch: var(--overlap);
+}
+
+.key .mate-a {
+  --swatch: var(--mate-a);
+  --edge: var(--mate-a-edge);
+}
+
+.key .mate-b {
+  --swatch: var(--mate-b);
+  --edge: var(--mate-b-edge);
+}
+
+/* A part marked by its outline alone. */
+.key .outlined::before {
+  border-color: var(--swatch);
+  background: none;
 }
 
 table {
