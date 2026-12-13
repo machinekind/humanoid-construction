@@ -86,6 +86,12 @@ Preserve the original colours, materials and markings of components in
 renders and photographs. Carry part, instance and face colours through
 CAD export and check the result against the source model.
 
+For FreeCAD models, these scripts produce the views. Run one without
+arguments to see its options.
+
+- `freecadcmd scripts/export_scene.py --pass <document> <scene-dir>`
+  exports the visible solids with their linked parts and saved colours.
+
 If the critical difference is hidden or too small to see in context,
 add a close-up, section or diagram beside the model. Put measurements
 on the features they describe. Explain the consequence in the caption.
