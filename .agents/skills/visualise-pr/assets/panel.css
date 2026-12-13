@@ -139,10 +139,12 @@ h2 {
 /* ---------- A view with leaders and labels ----------
    Set --w and --h on .view to the size of its image in the units of the
    coordinates you place labels with: pixels of a render, or millimetres of a
-   section together with --x0 and --y0 from its view box. */
+   section together with --x0 and --y0 from its view box. A view grows no
+   taller than --tallest; crop a tall view to the feature or raise the limit. */
 .view {
   position: relative;
-  margin-top: 8px;
+  width: min(100%, var(--tallest, 440px) * var(--w) / var(--h));
+  margin: 8px auto 0;
 }
 
 .view img {
