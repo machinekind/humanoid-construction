@@ -6,8 +6,7 @@ description: Show a reviewing engineer what a pull request or project change doe
 # Visualise a pull request
 
 A pull request illustration lets engineers see what changed from the
-base branch without opening the model. It complements the PR description
-by showing the effect on fit, motion or editing.
+base branch without opening the model.
 
 A panel has two goals, in this order:
 
@@ -19,6 +18,21 @@ A panel has two goals, in this order:
 
 Both goals matter. Where they pull apart, the first one wins. Keep the
 change easy to see and adapt the style around it.
+
+## Pair the panel with the pull request text
+
+Reviewers read a panel together with the PR description or comment it
+is posted in. Plan the two as one message. Assume the text will be there
+unless the developer says otherwise.
+
+- **The panel** shows what has to be seen: where the change is, the
+  previous and proposed states and the effect on fit, motion or editing.
+- **The text** holds what a reviewer may want to copy or look up: commit
+  hashes, branch names, file paths, long lists of parts, commands and
+  links.
+
+Draft the text along with the panel. Return it in your reply for the
+developer to post.
 
 ## Choose what matters
 
@@ -59,8 +73,9 @@ Leave generous space between the words and the geometry.
 
 State the engineering result in plain English. For a clearance fix, pair
 **THE SHAFT CLEARS THE COVER.** with a section showing the measured gap
-at the closest point. Let the drawing carry the explanation. Omit hype,
-exclamation marks, commit hashes, branch names, PR numbers and file paths.
+at the closest point. Let the drawing carry the explanation. Omit hype
+and exclamation marks. Leave commit hashes, branch names, PR numbers and
+file paths to the accompanying text.
 
 ### Compose around the change
 
