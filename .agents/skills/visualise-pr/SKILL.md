@@ -84,18 +84,37 @@ Preserve the original colours, materials and markings of components in
 renders and photographs. Carry part, instance and face colours through
 CAD export and check the result against the source model.
 
+If the critical difference is hidden or too small to see in context,
+add a close-up, section or diagram beside the model. Put measurements
+on the features they describe. Explain the consequence in the caption.
+
 - **Fit.** Match viewpoint, scale and mounting datum. Section hidden
   interfaces. Hatch only confirmed intersections or dimension the gap.
+  Compare an offset with the clearance available for it. If only some
+  of several similar interfaces clash, show a clear one alongside and
+  give the overlap for each affected one.
+- **Alignment and profiles.** Overlay centres, axes or outlines in a
+  common frame. Name the datum and dimension the difference. Label the
+  source and revision of each outline.
 - **Orientation.** Show axes against a fixed reference. For a change to
   the opening view, show each saved viewpoint and label the camera change.
+- **Constraints.** Mark the grounded part, highlight the groups with no
+  path to it and show where the connection changes. Say how many links
+  are affected out of the total checked.
 - **Motion and editing.** Apply the same edit to both models and show
   which parts follow. Use a dependency diagram for relationships hidden
-  in the resting pose.
+  in the resting pose. For a drawing dimension, mark the edge it measures
+  and show whether the value follows an edit to that edge.
 - **Components.** Use a close-up or exploded view to expose mating faces.
-  Distinguish simplified models from supplier geometry. Show unmounted
-  references separately from installed parts.
-- **Quantities.** Compare counts from the two assembly trees. Count
-  installed occurrences separately from spare or reference parts.
+  Distinguish simplified models from supplier geometry. If an envelope
+  appears to clash, check the same section with the supplier part when
+  available. Show unmounted references separately from installed parts.
+- **Quantities.** Compare installed occurrences by part ID in the two
+  assembly trees. Where relevant, line up the counts from drawings,
+  parts lists and kits for each part. State what each count covers.
+  Separate spares and references from installed parts. Distinguish
+  missing entries from zero. Mark missing and duplicated parts on the
+  model itself.
 
 ## Machinekind dark style
 
