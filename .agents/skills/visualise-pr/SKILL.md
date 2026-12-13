@@ -58,14 +58,27 @@ own. When in doubt, choose the smaller panel and the shorter series.
 
 Lead with the change most likely to affect a design decision. Show one
 representative example of repeated fixes and say how many places it
-covers. Leave housekeeping and purely textual changes in the PR
+covers. Keep distinct problems visible even when they affect the same
+part. Leave housekeeping and purely textual changes in the PR
 description.
+
+For a fix, look for the original symptom in the linked issue, review
+notes or failing check. Trace the requirement to the relevant drawing,
+build step, supplier model or test. Distinguish a disagreement between
+sources from the change made by the PR.
+
+What would an engineer inspect, measure or move to decide whether the
+change works? Repeat that check under the same conditions on both
+versions. Show the result against the requirement, with units and any
+remaining error. If a check is still open, say what decision depends on it.
 
 ## Match the view to the change
 
 Use the actual design data from each version. For CAD, render the geometry
-with its matching linked parts. Use temporary copies for edits. A single
-annotated view can explain the result. Pair or overlay views when useful.
+with its matching linked parts. Use temporary copies for edits. Label
+an edit made to demonstrate a behaviour as a test, apart from the changes
+in the PR. A single annotated view can explain the result. Pair or
+overlay views when useful.
 
 Preserve the original colours, materials and markings of components in
 renders and photographs. Carry part, instance and face colours through
