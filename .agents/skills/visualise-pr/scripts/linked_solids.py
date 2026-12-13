@@ -51,6 +51,8 @@ def saved_colours(source):
 def solids(document_path):
     """Yield (labels, source object, placed shape) for every visible solid.
 
+    Models built from surfaces alone are included.
+
     labels names the instance by the labels on its way down the tree, joined
     with "/". source is the object in the part's own document.
     """
@@ -68,7 +70,8 @@ def solids(document_path):
                 pending += [path + name for name in source.getSubObjects()]
             elif source.isDerivedFrom("Part::Feature"):
                 shape = Part.getShape(top, path, needSubElement=False)
-                if not shape.isNull() and shape.Solids:
+                # A supplier model may consist of surfaces that enclose no solid.
+                if not shape.isNull() and shape.Faces:
                     names = path.split(".")[:-1]
                     walked = [".".join(names[: n + 1]) + "." for n in range(len(names))]
                     labels = [top.Label] + [top.getSubObject(p, retType=1).Label for p in walked]

@@ -90,7 +90,8 @@ For FreeCAD models, these scripts produce the views. Run one without
 arguments to see its options.
 
 - `freecadcmd scripts/export_scene.py --pass <document> <scene-dir>`
-  exports the visible solids with their linked parts and saved colours.
+  exports the visible solids and surface models with their linked parts
+  and saved colours.
 - `uv run scripts/render_scene.py <scene-dir> <out.png>` renders the
   scene from a chosen direction and can outline selected parts in a
   colour. It reports the scale, centre and pixel position of each part.
