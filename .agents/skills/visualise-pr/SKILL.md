@@ -1,6 +1,6 @@
 ---
 name: visualise-pr
-description: Illustrate a pull request or project change in Machinekind's dark style. Use for engineering review panels, CAD comparisons and visual updates for publication.
+description: Show a reviewing engineer what a pull request or project change does, in Machinekind's dark style. Use for engineering review panels, CAD comparisons and visual updates for publication.
 ---
 
 # Visualise a pull request
@@ -8,6 +8,17 @@ description: Illustrate a pull request or project change in Machinekind's dark s
 A pull request illustration lets engineers see what changed from the
 base branch without opening the model. It complements the PR description
 by showing the effect on fit, motion or editing.
+
+A panel has two goals, in this order:
+
+1. **Tell the reviewing engineer correctly and clearly what the pull
+   request changed.** Take every view, label and number from the two
+   versions of the design, so the reviewer can check it.
+2. **Be beautiful.** Compose the panel with care in Machinekind's dark
+   style.
+
+Both goals matter. Where they pull apart, the first one wins. Keep the
+change easy to see and adapt the style around it.
 
 ## Choose what matters
 
@@ -37,6 +48,9 @@ annotated view can explain the result. Pair or overlay views when useful.
   installed occurrences separately from spare or reference parts.
 
 ## Machinekind dark style
+
+This style is the default for every panel. Adapt a rule only where it
+would make the change harder to see.
 
 Pair a tall, condensed white headline with one dominant monochrome
 illustration on an uninterrupted ink background (`#0d0f10`). Set the

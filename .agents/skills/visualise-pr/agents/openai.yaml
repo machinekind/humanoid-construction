@@ -1,4 +1,4 @@
 interface:
   display_name: "Visualise a PR"
-  short_description: "Illustrate engineering changes in Machinekind's dark style"
-  default_prompt: "Use $visualise-pr to illustrate the main changes in this pull request as one or more dark Machinekind PNGs."
+  short_description: "Show reviewers what a pull request changes"
+  default_prompt: "Use $visualise-pr to show a reviewing engineer what this pull request changes, as one or more dark Machinekind PNGs."
