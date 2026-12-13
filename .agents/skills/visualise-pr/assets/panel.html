@@ -43,6 +43,25 @@
         </div>
       </figure>
     </div>
+    <ul class="key">
+      <li class="previous">Previous position</li>
+      <li class="revised">Revised position</li>
+      <li class="reference">Reference that stays in place</li>
+      <li class="overlap">Solids that overlap</li>
+      <!-- Also: class="revised outlined" for an outlined part, class="mate-a" and "mate-b"
+           for the two section materials, style="--swatch: #2f7d32" for a part's own colour. -->
+    </ul>
+    <!-- Only for what the views cannot show: <p>One sentence.</p> -->
+    <!-- For a relationship that no view shows:
+         <ol class="chain"><li class="reference">Fixed part</li><li>Part it positions</li>
+         <li class="broken previous">Part that lost its connection</li></ol> -->
+    <!-- Only where several numbers have to be compared:
+         <table>
+           <tr><th>Check</th><th>Before, <span class="unit">mm</span></th><th>After, <span class="unit">mm</span></th></tr>
+           <tr><td>Measured quantity</td><td class="value">0.00</td><td class="value">0.00</td></tr>
+         </table> -->
+    <!-- Only where a decision depends on a check that is still open:
+         <p class="open">What still needs verification.</p> -->
   </section>
 </main>
 </html>
