@@ -61,8 +61,10 @@ show what moved. List every change you find.
 Write the text from that list before choosing views. Lead with the
 changes that the reviewer has to judge: those that affect fit, motion,
 the build or what gets ordered. For each one, name the affected part
-and say what the PR changes. Add the previous state and the reason
-where the reviewer needs them. Sum up routine changes briefly. Check
+and say what the PR changes. When a change is made to many parts, say
+how many and which they are, even where a panel shows only one of
+them. Add the previous state and the reason where the reviewer needs
+them. Sum up routine changes briefly. Check
 each statement and number against the two versions first.
 
 Then illustrate the text. Each panel or section shows one of its
@@ -100,10 +102,10 @@ overview with numbered markers. Use the same numbers in the headings of
 the details.
 
 Lead with the change most likely to affect a design decision. Show one
-representative example of repeated fixes and say how many places it
-covers. Keep distinct problems visible even when they affect the same
-part. Leave housekeeping and purely textual changes in the PR
-description.
+representative example of a change repeated on many parts. Say on the
+panel that it is an example and how many parts the change covers.
+Keep distinct problems visible even when they affect the same part.
+Leave housekeeping and purely textual changes in the PR description.
 
 For a fix, look for the original symptom in the linked issue, review
 notes or failing check. Trace the requirement to the relevant drawing,
