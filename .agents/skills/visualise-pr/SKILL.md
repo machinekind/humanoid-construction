@@ -98,7 +98,8 @@ overlay views when useful.
 
 Preserve the original colours, materials and markings of components in
 renders and photographs. Carry part, instance and face colours through
-CAD export and check the result against the source model.
+CAD export and check the result against the source model. Pick out a
+part with an outline, which leaves its colour visible.
 
 For FreeCAD models, these scripts produce the views. Run one without
 arguments to see its options.
