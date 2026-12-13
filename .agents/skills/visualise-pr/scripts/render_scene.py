@@ -10,8 +10,9 @@ Join an option to a value that starts with a minus sign: --view=-90,0
 
 The view is orthographic. Next to the image, <out>.json records the scale
 and centre of the view and where each visible solid landed in pixels, for
-placing leaders and labels. Pass that scale and centre to --scale and
---centre when rendering the other version, so both images share one frame.
+placing leaders and labels. The image is trimmed to the model. To render the
+other version in the same frame, repeat the --centre, --scale and --size that
+the script prints.
 """
 
 import argparse
@@ -45,7 +46,7 @@ def parse_arguments():
     parser.add_argument("--hide", metavar="REGEX", help="leave matching solids out")
     parser.add_argument("--centre", metavar="X,Y,Z", help="point shown at the image centre, in mm")
     parser.add_argument("--scale", type=float, metavar="PX_PER_MM", help="fixed scale; fitted to the image if omitted")
-    parser.add_argument("--size", default="1600x1200", metavar="WxH", help="image size in pixels")
+    parser.add_argument("--size", default="1600x1200", metavar="WxH", help="largest image size in pixels; exact when --scale is given")
     parser.add_argument("--outline", action="append", default=[], metavar="REGEX=#RRGGBB[@PERCENT]",
                         help="outline matching solids in a colour and keep their own colours; "
                              "@PERCENT also washes them with it at that opacity; repeatable")
@@ -141,7 +142,11 @@ def render(arguments):
     width, height = (int(value) for value in arguments.size.lower().split("x"))
     low, high = vertices.min(axis=0), vertices.max(axis=0)
     centre = (low + high) / 2 if arguments.centre is None else rotation @ vector(arguments.centre)
-    scale = arguments.scale or 0.94 * min(width / (high[0] - low[0]), height / (high[1] - low[1]))
+    scale = arguments.scale
+    if scale is None:
+        extent = (high - low)[:2] / 0.94  # the model with a margin
+        scale = min(width / extent[0], height / extent[1])
+        width, height = (int(np.ceil(value)) for value in extent * scale)
 
     scene = rtcore_scene.EmbreeScene()
     TriangleMesh(scene, vertices, triangles)
@@ -192,7 +197,9 @@ def render(arguments):
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
     image.save(arguments.output)
     describe(arguments, instances, owner, rotation, centre, scale, width, height)
-    print(f"{arguments.output}  {width}x{height} px  {scale:.3f} px/mm  {len(instances)} solids")
+    print(f"{arguments.output}  {width}x{height} px  {len(instances)} solids")
+    print("same frame: --centre=" + ",".join(f"{value:.4f}" for value in rotation.T @ centre)
+          + f" --scale={scale:.6f} --size={width}x{height}")
 
 
 def openness(scene, points, normal, rays):
