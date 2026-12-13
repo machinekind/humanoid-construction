@@ -116,9 +116,10 @@ remaining error. If a check is still open, say what decision depends on it.
 ## Match the view to the change
 
 Use the actual design data from each version. For CAD, render the geometry
-with its matching linked parts. Use temporary copies for edits. Label
-an edit made to demonstrate a behaviour as a test, apart from the changes
-in the PR. A single annotated view can explain the result. Pair or
+with its matching linked parts. Use temporary copies for edits. When
+you edit a model to demonstrate a behaviour, say in plain words what was
+moved or changed for the picture, so that the reviewer does not take it
+for part of the PR. A single annotated view can explain the result. Pair or
 overlay views when useful.
 
 Preserve the original colours, materials and markings of components in
