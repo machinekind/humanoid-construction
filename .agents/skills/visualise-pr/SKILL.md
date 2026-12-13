@@ -31,15 +31,25 @@ unless the developer says otherwise.
   hashes, branch names, file paths, long lists of parts, commands and
   links.
 
-Draft the text along with the panel. Return it in your reply for the
-developer to post.
+Write the text before you compose a panel. Save it as `pr-text.md`
+beside the panels and return it in your reply for the developer to post.
 
 ## Explain each change
 
-Read the diff alongside the PR description. Before choosing views, write
-a short explanation of each significant change for the panel itself.
-Name the affected part, describe the previous state and say what the PR
-changes and why it matters.
+Read the diff alongside the PR description. Compare the two versions of
+each changed model as well, because the diff of a model file does not
+show what moved. List every change you find.
+
+Write the text from that list before choosing views. For each
+significant change, name the affected part, describe the previous state
+and say what the PR changes and why it matters. Check each statement
+and number against the two versions first.
+
+Then illustrate the text. Each panel or section shows one of its
+statements, in the same order and with the same names for parts and
+states. A statement that needs no picture stays in the text alone. If a
+view shows something the text does not say, add it to the text or
+remove the view.
 
 Place each explanation beside the evidence that lets the reviewer check
 it. Label the previous and proposed states, give comparable measurements
@@ -170,7 +180,8 @@ decisive difference? Revise any view that fails this test.
 
 Check leader endpoints and colour fidelity. At a glance, the headline
 and changed feature should stand out even with the logo hidden. Check
-that the set covers every significant change. For a series, use
+that the set shows every statement of the text that needs a picture,
+and nothing that the text leaves out. For a series, use
 numbered, descriptive filenames and return a separate link to each PNG
 in reading order.
 
