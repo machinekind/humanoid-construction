@@ -127,6 +127,75 @@ change works? Repeat that check under the same conditions on both
 versions. Show the result against the requirement, with units and any
 remaining error. If a check is still open, say what decision depends on it.
 
+## Match the view to the change
+
+Use the actual design data from each version. For CAD, render the geometry
+with its matching linked parts. Use temporary copies for edits. When
+you edit a model to demonstrate a behaviour, say in plain words what was
+moved or changed for the picture, so that the reviewer does not take it
+for part of the PR. A single annotated view can explain the result. Pair or
+overlay views when useful.
+
+Preserve the original colours, materials and markings of components in
+renders and photographs. Carry part, instance and face colours through
+CAD export and check the result against the source model. Pick out a
+part with an outline, which leaves its colour visible.
+
+For FreeCAD models, these scripts produce the views. Run one without
+arguments to see its options.
+
+- `freecadcmd scripts/export_scene.py --pass <document> <scene-dir>`
+  exports the visible solids and surface models with their linked parts
+  and saved colours.
+- `uv run scripts/compare_scenes.py <base-scene> <head-scene>` lists the
+  parts whose count, shape or position differs between two exports. Run
+  it on the two versions to find every change to the model. Run it
+  before and after a test edit to see which parts followed.
+
+If the critical difference is hidden or too small to see in context,
+add a close-up, section or diagram beside the model. Put measurements
+on the features they describe: draw a gap or an offset as a dimension
+line between the two faces, with its value. Explain the consequence in
+the caption.
+
+Crop each view to the feature and the parts that locate it. Give a view
+the space that its information needs, and set small views side by side.
+
+- **Fit.** Match viewpoint, scale and mounting datum. Section hidden
+  interfaces. Hatch only confirmed intersections or dimension the gap.
+  Compare an offset with the clearance available for it. If only some
+  of several similar interfaces clash, show a clear one alongside and
+  give the overlap for each affected one.
+- **Alignment and profiles.** Overlay centres, axes or outlines in a
+  common frame. Name the datum and dimension the difference. Label the
+  source and revision of each outline.
+- **Orientation.** Show axes against a fixed reference. For a change to
+  the opening view, show each saved viewpoint and label the camera change.
+- **Constraints.** Mark the grounded part, highlight the groups with no
+  path to it and show where the connection changes. Say how many links
+  are affected out of the total checked.
+- **Motion and editing.** Apply the same edit to both models and show
+  which parts follow. Use a dependency diagram for relationships hidden
+  in the resting pose. For a drawing dimension, mark the edge it measures
+  and show whether the value follows an edit to that edge.
+- **Components.** Use a close-up or exploded view to expose mating faces.
+  Distinguish simplified models from supplier geometry. If an envelope
+  appears to clash, check the same section with the supplier part when
+  available. Show unmounted references separately from installed parts.
+- **Quantities.** Compare installed occurrences by part ID in the two
+  assembly trees. Where relevant, line up the counts from drawings,
+  parts lists and kits for each part. State what each count covers.
+  Separate spares and references from installed parts. Distinguish
+  missing entries from zero. Mark missing and duplicated parts on the
+  model itself.
+
+## Machinekind dark style
+
+Read [Machinekind dark style](references/machinekind-style.md) before
+composing a panel. It holds the colours, type, layout and signature
+rules. This style is the default for every panel. Adapt a rule only
+where it would make the change harder to see.
+
 ## Deliver
 
 Verify geometry, measurements and behaviour against the models. Label
@@ -142,3 +211,8 @@ that the set shows every statement of the text that needs a picture,
 and nothing that the text leaves out. For a series, use
 numbered, descriptive filenames and return a separate link to each PNG
 in reading order.
+
+In your reply, list every presentation choice you made that the style
+reference does not record, such as a colour, symbol, type size or naming
+rule. Give its exact value, meaning and reason. The developer decides
+whether to add it to the reference.
