@@ -67,10 +67,14 @@ states. A statement that needs no picture stays in the text alone. If a
 view shows something the text does not say, add it to the text or
 remove the view.
 
-Place each explanation beside the evidence that lets the reviewer check
-it. Label the previous and proposed states, give comparable measurements
-where relevant and say what still needs verification. When sources
-disagree, show which reference the PR follows and how the design changes.
+Let the views carry the explanation. Label the previous and proposed
+states and put comparable measurements on the drawing. Keep the words
+on a panel few: a headline that states the result and a short caption
+on each view are usually enough. Add a sentence for what no view can
+show, such as what still needs verification. Add a second heading only
+where a panel shows two separate things, and do not phrase a heading as
+a question. When sources disagree, show which reference the PR follows
+and how the design changes.
 
 ## Choose what matters
 

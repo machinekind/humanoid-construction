@@ -9,12 +9,11 @@
     <!-- Where the change is. In a series, start with <span class="count">01 / 03</span>. -->
     <p class="kicker">Subsystem or part</p>
     <h1>The result in plain words<span class="stop">.</span></h1>
-    <p class="lead">What was wrong, what the pull request changes and why it matters to the reviewer.</p>
+    <!-- Only where the headline needs it: <p class="lead">One sentence.</p> -->
   </header>
 
-  <!-- One section for each change the reviewer has to judge. -->
   <section>
-    <h2>The affected part and what happens to it</h2>
+    <!-- Only where the panel shows two separate things: <h2>What this part shows</h2> -->
     <div class="pair">
       <figure>
         <figcaption class="state previous">Before</figcaption>
@@ -52,15 +51,17 @@
       <!-- Also: class="revised outlined" for an outlined part, class="mate-a" and "mate-b"
            for the two section materials, style="--swatch: #2f7d32" for a part's own colour. -->
     </ul>
-    <p>The explanation the reviewer needs beside this evidence, in one or two sentences.</p>
+    <!-- Only for what the views cannot show: <p>One sentence.</p> -->
     <!-- For a relationship that no view shows:
          <ol class="chain"><li class="reference">Fixed part</li><li>Part it positions</li>
          <li class="broken previous">Part that lost its connection</li></ol> -->
-    <table>
-      <tr><th>Check</th><th>Before · <span class="unit">mm</span></th><th>After · <span class="unit">mm</span></th><th>Required</th></tr>
-      <tr><td>Measured quantity</td><td class="value">0.00 mm</td><td class="value">0.00 mm</td><td class="value">≥ 0.00 mm</td></tr>
-    </table>
-    <p class="open">What still needs verification, and the decision that depends on it.</p>
+    <!-- Only where several numbers have to be compared:
+         <table>
+           <tr><th>Check</th><th>Before · <span class="unit">mm</span></th><th>After · <span class="unit">mm</span></th></tr>
+           <tr><td>Measured quantity</td><td class="value">0.00</td><td class="value">0.00</td></tr>
+         </table> -->
+    <!-- Only where a decision depends on a check that is still open:
+         <p class="open">What still needs verification.</p> -->
   </section>
 </main>
 </html>
