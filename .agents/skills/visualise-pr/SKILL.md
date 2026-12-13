@@ -34,6 +34,18 @@ unless the developer says otherwise.
 Draft the text along with the panel. Return it in your reply for the
 developer to post.
 
+## Explain each change
+
+Read the diff alongside the PR description. Before choosing views, write
+a short explanation of each significant change for the panel itself.
+Name the affected part, describe the previous state and say what the PR
+changes and why it matters.
+
+Place each explanation beside the evidence that lets the reviewer check
+it. Label the previous and proposed states, give comparable measurements
+where relevant and say what still needs verification. When sources
+disagree, show which reference the PR follows and how the design changes.
+
 ## Choose what matters
 
 Use the PR's actual base. Exclude changes inherited from earlier PRs.
@@ -73,7 +85,7 @@ Leave generous space between the words and the geometry.
 
 State the engineering result in plain English. For a clearance fix, pair
 **THE SHAFT CLEARS THE COVER.** with a section showing the measured gap
-at the closest point. Let the drawing carry the explanation. Omit hype
+at the closest point. Explain which edit created the gap. Omit hype
 and exclamation marks. Leave commit hashes, branch names, PR numbers and
 file paths to the accompanying text.
 
@@ -147,6 +159,10 @@ schematics. Inspect at the intended display width, including the GitHub
 comment column for PRs. Keep all text at least 11 px at that width.
 For example, a 1920 px layout displayed at 700 px needs at least 31 px
 type before export. Enlarge small labels or split the graphic as needed.
+
+Then read the views and labels without the explanations. Can a reviewer
+point to the affected feature, tell the two states apart and see the
+decisive difference? Revise any view that fails this test.
 
 Export opaque PNGs at 2× outside the repository. Check leader endpoints
 and greyscale legibility. At a glance, the headline and changed feature
