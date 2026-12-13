@@ -99,7 +99,9 @@ arguments to see its options.
   to match the views.
 - `freecadcmd scripts/section.py --pass <document> <out.svg> point=X,Y,Z
   normal=X,Y,Z` cuts a section in millimetres. It hatches the area
-  where two solids overlap and prints the volume they share.
+  where two solids overlap and prints the volume they share. Between
+  solids that come close without touching, it prints the narrowest gap
+  and where it lies.
 
 If the critical difference is hidden or too small to see in context,
 add a close-up, section or diagram beside the model. Put measurements
