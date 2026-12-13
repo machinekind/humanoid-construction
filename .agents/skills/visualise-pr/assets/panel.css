@@ -124,8 +124,7 @@ h2 {
 }
 
 .state {
-  font-weight: 500;
-  font-size: 13px;
+  font: 500 13px/1.25 var(--sans);
 }
 
 .previous {
@@ -259,8 +258,7 @@ h2 {
   gap: 6px 20px;
   padding: 0;
   list-style: none;
-  font-weight: 500;
-  font-size: 13px;
+  font: 500 13px/1.25 var(--sans);
 }
 
 .key li {
