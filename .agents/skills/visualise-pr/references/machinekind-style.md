@@ -31,10 +31,16 @@ Size the canvas to the change. When in doubt, keep it minimal. Scale from
 white rules at 20% opacity, 1 px thick at display size. Use square
 corners. Avoid boxed cards, shadows, glows and decorative icons.
 
+Lay out a panel for a pull request at 700 px, the width at which a
+GitHub comment shows it, and let the height follow the content. Use
+40 px margins, 16 px between text blocks and 32 px on each side of the
+rule between two changes.
+
 ## Type on ink
 
-Use these proportions as a starting point at 1920 × 1080 before export.
-Line height is relative to font size. Tracking is in em.
+Use these proportions as a starting point for a single frame at
+1920 × 1080 before export. Line height is relative to font size.
+Tracking is in em.
 
 | Role | Face and weight | Size | Line height | Tracking | White opacity |
 | --- | --- | --- | --- | --- | --- |
@@ -48,6 +54,22 @@ Break longer headlines at a phrase boundary. Use 116–132 px and a line
 height of at least 0.96 for wrapped capitals. When a subsystem or part
 name helps locate the change, put it above the title after a thin rule
 (76 px plus a 24 px gap). Omit captions and footers that add no information.
+
+On a 700 px review panel, use these sizes. They are the sizes the
+reviewer sees, so keep every text at 11 px or more.
+
+| Role | Face and weight | Size | Line height | Tracking | White opacity |
+| --- | --- | --- | --- | --- | --- |
+| Uppercase headline | Big Shoulders Display 500 | 56 px | 0.96 | 0.012 | 100% |
+| Supporting sentence | IBM Plex Sans 400 | 16 px | 1.5 | −0.01 | 82% |
+| Small heading | IBM Plex Sans 500 | 19 px | 1.14 | 0 | 82% |
+| Explanation | IBM Plex Sans 400 | 15 px | 1.5 | 0 | 82% |
+| Label on a view or in a key | IBM Plex Sans 500 | 13 px | 1.25 | 0 | 82% |
+| Uppercase label above title | IBM Plex Mono 500 | 11.5 px | 1.3 | 0.20 | 82% |
+| Measurements and IDs | IBM Plex Mono 500 | 13 px | 1.3 | 0.04 | 82% |
+| Secondary technical notes | IBM Plex Mono 400 | 11.5 px | 1.3 | 0.14 | 55% |
+
+The thin rule before the label above the title is 40 px plus a 12 px gap.
 
 Use IBM Plex Sans 500 in sentence case for small headings and labels
 at 82% white. Use tabular numerals and preserve unit case. Big Shoulders
