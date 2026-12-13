@@ -240,10 +240,12 @@ def describe(arguments, instances, owner, rotation, centre, scale, width, height
         if not len(rows):
             continue
         origin = rotation @ instance["matrix"][:3, 3]
+        # The mean can fall on another part, so take the pixel of this solid nearest to it.
+        nearest = np.argmin((columns - columns.mean()) ** 2 + (rows - rows.mean()) ** 2)
         solids.append({
             "path": instance["path"],
             "part": instance["part"],
-            "visible_centre": [round(float(columns.mean()), 1), round(float(rows.mean()), 1)],
+            "visible_centre": [int(columns[nearest]), int(rows[nearest])],
             "visible_box": [int(columns.min()), int(rows.min()), int(columns.max()), int(rows.max())],
             "origin": [round(float(width / 2 + (origin[0] - centre[0]) * scale), 1),
                        round(float(height / 2 - (origin[1] - centre[1]) * scale), 1)],
