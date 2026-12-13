@@ -29,3 +29,42 @@ reference for its dimensions. CERN-OHL-W-2.0 also covers these simplified
 models. The populated board combines package models imported from the original
 assembly with simplified envelopes. Suppliers keep the rights to their own drawings
 and models. Product names identify the component that a model represents.
+
+## Library components
+
+The [fastener bodies](components/README.md#fasteners) were generated on
+2026-12-12 with [FreeCAD Fasteners 0.6.04](https://github.com/shaise/FreeCAD_FastenersWB/tree/101c030a2d86cd9481f981e7efb92a7313135356).
+The workbench is [LGPL-2.1-or-later](https://github.com/shaise/FreeCAD_FastenersWB/blob/101c030a2d86cd9481f981e7efb92a7313135356/package.xml).
+The library distributes the resulting standard hardware geometry and
+FreeCAD features under [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt).
+The documents contain no workbench code.
+
+The [AXK6085](components/bearings/AXK6085.FCStd) solid is **AXK6085** by
+CADENAS, supplied by [HVH Industrial for Koyo](https://hvhindustrial.com/product/35148).
+The [STEP file](https://hvhindustrial.com/cad_files/AXK6085.stp) dated
+2026-06-25 specifies [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/).
+The FreeCAD file preserves the supplied solid and places it on the library
+axis. Keep this attribution with redistributed copies. The licence does
+not permit distributing an adapted bearing. The source SHA-256 is stored
+on the body.
+
+The [waist bearing](components/bearings/Bearing-130x165x18.FCStd) uses
+the [BOLTSFC single-row radial bearing generator](https://github.com/boltsparts/BOLTSFC/blob/fab82338f1f6eb24813c8db9b4ed8698ff3e21d7/BOLTS/freecad/bearings/bearings.py)
+with the kit's 130 × 165 × 18 mm dimensions and an open
+[6826 profile](https://www.nsk.com/engineering/6826-apn.html). The generator
+is LGPL-2.1-or-later. The generated FreeCAD geometry, with the raceway
+shoulders cleared 0.01 mm beyond the ball sweep, is distributed under
+CERN-OHL-W-2.0. The rolling elements and internal clearance are schematic.
+
+## Local supplier references
+
+The [import macro](components/README.md#local-supplier-models) reads the
+following models directly from the suppliers. No redistribution grant was
+identified for these STEP files. Keep the imports local. Each generated
+document records the source URL, revision and SHA-256 on its top-level part.
+
+| Component | Source and revision |
+| --- | --- |
+| RDK X5 | [D-Robotics LPDDR4 4266 MHz V1.0 PCB](https://archive.d-robotics.cc/downloads/hardware/rdk_x5/RDK_X5_LPDDR4_4266MHz_V1P0_pcb.stp), exported 2024-09-05 |
+| DM-J4340P-2EC | [Damiao V1.1](https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/models/3d/DM-J4340P-2EC-V1.1_3d_20260228_1.stp), dated 2026-02-28 |
+| DM-J10010L-2EC | [Damiao 0730_1](https://github.com/dmBots/DM-J10010L-2EC/blob/8cb9a8878504b0ef120d860c2606ef676dc93e66/models/3d/dm-j10010l-0730_1.STEP), exported 2024-07-30 |

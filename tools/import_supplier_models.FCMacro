@@ -1,0 +1,191 @@
+"""Build local clearance models from the manufacturers' STEP files in FreeCAD."""
+
+import hashlib
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.request import urlopen
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import Part
+
+
+OUTPUT = Path(__file__).resolve().parents[1] / "cad" / "supplier"
+V = App.Vector
+
+
+def read_step(url, digest):
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "model.step"
+        App.Console.PrintMessage(f"Reading {url}\n")
+        with urlopen(url, timeout=90) as response:
+            data = response.read()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"Unexpected revision of {url}. Check the source before importing.")
+        path.write_bytes(data)
+        return Part.read(str(path))
+
+
+def checked_solid(solid, *, stabilise=False):
+    # Some connector faces have inconsistent STEP edge tolerances. Keep
+    # repairs local to the affected solid and preserve its material volume.
+    if not stabilise and solid.isValid():
+        return solid
+    for tolerance in (0.001, 0.002):
+        repaired = solid.copy()
+        repaired.fixTolerance(tolerance)
+        repaired.fix(tolerance, 1e-6, 0.1)
+        if repaired.isValid() and abs(repaired.Volume - solid.Volume) < 1e-5:
+            return repaired
+    raise ValueError("Invalid manufacturer solid after tolerance repair")
+
+
+def feature(body, name, label, shapes, colour):
+    item = body.newObject("Part::Feature", name)
+    item.Label = label
+    item.Shape = shapes[0] if len(shapes) == 1 else Part.makeCompound(shapes)
+    item.ViewObject.ShapeColor = colour
+    item.ViewObject.LineWidth = 1.0
+    return item
+
+
+def datum(body, name, z):
+    frame = body.newObject("App::LocalCoordinateSystem", name)
+    frame.Placement = App.Placement(V(0, 0, z), App.Rotation())
+    frame.Visibility = False
+
+
+def save_model(doc, path):
+    # STEP tolerances are rounded when FreeCAD writes the BREP. Inspect
+    # the saved solids before making the document available for linking.
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=path.parent) as temp:
+        staged = Path(temp) / path.name
+        doc.saveAs(str(staged))
+        App.closeDocument(doc.Name)
+        saved = App.openDocument(str(staged), True)
+        try:
+            saved.recompute()
+            shape = saved.Body.Shape
+            if not shape.isValid() or not shape.Solids or any(s.Volume <= 0 for s in shape.Solids):
+                raise ValueError(f"Invalid geometry in {path.name}")
+        finally:
+            App.closeDocument(saved.Name)
+        staged.replace(path)
+
+
+def board(body, shape):
+    # Set the underside at Z = 0 and the mounting hole opposite the USB stacks at the origin.
+    rotation = App.Rotation(V(0, 0, 1), 90)
+    origin = V(3.505205, 52.49479, -1.49844)
+    shape.Placement = App.Placement(-rotation.multVec(origin), rotation) * shape.Placement
+    # On this STEP revision the audio jack passes an in-memory validity
+    # check, but two faces become unorientable when written to FCStd.
+    pcb, *devices = [checked_solid(s, stabilise=i == 704) for i, s in enumerate(shape.Solids)]
+    holes = {(round(c.Center.x, 2), round(c.Center.y, 2)) for f in pcb.Faces
+             if isinstance(c := f.Surface, Part.Cylinder) and abs(c.Radius - 1.25) < 1e-5
+             and abs(c.Axis.z) > 0.99999}
+    if holes != {(0, 0), (0, 58), (49, 0), (49, 58)}:
+        raise ValueError(f"RDK X5 mounting holes do not match the mounting frame: {holes}")
+    ports, headers, components = [], [], []
+    for device in devices:
+        box = device.optimalBoundingBox(False)
+        if box.YMax > 81.5 or box.YMin < -3.51 or box.XMax > 52.5:
+            ports.append(device)
+        elif box.ZMax > 8:
+            headers.append(device)
+        else:
+            components.append(device)
+    feature(body, "Substrate", "PCB · V1.0", [pcb], (0.06, 0.23, 0.19))
+    feature(body, "Ports", "Edge connectors", ports, (0.76, 0.79, 0.84))
+    feature(body, "Headers", "Pin headers", headers, (0.77, 0.55, 0.18))
+    feature(body, "Packages", "Board components", components, (0.22, 0.24, 0.28))
+    datum(body, "MountFrame", 0)
+
+
+def dm_j4340p(body, shape):
+    # STEP (x, y, z) maps to (z, -x, -y). The output plane is already at zero.
+    rotation = App.Rotation(V(0, -1, 0), V(0, 0, -1), V(1, 0, 0), "ZXY")
+    shape.Placement = App.Placement(V(), rotation) * shape.Placement
+    solids = [checked_solid(s) for s in shape.Solids]
+    feature(body, "Motor", "DM-J4340P-2EC · complete drive", solids, (0.40, 0.46, 0.51))
+    datum(body, "OutputFrame", 0)
+    datum(body, "CaseFrame", -1.75)
+
+
+def dm_j10010l(body, shape):
+    # Locate the output shoulder, 3 mm below the locating pins.
+    rotation = App.Rotation(V(0, 1, 0), V(0, 0, -1), V(-1, 0, 0), "ZXY")
+    shape.Placement = App.Placement(V(0, 0, -65.935476), rotation) * shape.Placement
+    # Most parts in this STEP are closed shells. Reading only Shape.Solids
+    # would discard the housing, flange and connector geometry.
+    solids, surfaces = [], []
+    for shell in shape.Shells:
+        if shell.isClosed():
+            solids.append(checked_solid(Part.makeSolid(shell)))
+        else:
+            surfaces.append(shell)
+    feature(body, "Motor", "DM-J10010L-2EC · complete drive", solids, (0.40, 0.46, 0.51))
+    feature(body, "Surfaces", "Open surfaces · visual reference", surfaces, (0.15, 0.34, 0.28))
+    datum(body, "OutputFrame", 0)
+    datum(body, "CaseFrame", -0.5)
+
+
+def build(number, revision, url, digest, populate):
+    path = OUTPUT / f"{number}-detail.FCStd"
+    if path.exists():
+        App.Console.PrintMessage(f"Keeping existing {path}\n")
+        return
+    shape = read_step(url, digest)
+    doc = App.newDocument("SupplierModel")
+    name = doc.Name
+    try:
+        body = doc.addObject("App::Part", "Body")
+        body.Label = f"{number} · {revision}"
+        for key, value in (("PartNumber", number), ("Reference", url), ("Revision", revision),
+                           ("SourceSHA256", digest), ("Scope", "Local clearance reference. No redistribution grant verified.")):
+            body.addProperty("App::PropertyString", key, "Component reference")
+            setattr(body, key, value)
+        populate(body, shape)
+        doc.recompute()
+        view = Gui.activeDocument().activeView()
+        view.viewAxonometric()
+        view.fitAll()
+        save_model(doc, path)
+        App.Console.PrintMessage(f"Saved {path}\n")
+    finally:
+        if name in App.listDocuments():
+            App.closeDocument(name)
+
+
+models = (
+    (
+        "RDK-X5-PCB", "D-Robotics LPDDR4 4266 MHz V1.0",
+        "https://archive.d-robotics.cc/downloads/hardware/rdk_x5/RDK_X5_LPDDR4_4266MHz_V1P0_pcb.stp",
+        "88d273085e4b41c68cb871427a92f86703971ea9b0d4dd7f108dd7aacb4f2558",
+        board,
+    ),
+    (
+        "DM-J4340P-2EC", "Damiao V1.1 · 2026-02-28",
+        "https://raw.githubusercontent.com/dmBots/DM-J4340P-2EC/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/"
+        "models/3d/DM-J4340P-2EC-V1.1_3d_20260228_1.stp",
+        "c6bf33a22a40b5882386ec7e62fb3ebe44bf44f6aa544736cd2ac52e684c4829",
+        dm_j4340p,
+    ),
+    (
+        "DM-J10010L-2EC", "Damiao 0730_1 · 2024-07-30",
+        "https://raw.githubusercontent.com/dmBots/DM-J10010L-2EC/8cb9a8878504b0ef120d860c2606ef676dc93e66/"
+        "models/3d/dm-j10010l-0730_1.STEP",
+        "c9df4b76899ec5a236807b730850aad79093ced8f75c1c0446defe10879ed57a",
+        dm_j10010l,
+    ),
+)
+
+failures = []
+for number, revision, url, digest, populate in models:
+    try:
+        build(number, revision, url, digest, populate)
+    except Exception as error:
+        failures.append(f"{number} — {error}")
+if failures:
+    raise RuntimeError("Unable to import the following supplier models\n" + "\n".join(failures))

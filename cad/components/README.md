@@ -13,6 +13,41 @@ includes and omits. The RBE substrate records its STEP file in `Source`.
 | Electronics | The RDK X5 has a `MountFrame` at one of its mounting holes. For the RBE board, see [RBE board fit](#rbe-board-fit). Allow room for connectors, cables and cooling. |
 | Panel fittings | The origin is at a bottom corner. The handle includes the grip profile and two recessed M6 seats on 100 mm centres. The switches and charging socket show overall dimensions only. |
 
+## Fasteners
+
+The [fastener catalog](../README.md#fasteners) lists installed quantities.
+The `SHCS` bodies are solid copies of ISO 4762 screws from
+[FreeCAD Fasteners 0.6.04](https://github.com/shaise/FreeCAD_FastenersWB/tree/101c030a2d86cd9481f981e7efb92a7313135356).
+They open without the workbench. To change length, select the link and
+set **Linked Object** to the `Body` of the other size. The head stays
+seated. To generate another size, turn **Thread** off and keep the
+under-head plane at Z = 0.
+
+Some holes have a sharp edge at the screw seat. The M4×8, M4×10, M5×10,
+M5×12, M5×16 and [M6×10](fasteners/SHCS-M6x10.FCStd) bodies end in a
+groove that omits the under-head radius. When designing a new seat, set
+the body tip to the first feature to check the full profile. Allow R0.2
+for M4 and M5 and R0.25 for M6.
+
+The same workbench supplies the ISO 7380-1 M4×8 button head
+(Ø7.6 × 2.2 mm) and ISO 8734 dowels for kit items 82 and 83
+(Ø4 × 18 and Ø4 × 22 mm). The button head uses the same removable
+groove for the ankle rod seats. Each pin starts at Z = 0 and points up.
+The `LowHead` screws retain their Ø8 × 1.2 mm mounting envelope.
+A DIN 7984 M4 head is 2.8 mm high and would change the available clearance.
+
+## Bearings
+
+The [AXK6085 cage](bearings/AXK6085.FCStd) and the
+[waist bearing](bearings/Bearing-130x165x18.FCStd) sit on Z = 0.
+Use the bore, outside diameter and end faces for mounting. The waist
+bearing's ball count and internal clearance are schematic.
+
+At each end of an ankle rod, link the [G8](bearings/Bearing-G8.FCStd)
+outer ring (`Body`) to the rod and `Ball` to the pin so they can swivel.
+The [16 × 40 cross](bearings/Cross-16x40.FCStd) shows the two trunnion
+axes and omits the caps and retaining rings.
+
 ## Actuators
 
 Link the housing (`Body`) and one output flange per drive. The
@@ -39,10 +74,42 @@ linked connector together.
 ## Designing an RDK X5 mount
 
 The [torso](../assemblies/Chest.FCStd) leaves the RDK X5 position open.
-Link the [board outline](electronics/RDK-X5-PCB.FCStd) into your design
-and move the link to try a location. Its `MountFrame` is at the first
-of four Ø2.5 mm holes on a 49 × 58 mm pattern. The board is 56 × 85 mm.
-Allow extra space for the connectors, cables and cooler.
+Link the [board and connector clearances](electronics/RDK-X5-PCB.FCStd)
+into your design and move the link to try a location. Its `MountFrame`
+is on the underside at the first of four Ø2.5 mm holes on a nominal
+49 × 58 mm pattern. Positive Y points towards the stacked USB sockets.
+
+The PCB is 56 × 85 mm. The ports project up to 3.23 mm beyond the USB
+end and 2.27 mm beyond the opposite end. The component envelopes reach
+17.68 mm above the mounting plane and 2.99 mm below it. Use the
+[local supplier model](#local-supplier-models) for individual packages.
 
 The [V4 adapter](../parts/printed/PCB-Adapter-V4.FCStd) is available
 separately as a reference.
+
+## Local supplier models
+
+For detailed clearance checks, run the [supplier import macro](../../tools/import_supplier_models.FCMacro)
+in FreeCAD from this checkout. From the repository root you can also run
+
+```sh
+freecad tools/import_supplier_models.FCMacro
+```
+
+The macro downloads the [manufacturer STEP files](../NOTICE.md#local-supplier-references),
+checks their SHA-256 hashes and reopens each saved model before placing it in `cad/supplier`.
+If a download fails, the macro still builds the other models. Run it
+again to retry missing files. Move an existing file aside to rebuild it.
+Keep local references out of assemblies you share with others.
+
+For the RDK X5, save a new document and link the top-level `Body` in
+`RDK-X5-PCB-detail.FCStd`. It shares the outline's mounting frame.
+The edge connectors and pin headers can be hidden separately. Allow room
+for mated plugs, cable bends and the cooler in your design.
+
+For either Damiao drive, link the `Body` in the matching `-detail.FCStd`
+to a local copy of the mounting group. Copy the housing link's **Placement**
+and hide the working housing and flange. The detailed drive is rigid.
+Use **Motor** for solid interference checks. The J10010L also includes
+three open shells for visual reference. Restore the working links before
+moving a joint. The [kit flange](#actuators) remains a separate fit option.
