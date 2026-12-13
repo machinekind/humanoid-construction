@@ -76,7 +76,9 @@ states and put comparable measurements on the drawing. Keep the words
 on a panel few: a headline that states the result, a short explanation
 under it and a caption on each view are usually enough. The explanation
 says in plain words what the picture shows and what the PR changed
-there. Say what still needs verification. Add a second heading only
+there. Write captions and labels as ordinary phrases, without middle
+dots between fragments. Say what still needs verification. Add a second
+heading only
 where a panel shows two separate things, and do not phrase a heading as
 a question. When sources disagree, show which reference the PR follows
 and how the design changes.
