@@ -6,6 +6,8 @@
     normal=X,Y,Z   plane normal, pointing at the viewer
     up=X,Y,Z       direction shown as up (default 0,0,1)
     only=REGEX     cut only solids whose "path | part" matches
+    datum=REGEX    give point, normal and up in the frame of the first matching
+                   solid, to cut two revisions at the same place on one part
     window=W,H     drawn area centred on the point (default: fitted to the cut)
     fill=REGEX=#FILL[/#OUTLINE]
                    colours for matching solids instead of the saved one; repeatable
@@ -36,7 +38,7 @@ OUTLINE = "#0d0f10"
 
 def parse_arguments(words):
     """Read option=value words; FreeCAD keeps words that start with a dash."""
-    options = {"point": None, "normal": None, "up": "0,0,1", "only": "", "window": "", "fill": []}
+    options = {"point": None, "normal": None, "up": "0,0,1", "only": "", "datum": "", "window": "", "fill": []}
     for word in words[2:]:
         key, _, value = word.partition("=")
         if key not in options:
@@ -70,11 +72,19 @@ def outline(shape, point, right, up):
 
 def main(words):
     document, output, options = parse_arguments(words)
-    point, normal = vector(options["point"]), vector(options["normal"]).normalize()
-    right = vector(options["up"]).cross(normal).normalize()
+    found = list(solids(document))
+    frame = App.Placement()
+    if options["datum"]:
+        datum = next((s for s in found if re.search(options["datum"], f"{s[0]} | {part_name(s[1])}")), None)
+        if datum is None:
+            raise SystemExit(f"no solid matches datum={options['datum']}")
+        frame = datum[2].Placement
+    point = frame.multVec(vector(options["point"]))
+    normal = frame.Rotation.multVec(vector(options["normal"])).normalize()
+    right = frame.Rotation.multVec(vector(options["up"])).cross(normal).normalize()
     up = normal.cross(right)
 
-    wanted = [s for s in solids(document)
+    wanted = [s for s in found
               if not options["only"] or re.search(options["only"], f"{s[0]} | {part_name(s[1])}")]
     reach = max((s[2].BoundBox.getPoint(i) - point).Length for s in wanted for i in range(8))
     plane = Part.Face(Part.Wire(Part.makeCircle(reach * 1.1, point, normal)))
