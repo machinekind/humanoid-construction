@@ -1,3 +1,7 @@
+/* Machinekind review panel: one column at the width of a pull request comment.
+   Lengths are CSS pixels at that width; scripts/export_panel.py enlarges the
+   PNG. The values are recorded in references/machinekind-style.md. */
+
 :root {
   --width: 700px;
   --margin: 40px;
