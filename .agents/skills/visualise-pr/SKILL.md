@@ -60,6 +60,10 @@ Use the actual design data from each version. For CAD, render the geometry
 with its matching linked parts. Use temporary copies for edits. A single
 annotated view can explain the result. Pair or overlay views when useful.
 
+Preserve the original colours, materials and markings of components in
+renders and photographs. Carry part, instance and face colours through
+CAD export and check the result against the source model.
+
 - **Fit.** Match viewpoint, scale and mounting datum. Section hidden
   interfaces. Hatch only confirmed intersections or dimension the gap.
 - **Orientation.** Show axes against a fixed reference. For a change to
@@ -78,9 +82,9 @@ annotated view can explain the result. Pair or overlay views when useful.
 This style is the default for every panel. Adapt a rule only where it
 would make the change harder to see.
 
-Pair a tall, condensed white headline with one dominant monochrome
-illustration on an uninterrupted ink background (`#0d0f10`). Set the
-headline flush left and finish it with a soft red full stop (`#d86a6a`).
+Pair a tall, condensed white headline with the illustration on an
+uninterrupted ink background (`#0d0f10`). Set the headline flush left
+and finish it with a soft red full stop (`#d86a6a`).
 Leave generous space between the words and the geometry.
 
 State the engineering result in plain English. For a clearance fix, pair
@@ -131,15 +135,22 @@ system monospace for data.
 
 ### Draw attention to the engineering
 
-Shade CAD in neutral greys so edges, recesses and mating faces remain
-distinct. Repeat the soft red on one decisive contour, intersection or
-dimension. Keep other callouts white. Place labels in open space with
-fine leaders ending on the feature. On overlays, label the dashed
-original and solid replacement directly. Avoid extra status colours.
+Light the model so edges, recesses and mating faces remain distinct.
+Use functional colours to distinguish revisions, groups of parts,
+clearances or interference. Give each colour one meaning and label it
+directly or in a key. Place labels in open space with fine leaders
+ending on the feature. On overlays, label the dashed original and solid
+replacement directly.
 
-For machine photos, convert to greyscale, multiply by brand red
-(`#bd3e3e`) and darken the lower edge beneath text. Keep this darker red
-off small text on ink. Avoid stock imagery.
+Use labelled outlines or translucent highlights over the original
+colours to pick out affected instances. Carry the same key from the
+locator to the section so the reviewer can follow each part.
+
+For a photo that serves as evidence, show the actual assembly under
+review in its true colours. For a decorative machine photo, convert to
+greyscale, multiply by brand red (`#bd3e3e`) and darken the lower edge
+beneath text. Keep this darker red off small text on ink. Avoid stock
+imagery.
 
 ### Optional signature
 
@@ -165,5 +176,5 @@ point to the affected feature, tell the two states apart and see the
 decisive difference? Revise any view that fails this test.
 
 Export opaque PNGs at 2× outside the repository. Check leader endpoints
-and greyscale legibility. At a glance, the headline and changed feature
+and colour fidelity. At a glance, the headline and changed feature
 should stand out even with the logo hidden. Return links to the files.
