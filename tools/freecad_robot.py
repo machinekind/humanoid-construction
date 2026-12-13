@@ -44,7 +44,7 @@ def root_links(assembly, source, index, library, directory):
         link.Label = f"{number} ({occ['number']})"
         source_property(link, "SourceOccurrence", occ["name"])
         source_property(link, "SourceConfiguration", occ["config"])
-        link.Placement = occurrence_placement(occ["transform"]) * library_frame(number)
+        link.Placement = occurrence_placement(occ["transform"]) * library_frame(number, obj)
         link.Visibility = occ["visible"]
         links[occ["name"]] = link
     App.setActiveDocument(assembly.Document.Name)
@@ -77,7 +77,7 @@ def component_paths(source, links, index, *, set_visibility=False):
         expected = occurrence_placement(occ["transform"])
         result[path] = Instance(root, prefix, target, world, model["file"], parent * expected)
         if model["part"] and (number := index.get(model["file"].casefold())):
-            expected = expected * library_frame(number)
+            expected = expected * library_frame(number, target)
         require(obj.Placement.isSame(expected, 1e-5), f"{'/'.join(path)}: local placement differs")
         if set_visibility and obj.Document == root.Document:
             obj.Visibility = occ["visible"]
@@ -558,6 +558,8 @@ def selected_surface(ref):
 
 
 def check_robot_mates(doc, source, paths):
+    from robot_connections import describe
+
     by_label = {}
     for joint in doc.Joints.Group:
         if hasattr(joint, "JointType") and joint.Label2:
@@ -573,6 +575,7 @@ def check_robot_mates(doc, source, paths):
         bore_normals = []
         for joint in joints:
             require(joint.JointType == kind, f"{joint.Label}: mate type differs")
+            connectors = describe(joint).frames
             if kind == "Distance":
                 require(abs(joint.Distance.Value-distance) < 1e-7, f"{joint.Label}: distance differs")
             for i, (op, frame, role, target) in enumerate(zip(mate["operands"], frames, roles, expected), 1):
@@ -599,9 +602,9 @@ def check_robot_mates(doc, source, paths):
                         require(actual.kind == "plane" and same_plane(actual, frame), f"{joint.Label}: wrong face")
                     else:
                         require(actual.kind != "plane" and same_axis(actual, frame), f"{joint.Label}: wrong axis")
-                world = UtilsAssembly.getJcsGlobalPlc(getattr(joint, f"Placement{i}"), ref)
-                require((world.Base-target.Base).Length < 1e-5
-                        and world.Rotation.multVec(Z).dot(target.Rotation.multVec(Z)) > 1-1e-9,
+                connector = connectors[i-1]
+                require((connector.Base-target.Base).Length < 1e-5
+                        and connector.Rotation.multVec(Z).dot(target.Rotation.multVec(Z)) > 1-1e-9,
                         f"{joint.Label}: connector differs from the SolidWorks frame")
         if bore_normals:
             require(abs(bore_normals[0].dot(bore_normals[1])) < 1e-6, f"{mate['name']}: bore planes are parallel")

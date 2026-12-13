@@ -5,6 +5,11 @@ the **Data** tab. Under **Component reference**, `Reference` gives the source
 of the dimensions, `Frame` the origin and axes, and `Scope` what the model
 includes and omits. The RBE substrate records its STEP file in `Source`.
 
+Show `MountFrame` in the tree to locate a component. Shared hardware has
+one local frame. Orient each instance with its link. The frame on a panel
+fitting follows the axis at the panel plane, and the handle frame follows
+the midpoint of the two feet as the span changes.
+
 | Component | Origin and mounting geometry |
 | --- | --- |
 | Damiao actuators | `CaseFrame` marks the housing and `OutputFrame` the rotating output. The bolt patterns are in hidden sketches. Each sketch label gives the thread size and depth. |
@@ -67,9 +72,12 @@ to compare them. The depths are `Dimensions.RegisterDepth` and
 
 The [RBE V2.0 assembly](../assemblies/RBE-Board-Assembly.FCStd) uses the
 [production substrate](electronics/RBE-Board.FCStd). The four mounting
-holes are on an 87.084 × 49.208 mm pattern. Edit `Dimensions.CN2X` and
-`Dimensions.CN2Y` in the substrate to move the two XT60 drills and the
-linked connector together.
+holes are on an 87.084 × 49.208 mm pattern. The module origin and substrate
+`MountFrame` are at the centre of that pattern on the underside. The
+corresponding datum on the [tray](../parts/printed/PCB-Carrier.FCStd)
+is `BoardFrame`. The tray's own `MountFrame` is on the torso centreline.
+Edit `Dimensions.CN2X` and `Dimensions.CN2Y` in the substrate to move the
+two XT60 drills and the linked connector together.
 
 ## Designing an RDK X5 mount
 

@@ -43,6 +43,8 @@ def check_profile(dim, model, path):
 
 
 def check_page(doc, path):
+    from cad_frames import source_frame
+
     pages = doc.findObjects("TechDraw::DrawPage")
     if len(pages) != 1:
         raise ValueError(f"{path}: expected one sheet")
@@ -56,6 +58,8 @@ def check_page(doc, path):
         or linked.Name != "Body"
     ):
         raise ValueError(f"{path}: wrong CNC model")
+    if not doc.Model.Placement.isSame(source_frame(linked).inverse(), 1e-6):
+        raise ValueError(f"{path}: the drawing link does not restore the manufacturing frame")
     views = [v for v in page.Views if v.TypeId == "TechDraw::DrawViewPart"]
     if not views or any(doc.Model not in view.Source for view in views):
         raise ValueError(f"{path}: missing model projection")

@@ -36,6 +36,7 @@ App = freecad_module("FreeCAD")
 import Mesh
 import Part
 
+from cad_frames import in_source_frame
 from parts_index import CAD, assembly_dependencies, assembly_files, drawing_files, model_files, model_properties, read_document
 from prepare_solidworks import SOLIDWORKS_METHODS
 
@@ -165,6 +166,7 @@ def check_rbe_connector(doc):
 
 def check_import(doc, reference):
     solids, sheets = reference
+    root = next(o for o in doc.Objects if hasattr(o, "PartNumber"))
     bases = [o for o in doc.Objects if o.Name.startswith("BaseGeometry") and o.TypeId == "PartDesign::Feature"]
     if len(bases) != len(solids):
         raise ValueError(f"{doc.Label}: source body count differs")
@@ -175,10 +177,11 @@ def check_import(doc, reference):
     if sheets is not None:
         pairs.append((surfaces, sheets))
     for obj, source in pairs:
-        compare_shapes(obj.Shape, source, f"{doc.Label}.{obj.Name}")
+        original = in_source_frame(obj.Shape, root)
+        compare_shapes(original, source, f"{doc.Label}.{obj.Name}")
         # A relocated hole can leave the area, volume and bounding box unchanged.
         if (getattr(obj.getParentGeoFeatureGroup(), "SourceElement", "").startswith("product:Board~")
-                and board_cylinders(obj.Shape) != board_cylinders(source)):
+                and board_cylinders(original) != board_cylinders(source)):
             raise ValueError(f"{doc.Label}: PCB hole positions or diameters differ from the source")
 
 
@@ -236,11 +239,58 @@ def check_mount_clearances(assembly, links):
                     raise ValueError(f"{assembly.Label}: {name} and {other} overlap by {overlap:.3f} mm³")
 
 
+def mounting_frame(doc, name):
+    frame = doc.getObject(name)
+    if frame is None or frame.TypeId != "App::LocalCoordinateSystem":
+        raise ValueError(f"{doc.Label}: missing {name}")
+    return frame
+
+
+def check_neutral_axes(robot):
+    """Follow the joint zeroes without moving the user's saved pose."""
+    def at_zero(parent, *joints):
+        for joint in joints:
+            parent = parent * joint.Placement1 * joint.NeutralFrame.inverse()
+        return parent
+
+    pelvis = robot.Pelvis.Placement
+    torso = at_zero(pelvis, robot.Waist)
+    chest = robot.Waist.Reference2[0].LinkedObject.Document
+    neck = (torso * chest.Frame.Placement * chest.HeadMount.Placement1).Base
+    left = at_zero(torso, robot.LeftShoulder).Base
+    right = at_zero(torso, robot.RightShoulder).Base
+    if left.y <= right.y or neck.z <= max(left.z, right.z):
+        raise ValueError(f"{robot.Label}: expected +Y left and +Z up at zero joint angles")
+
+    for hip in (robot.LeftHip, robot.RightHip):
+        leg = hip.Reference2[0].LinkedObject.Document
+        root = at_zero(pelvis, hip) * leg.Roll.Placement
+        foot = at_zero(root, leg.HipSwivel, leg.HipFlexion, leg.Knee, leg.AnklePitch, leg.AnkleRoll)
+        pads = [o for o in leg.Foot.Group if o.TypeId == "App::Link"
+                and o.LinkedObject.Document.getObject("FloorFrame")]
+        if len(pads) != 1:
+            raise ValueError(f"{leg.Label}: expected one sole with a floor datum")
+        pad, = pads
+        seat = foot * pad.Placement
+        bounds = pad.LinkedObject.Shape.transformed(seat.toMatrix()).optimalBoundingBox(False)
+        if bounds.XMax - foot.Base.x <= foot.Base.x - bounds.XMin or abs(bounds.ZMin) > 1e-5:
+            raise ValueError(f"{leg.Label}: expected toes along +X and the sole on Z = 0 at zero joint angles")
+
+
 def check_mounts(assembly, links):
     """Check the moving groups and the installed fasteners in a native assembly."""
     members = [o for o in assembly.Group if o.TypeId in ("App::Part", "App::Link", "Assembly::AssemblyLink")]
     if sum(assembly.isPartGrounded(o) for o in members) != 1:
         raise ValueError(f"{assembly.Label}: expected one grounded member")
+    doc = assembly.Document
+    robot = doc.getObject("Waist") is not None
+    frame = mounting_frame(doc, "FloorFrame" if robot else "MountFrame")
+    owner = frame.getParentGeoFeatureGroup()
+    if (owner not in members or not assembly.isPartGrounded(owner)
+            or not frame.getGlobalPlacement().isSame(App.Placement(), 1e-6)):
+        raise ValueError(f"{assembly.Label}: {frame.Name} must stay at the grounded assembly origin")
+    if robot:
+        check_neutral_axes(doc)
     for member in members:
         if not assembly.isPartConnected(member):
             raise ValueError(f"{assembly.Label}: no path to ground for {member.Label}")
@@ -336,6 +386,9 @@ def check_document(path, reference=None):
     previous = set(App.listDocuments())
     doc = App.openDocument(str(path))
     try:
+        expected_units = "Metric small parts & CNC (mm, mm/min)" if is_drawing else "Standard (mm, kg, s, °)"
+        if doc.UnitSystem != expected_units:
+            raise ValueError(f"{path}: expected {expected_units}, found {doc.UnitSystem}")
         if is_drawing:
             from check_drawings import check_page
             doc.recompute()
@@ -353,6 +406,10 @@ def check_document(path, reference=None):
         if not roots:
             raise ValueError(f"{path}: no solid part")
         for obj in roots:
+            if hasattr(obj, "PartNumber"):
+                names = ("CaseFrame", "OutputFrame") if obj.PartNumber.startswith("DM-J") else ("MountFrame",)
+                for name in names:
+                    mounting_frame(doc, name)
             shape = obj.Shape
             if (shape.isNull() or not shape.isValid() or not shape.Solids
                     or any(s.Volume <= 0 for s in shape.Solids)):

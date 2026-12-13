@@ -14,6 +14,7 @@ import Preferences
 import Sketcher
 import UtilsAssembly
 
+from cad_frames import fit_model, robot_axes, source_frame
 from check_parts import check_assembly, compare_shapes
 from parts_index import CAD, model_files, model_properties
 
@@ -40,7 +41,11 @@ def occurrence_placement(values):
     return P(matrix)
 
 
-def library_frame(number):
+def library_frame(number, part):
+    return mating_offset(number) * source_frame(part).inverse()
+
+
+def mating_offset(number):
     if number.startswith("SHCS-"):
         diameter = float(number.split("-M")[1].split("x")[0])
         return P(V(diameter, 0, 0), R(Z, V(-1, 0, 0)))
@@ -232,7 +237,7 @@ def build_mechanical(assembly, source, index, library):
         link.Label = f"{number} ({occ['number']})"
         source_property(link, "SourceOccurrence", occ["name"])
         source_property(link, "SourceConfiguration", occ["config"])
-        link.Placement = occurrence_placement(occ["transform"]) * library_frame(number)
+        link.Placement = occurrence_placement(occ["transform"]) * library_frame(number, bodies[number])
         links[occ["name"]] = link
     App.setActiveDocument(assembly.Document.Name)
     assembly.Document.recompute()
@@ -345,12 +350,37 @@ def build_board(assembly, source, library, work):
     definitions.Visibility = False
 
 
+def reference_frame(name, assembly):
+    # Keep mate operands and pattern steps in their native local coordinates.
+    # Only the enclosing document changes axes. The robot and the layout
+    # already share their vertical and sagittal directions in SolidWorks.
+    if name in ("Roboto", LAYOUT):
+        return robot_axes()
+    if name == BOARD:
+        board = next(o for o in assembly.Document.findObjects("App::Link")
+                     if getattr(o.LinkedObject, "PartNumber", None) == "RBE-Board-design")
+        parent = board.getParentGeoFeatureGroup()
+        frame = board.Placement * board.LinkedObject.Document.MountFrame.Placement
+        while parent != assembly:
+            frame = parent.Placement * frame
+            parent = parent.getParentGeoFeatureGroup()
+        return frame.inverse()
+    # The mirrored source arm lacks the shoulder yoke. Index both source
+    # arms on the elbow yoke, which occurs exactly once in either arm.
+    anchor = {"Chest": "RB000159_02", "Right-Arm": "RB000152_02",
+              "Mirrored-Arm": "RB000152_02-mirror"}[name]
+    link, = (o for o in assembly.Group if o.TypeId == "App::Link"
+             and o.LinkedObject.PartNumber == anchor)
+    return link.Placement.inverse()
+
+
 def build(path, source, work, index, library):
     import FreeCADGui as Gui
 
     titles = {"Roboto": "RoboParty ROBOTO_ORIGIN V2.0", BOARD: "RBE board assembly", LAYOUT: "Positioning layout",
               "Right-Arm": "Right arm", "Mirrored-Arm": "Mirrored arm", "Chest": "Chest"}
     doc = App.newDocument(path.stem.replace("-", ""))
+    doc.UnitSystem = "Standard (mm, kg, s, °)"
     doc.Label = titles[path.stem]
     assembly = doc.addObject("Assembly::AssemblyObject", "Assembly")
     assembly.Label = doc.Label
@@ -375,15 +405,10 @@ def build(path, source, work, index, library):
         build_layout(assembly, source)
     else:
         build_mechanical(assembly, source, index, library)
+    assembly.Placement = reference_frame(path.stem, assembly)
     doc.recompute()
     App.setActiveDocument(doc.Name)
-    view = Gui.activeDocument().activeView()
-    if path.stem == "Roboto":
-        # SolidWorks uses +X towards the head. Set the camera's up direction.
-        view.setCameraOrientation(R(V(), V(1, 0, 0), V(0.55, -1.2, 1.6), "ZYX"))
-    else:
-        view.viewAxonometric()
-    view.fitAll()
+    fit_model(Gui.activeDocument().activeView())
     doc.save()
 
 
@@ -399,7 +424,7 @@ def compare_mechanical(assembly, source, index, library):
                 and link.LinkedObject.PartNumber == number, f"{link.Label}: wrong library model")
         require(link.SourceConfiguration == occ["config"] and link.Visibility == occ["visible"],
                 f"{link.Label}: configuration or visibility differs")
-        saved = link.Placement * library_frame(number).inverse()
+        saved = link.Placement * library_frame(number, link.LinkedObject).inverse()
         require(saved.isSame(occurrence_placement(occ["transform"]), 1e-6), f"{link.Label}: source placement differs")
     ground = {g.ObjectToGround.SourceOccurrence for g in doc.Joints.Group if hasattr(g, "ObjectToGround")}
     require(ground == set(source["fixed"]), f"{doc.Label}: grounded occurrences differ")
@@ -488,6 +513,8 @@ def compare_board(assembly, source, library, work):
 
 def compare(path, source, index, library, work):
     doc = App.openDocument(str(path))
+    require(doc.Assembly.Placement.isSame(reference_frame(path.stem, doc.Assembly), 1e-6),
+            f"{path.name}: assembly axes differ")
     require(doc.Assembly.Source == source["file"], f"{path.name}: wrong SolidWorks source")
     if path.stem == "Roboto":
         from freecad_robot import compare_robot
