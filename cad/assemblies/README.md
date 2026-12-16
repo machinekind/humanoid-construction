@@ -40,6 +40,19 @@ and press the space bar to hide them.
 
 Both arms open with **Use Angles** enabled. Turn it off to drag an elbow.
 
+### Local supplier detail
+
+Open `cad/supplier/Czesio-detail.FCStd` for the detailed version. It links
+23 Damiao housings and 13 output flanges. The ten remaining outputs use
+the [kit flange](../components/README.md#actuators) for the 6 mm locating bosses.
+The five subassemblies are in `cad/supplier/czesio`. Keep all six
+documents local.
+
+To build it, [import both Damiao models](../components/README.md#local-supplier-models)
+and run the [Czesio macro](../../tools/build_czesio_detail.FCMacro) in FreeCAD.
+Move the existing `Czesio-detail.FCStd` and `czesio` folder out of
+`cad/supplier` before rebuilding.
+
 ## Move a joint
 
 Each limb moves as a unit in the robot. To bend an elbow, open the arm,

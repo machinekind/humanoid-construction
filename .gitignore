@@ -4,3 +4,4 @@ __pycache__/
 
 # Local manufacturer models from the FreeCAD import macro
 /cad/supplier/*-detail.FCStd
+/cad/supplier/czesio/*.FCStd
