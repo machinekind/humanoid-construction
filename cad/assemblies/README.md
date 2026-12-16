@@ -13,6 +13,33 @@ Left and right are the robot’s own.
 | [RBE V2.0](RBE-Board-Assembly.FCStd) | PCB, connector positions and package envelopes |
 | [Positioning layout](Positioning-Layout.FCStd) | Reference sketches from the source project |
 
+## Czesio
+
+Open [Czesio.FCStd](Czesio.FCStd) for the 13 December 2026 build with
+both feet on the floor and the arms lowered. The [torso](czesio/Chest.FCStd)
+has four lifting eyes, rear controls and a clear battery top. The model
+omits the head, Raspberry Pi and RBE board. The [artwork](../NOTICE.md#czesio-markings)
+is embedded in the models. The eye profiles, fine print and concealed
+cable runs are approximate.
+
+Each eye uses a linked ISO 7093-1 M4 washer and ISO 4032 M4 nut.
+**Substitute** marks parts selected by fit where the exact model is
+unknown. The arm guides use ISO 7089 M4 washers. The cable ties link
+to fitted loops of the same [2.5 × 100 mm tie](../components/fasteners/Cable-Tie-2.5x100.FCStd).
+The perforated strap at the battery follows the footage.
+
+The cables keep their shape when the joints move. Before
+[changing the pose](#move-a-joint), select the affected wiring groups
+and press the space bar to hide them.
+
+| Document | Wiring groups |
+| --- | --- |
+| [Czesio](Czesio.FCStd) | **Waist and hip wiring** |
+| [Right arm](czesio/Right-Arm.FCStd) · [Left arm](czesio/Left-Arm.FCStd) | **Arm wiring** |
+| [Right leg](czesio/Right-Leg.FCStd) · [Left leg](czesio/Left-Leg.FCStd) | **Leg wiring** |
+
+Both arms open with **Use Angles** enabled. Turn it off to drag an elbow.
+
 ## Move a joint
 
 Each limb moves as a unit in the robot. To bend an elbow, open the arm,
