@@ -39,6 +39,11 @@ and models. Product names identify the component that a model represents.
 
 ## Czesio markings
 
+The [chest](assemblies/czesio/Chest.FCStd) and
+[right arm](assemblies/czesio/Right-Arm.FCStd) store the artwork as curves.
+Select a mark to see the source filename and SHA-256. The marks belong to
+their respective owners.
+
 - The university badge uses `logoPWr_PL_pion_biale.pdf` from the 22 May 2026
   [Wrocław University of Science and Technology logo pack](https://pwr.edu.pl/kontakt/logotyp).
   The university requires permission to use its mark.
