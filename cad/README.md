@@ -126,6 +126,7 @@ are counted as low heads. Check head height before substitution.
 | Model | In [Roboto](assemblies/Roboto.FCStd) | In kit | Extra |
 | --- | ---: | ---: | ---: |
 | [Button-M4x8 — Button head screw M4 x 8](components/fasteners/Button-M4x8.FCStd) | 12 | 0 | 12 |
+| [Cable-Tie-2.5x100 — Small cable tie, fitted loops](components/fasteners/Cable-Tie-2.5x100.FCStd) | 0 | 0 | 0 |
 | [LowHead-M4x10 — Low-profile M4 x 10](components/fasteners/LowHead-M4x10.FCStd) | 4 | 0 | 4 |
 | [LowHead-M4x12 — Low-profile M4 x 12](components/fasteners/LowHead-M4x12.FCStd) | 0 | 20 | 0 |
 | [LowHead-M4x6 — Low-profile M4 x 6](components/fasteners/LowHead-M4x6.FCStd) | 4 | 0 | 4 |

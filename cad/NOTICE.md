@@ -50,6 +50,13 @@ The documents contain no workbench code.
 On 2026-12-16 the same workbench supplied Czesio's ISO 7089 M4
 washers, ISO 7093-1 M4 washers and ISO 4032 M4 nuts.
 
+The [cable tie](components/fasteners/Cable-Tie-2.5x100.FCStd) uses Chris Palmer's
+[NopSCADlib small_ziptie](https://github.com/nophead/NopSCADlib/blob/7db2734fb6e4298f5840863b628861991e7d6c84/vitamins/zipties.scad).
+OpenSCAD 2021.01 generated seven loop diameters with the library's
+[ziptie module](https://github.com/nophead/NopSCADlib/blob/7db2734fb6e4298f5840863b628861991e7d6c84/vitamins/ziptie.scad)
+(GPL-3.0-or-later). Each body records the call and the SHA-256 of the
+imported mesh. All seven represent the same 2.5 × 100 mm stock.
+
 The [AXK6085](components/bearings/AXK6085.FCStd) solid is **AXK6085** by
 CADENAS, supplied by [HVH Industrial for Koyo](https://hvhindustrial.com/product/35148).
 The [STEP file](https://hvhindustrial.com/cad_files/AXK6085.stp) dated
