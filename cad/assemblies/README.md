@@ -50,6 +50,16 @@ documents local.
 
 To build it, [import both Damiao models](../components/README.md#local-supplier-models)
 and run the [Czesio macro](../../tools/build_czesio_detail.FCMacro) in FreeCAD.
+Set `SLDPRT_EXPORT` to a checkout of
+[sldprt-export](https://github.com/XRTC5/sldprt-export/tree/31d3b5a9b115d9cbfc19bbf10906fcc29e8e3c57)
+to include the [panel meshes](../NOTICE.md#local-supplier-references).
+
+```sh
+SLDPRT_EXPORT=/path/to/sldprt-export freecad tools/build_czesio_detail.FCMacro
+```
+
+The meshes follow the hidden mounting solids. Show the solids for fit
+checks. Without `SLDPRT_EXPORT` the macro keeps the portable controls.
 Move the existing `Czesio-detail.FCStd` and `czesio` folder out of
 `cad/supplier` before rebuilding.
 

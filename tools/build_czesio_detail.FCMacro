@@ -1,4 +1,8 @@
+"""Build a local copy of Czesio with supplier drives and optional panel details."""
+
+import os
 import shutil
+import sys
 import uuid
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -57,6 +61,15 @@ def fit_parts(doc, parts):
         link.ViewObject.setElementColors(colours)
         if not link.Placement.isSame(pose, 1e-6):
             raise ValueError(f"{link.Label} moved during the drive substitution")
+
+    reader = os.environ.get("SLDPRT_EXPORT")
+    if reader and doc.getObject("PanelHardware"):
+        sys.path.insert(0, str(TOOLS))
+        try:
+            from czesio_panel import fit_panel
+        finally:
+            sys.path.pop(0)
+        fit_panel(doc, reader)
 
     doc.Uid = str(uuid.uuid4())
     doc.Assembly.Label += " · supplier drives"
