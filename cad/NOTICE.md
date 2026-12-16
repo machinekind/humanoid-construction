@@ -37,6 +37,18 @@ models. The populated board combines package models imported from the original
 assembly with simplified envelopes. Suppliers keep the rights to their own drawings
 and models. Product names identify the component that a model represents.
 
+## Czesio markings
+
+- The university badge uses `logoPWr_PL_pion_biale.pdf` from the 22 May 2026
+  [Wrocław University of Science and Technology logo pack](https://pwr.edu.pl/kontakt/logotyp).
+  The university requires permission to use its mark.
+- The department emblem follows the light areas of the
+  [Department of Artificial Intelligence icon](https://ai.pwr.edu.pl/images/icon.png).
+  The two-line caption is typeset separately.
+- The [Machinekind](https://machinekind.ai/) brand kit from August 2026
+  supplied `lockup-pionowy-white.svg` for the chest and
+  `lockup-pionowy-ink.svg` for the cylindrical arm label.
+
 ## Library components
 
 The [fastener bodies](components/README.md#fasteners) were generated on
