@@ -47,6 +47,9 @@ The library distributes the resulting standard hardware geometry and
 FreeCAD features under [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt).
 The documents contain no workbench code.
 
+On 2026-12-16 the same workbench supplied Czesio's ISO 7089 M4
+washers, ISO 7093-1 M4 washers and ISO 4032 M4 nuts.
+
 The [AXK6085](components/bearings/AXK6085.FCStd) solid is **AXK6085** by
 CADENAS, supplied by [HVH Industrial for Koyo](https://hvhindustrial.com/product/35148).
 The [STEP file](https://hvhindustrial.com/cad_files/AXK6085.stp) dated

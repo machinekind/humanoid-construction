@@ -131,6 +131,7 @@ are counted as low heads. Check head height before substitution.
 | [LowHead-M4x6 — Low-profile M4 x 6](components/fasteners/LowHead-M4x6.FCStd) | 4 | 0 | 4 |
 | [LowHead-M4x8 — Low-profile M4 x 8](components/fasteners/LowHead-M4x8.FCStd) | 38 | 20 | 18 |
 | [Nut-M3 — Hexagon nut M3](components/fasteners/Nut-M3.FCStd) | 4 | 0 | 4 |
+| [Nut-M4 — Hexagon nut M4](components/fasteners/Nut-M4.FCStd) | 0 | 0 | 0 |
 | [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd) | 0 | 30 | 0 |
 | [Pin-4x22 — Dowel pin 4 x 22](components/fasteners/Pin-4x22.FCStd) | 0 | 30 | 0 |
 | [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd) | 0 | 20 | 0 |
@@ -155,6 +156,8 @@ are counted as low heads. Check head height before substitution.
 | [SHCS-M6x12 — Socket head screw M6 x 12](components/fasteners/SHCS-M6x12.FCStd) | 0 | 2 | 0 |
 | [SHCS-M6x16 — Socket head screw M6 x 16](components/fasteners/SHCS-M6x16.FCStd) | 0 | 2 | 0 |
 | [Standoff-M3x15 — Brass standoff, 15 mm body and 3 mm stud](components/fasteners/Standoff-M3x15.FCStd) | 0 | 10 | 0 |
+| [Washer-Large-M4 — Large series washer M4](components/fasteners/Washer-Large-M4.FCStd) | 0 | 0 | 0 |
+| [Washer-M4 — Plain washer M4](components/fasteners/Washer-M4.FCStd) | 0 | 0 | 0 |
 
 ### Panel
 
