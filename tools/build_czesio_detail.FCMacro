@@ -1,0 +1,138 @@
+"""Build a local copy of Czesio with supplier drives and optional panel details."""
+
+import os
+import shutil
+import sys
+import uuid
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import FreeCAD as App
+import Part
+
+
+TOOLS = Path(__file__).resolve().parent
+CAD = TOOLS.parent / "cad"
+SUPPLIER = CAD / "supplier"
+ROBOT = "Czesio-detail.FCStd"
+DRIVES = ("DM-J10010L-2EC", "DM-J4340P-2EC")
+
+
+def housing_colours(case):
+    """Pick out the engraved text and the cooling channels on the supplied covers."""
+    large = case.Document.Body.PartNumber == DRIVES[0]
+    colours = {}
+    for i, face in enumerate(case.Shape.Faces, 1):
+        colour = (0.13, 0.14, 0.16)
+        box = face.BoundBox
+        if box.ZLength < 0.02 and isinstance(face.Surface, Part.Plane):
+            z = box.ZMin
+            if large and abs(z + 51.2) < 0.01 and box.XLength > 8:
+                colour = (0.055, 0.060, 0.070)
+            elif large and abs(z + 52.7) < 0.01 and face.Area < 4:
+                colour = (0.81, 0.82, 0.83)
+            elif not large and abs(z + 56.45) < 0.005:
+                colour = (0.75, 0.76, 0.77)
+        colours[f"Face{i}"] = colour
+    return colours
+
+
+def fit_parts(doc, parts):
+    # Keep the plugs that terminate the leg cables. The supplied housings
+    # already include their covers, fasteners, connectors and inscriptions.
+    for group in doc.findObjects("App::DocumentObjectGroup", "^DriveFinish"):
+        for item in list(group.Group):
+            if not item.Name.startswith(("PowerHeader", "DataHeader", "Contacts")):
+                doc.removeObject(item.Name)
+        if group.Group:
+            group.Label = group.Label.split(" · ")[0] + " · cable plugs"
+        else:
+            doc.removeObject(group.Name)
+
+    for link in doc.findObjects("App::Link"):
+        old = link.LinkedObject
+        key = (Path(old.Document.FileName).stem, old.Name)
+        # Leave KitRotor in place for the longer register bosses.
+        if key not in parts:
+            continue
+        target, colours = parts[key]
+        pose = link.Placement
+        link.LinkedObject = target
+        link.ViewObject.setElementColors(colours)
+        if not link.Placement.isSame(pose, 1e-6):
+            raise ValueError(f"{link.Label} moved during the drive substitution")
+
+    reader = os.environ.get("SLDPRT_EXPORT")
+    if reader and doc.getObject("PanelHardware"):
+        sys.path.insert(0, str(TOOLS))
+        try:
+            from czesio_panel import fit_panel
+        finally:
+            sys.path.pop(0)
+        fit_panel(doc, reader)
+
+    doc.Uid = str(uuid.uuid4())
+    doc.Assembly.Label += " · supplier drives"
+    doc.recompute()
+    if doc.Assembly.solve() != 0:
+        raise ValueError(f"Cannot solve {doc.Label}")
+    doc.recompute()
+    for obj in doc.Objects:
+        if not obj.isValid():
+            raise ValueError(f"{doc.Label} / {obj.Label} — {obj.getStatusString()}")
+    doc.save()
+
+
+def build(folder):
+    parts = {}
+    for name in DRIVES:
+        path = SUPPLIER / f"{name}-detail.FCStd"
+        if not path.is_file():
+            raise FileNotFoundError(f"Run import_supplier_models.FCMacro first. Missing {path}")
+        model = App.openDocument(str(path), True)
+        if not model.getObject("CaseSolids") or not model.getObject("FlangeSolids"):
+            raise ValueError(f"Reimport the split housing and output for {name}")
+        parts[name, "Body"] = model.CaseSolids, housing_colours(model.CaseSolids)
+        flange = model.FlangeSolids
+        parts[name, "Rotor"] = flange, {
+            f"Face{i + 1}": (0.23, 0.25, 0.27) for i in range(len(flange.Shape.Faces))
+        }
+
+    # Match the depth of assemblies/ and assemblies/czesio/ so FreeCAD
+    # resolves the existing relative paths before and after the move.
+    source = CAD / "assemblies"
+    (folder / "czesio").mkdir()
+    for part in (source / "czesio").glob("*.FCStd"):
+        shutil.copyfile(part, folder / "czesio" / part.name)
+    shutil.copyfile(source / "Czesio.FCStd", folder / ROBOT)
+    robot = App.openDocument(str(folder / ROBOT))
+    for link in robot.findObjects("App::Link"):
+        if link.LinkedObject.TypeId == "Assembly::AssemblyObject":
+            child = link.LinkedObject.Document
+            if Path(child.FileName).parent != folder / "czesio":
+                raise ValueError(f"Expected a local copy of {child.Label}")
+            fit_parts(child, parts)
+    fit_parts(robot, parts)
+
+
+def main():
+    for target in (SUPPLIER / ROBOT, SUPPLIER / "czesio"):
+        if target.exists():
+            raise FileExistsError(f"Move {target} aside to keep your local edits before rebuilding")
+    previous = set(App.listDocuments())
+    with TemporaryDirectory(dir=CAD) as temp:
+        folder = Path(temp)
+        try:
+            build(folder)
+        finally:
+            for name in reversed(list(App.listDocuments())):
+                if name not in previous and name in App.listDocuments():
+                    App.closeDocument(name)
+        (SUPPLIER / "czesio").mkdir()
+        for path in (folder / "czesio").glob("*.FCStd"):
+            path.replace(SUPPLIER / "czesio" / path.name)
+        (folder / ROBOT).replace(SUPPLIER / ROBOT)
+    App.Console.PrintMessage(f"Created {SUPPLIER / ROBOT}\n")
+
+
+main()

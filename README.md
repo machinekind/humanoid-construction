@@ -22,6 +22,7 @@ the [parts](cad/README.md), assemblies and drawings.
 
 | Task | Where to look |
 | --- | --- |
+| Inspect the Czesio build | Open [Czesio.FCStd](cad/assemblies/Czesio.FCStd) for the standing robot with its wiring, colours and decals. See [posing Czesio](cad/assemblies/README.md#czesio) before moving a joint. |
 | Find the model for a RoboParty SolidWorks file | The [filename cross-reference](cad/solidworks-index.csv) gives the local part number. |
 | Change a part | [Choose the right model](cad/migration.md#choosing-a-model), then follow [Adapting a part](cad/migration.md#adapting-a-part). |
 | Design a mount for a purchased component | The [mounting references](cad/components/README.md) describe the origin, hole patterns and limits of each model. |
