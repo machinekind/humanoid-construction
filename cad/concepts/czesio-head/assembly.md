@@ -61,9 +61,14 @@ separately. Do not drill the nominal thread diameter as a tap pilot.
    1 mm nominal depth in each socket. Hold the stud while locking the
    nuts, then remeasure. Adjust off the head. Turning the installed stud
    moves engagement from one end to the other. Fit each lower M3×12 from
-   inside, the upper M3×12 from outside with its narrow spacer. A short
-   key fits between the opposing pins. Hold the face in a fixture while
-   removing either rod. Check free swivel after tightening.
+   inside. From outside, slide an M3×16 through a 2.5 mm steel spacer,
+   the upper ball and a second identical spacer into the flat end of
+   the lug beam. A short key fits between the opposing pins. Check
+   that each Ø3.7 spacer sits fully on the ball and clears the socket.
+   Chamfer both bore edges 0.10 × 45° to clear the screw fillet in
+   either orientation. Check the actual under-head radius and the
+   remaining flat contact on the insert. Hold the face in a fixture
+   while removing either rod. Check free swivel after tightening.
 7. **Mount the OAK 4 D Wide.** Support the housing on both pads of the
    rail. Verify the available thread depth before installing the two
    M4×8 screws from below. Fit the cheeks, jaw and crown. For service,
@@ -108,10 +113,14 @@ separately. Do not drill the nominal thread diameter as a tap pilot.
   by 0.25 mm. Select pairs within 53 ±0.125 mm after locking. Measure
   both, check engagement and calibrate the actual neutral. Reject a
   short thread, bottomed stud, forced ball angle or nut creep. Sweep
-  both directions with the real screws and a supported load. Nominal
-  socket clearance is 0.49 mm at the working limit and only 0.29 mm
-  with compressed stops. Measure minimum gaps under reversal and limit
-  travel if tolerances, flex or stopping distance consume the margins.
+  both directions with the real screws and a supported load. Mark each
+  socket relative to the crank pin. Check that the marks stay within
+  ±5° about the rod axis through repeated reversals. The model allows
+  0.56 mm in service and 0.36 mm in overtravel at that offset. Require
+  measured positive clearance throughout braking, including flex and
+  measurement uncertainty. If the cups drift further, bind or mark a
+  spacer, stop and resolve rotation or reduce travel before powering.
+  Verify spacer bearing pressure and clamp loss on the polymer insert.
 
 ## Service access
 
@@ -143,7 +152,7 @@ appropriate low-voltage supply.
 | Turntable | Turn both annuli and their registers from common datums. Machine bolt circles in a second operation. | Check THK clamp, runout and housing requirements. Match both 0.50 mm gaps to actual ring width. Check axial float, radial error and load sharing after anodising. |
 | Uprights and saddles | Paired 6 mm plates, keyed and edge tapped. Machine the motor spotfaces from the outside. | Machine both upright bearing seats in a common fixture. Allow for finish buildup. Check thin walls at the saddle foot and cutter access at internal corners. |
 | Cross and shaft | Two pitch journals and two roll bearing seats. Machined shoulders, collars, M3 screws and plain washers. | Establish a locating side and a floating side. Dimension the fits and outer-ring retention after selecting bearing tolerances. Avoid trapping both rings with uncontrolled preload. |
-| Rail, spine and beam | Three machined pieces replace a deep monolithic yoke. | Verify the thin rail floor under the recessed heads and both thread margins. Confirm milling tool access at the integral followers and pin roots. |
+| Rail, spine and beam | Three machined pieces replace a deep monolithic yoke. | Verify the thin rail floor under the recessed heads and both thread margins. Confirm milling tool access at the integral followers and lug taps. |
 | Pins and bushes | Two dowels per motor output and two fitted Ø4 yaw pins in the hub. | Check flange clocking, hole depths, actual dowel fit and backlash. Specify retention of bushes, posts and elastomer facings. |
 | Printed shell and tray | PA12 with integral bosses. | Allow for shrinkage and actual inserts. Proof the bosses in pull-out and creep at temperature. Avoid a threaded insert breaking through to a PCB. The cosmetic shell has no fall rating. |
 
@@ -170,7 +179,8 @@ method.
 | Roll and pitch retainers | M3×6 | 0.5 | 5.5 |
 | Rear case | M3×8 | 4 | 4 |
 | Crank to flange | M3×16 | 12 | 4 |
-| Lower / upper ball | M3×12 | 6 / 7 | 6 / 5 |
+| Lower ball | M3×12 | 6 | 6 |
+| Upper ball, two 2.5 mm spacers | M3×16 | 11 | 5 |
 | Camera | M4×8 | 5 | 3 |
 
 The lower pin and tray screws have no nominal reserve through the mating
