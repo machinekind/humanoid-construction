@@ -1,0 +1,71 @@
+"""Install the local supplier enclosure and three split drives in the head assembly."""
+
+import shutil
+import uuid
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import FreeCAD as App
+import FreeCADGui as Gui
+
+CAD = Path(__file__).resolve().parents[1] / "cad"
+SUPPLIER = CAD / "supplier"
+TARGET = SUPPLIER / "Head-detail.FCStd"
+
+
+def build(path):
+    # A sibling of assemblies/ preserves the relative paths of the other components.
+    shutil.copyfile(CAD / "assemblies/Head.FCStd", path)
+    doc = App.openDocument(str(path))
+    doc.Uid = str(uuid.uuid4())
+    doc.Label = "Head-detail"
+    doc.Assembly.Label = "Czesio · supplier head"
+    camera = App.openDocument(str(SUPPLIER / "OAK-4-D-Wide-detail.FCStd"), True)
+    motor = App.openDocument(str(SUPPLIER / "DM-J3507-2EC-detail.FCStd"), True)
+    replacements = {
+        ("OAK-4-D-Wide", "Body"): camera.Enclosure,
+        ("DM-J3507-2EC", "Body"): motor.CaseSolids,
+        ("DM-J3507-2EC", "Rotor"): motor.FlangeSolids,
+    }
+    counts = dict.fromkeys(replacements, 0)
+    for link in doc.findObjects("App::Link"):
+        original = link.LinkedObject
+        key = Path(original.Document.FileName).stem, original.Name
+        if key in replacements:
+            before = link.Placement
+            link.LinkedObject = replacements[key]
+            if not before.isSame(link.Placement, 1e-6):
+                raise ValueError(f"{link.Label} moved during substitution")
+            counts[key] += 1
+    if tuple(counts.values()) != (1, 3, 3):
+        raise ValueError(f"Unexpected head component count {counts}")
+    doc.recompute()
+    if doc.Assembly.solve() != 0:
+        raise ValueError("The supplier assembly failed to close")
+    doc.recompute()
+    for obj in doc.Objects:
+        if not obj.isValid():
+            raise ValueError(f"{obj.Label} — {obj.getStatusString()}")
+    doc.save()
+
+
+def main():
+    if TARGET.exists():
+        raise FileExistsError(f"Move {TARGET} aside to keep your local edits before rebuilding")
+    for model in ("DM-J3507-2EC", "OAK-4-D-Wide"):
+        if not (SUPPLIER / f"{model}-detail.FCStd").is_file():
+            raise FileNotFoundError(f"Import {model} with import_supplier_models.FCMacro first")
+    previous = set(App.listDocuments())
+    with TemporaryDirectory(dir=CAD) as temp:
+        path = Path(temp) / TARGET.name
+        try:
+            build(path)
+        finally:
+            for name in reversed(list(App.listDocuments())):
+                if name not in previous and name in App.listDocuments():
+                    App.closeDocument(name)
+        path.replace(TARGET)
+    App.Console.PrintMessage(f"Created {TARGET}\n")
+
+
+main()
