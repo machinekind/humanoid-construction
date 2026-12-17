@@ -24,7 +24,7 @@ separately. Do not drill the nominal thread diameter as a tap pilot.
    Locate the inner ring on the seat and the outer ring in the cup.
    Lower the motor through the centre. Engage the Ø49 pilot and join
    bridge, seat and motor plate with eight M3×25 screws from below.
-   Tighten in opposed stages. Gauge the inner clamp and check drag.
+   Tighten in three or four opposed passes. Gauge the inner clamp and check drag.
    Keep the cup supported. Slide a sleeve over each of two ISO 7379
    5×16 M4 shoulders and seat the screws in the bridge from above.
 3. **Assemble the cross on the bench.** Press each bearing through the
@@ -87,9 +87,12 @@ separately. Do not drill the nominal thread diameter as a tap pilot.
   a 0.50 mm nominal gap while their shoulders contact the ring. Probe
   around both circles. Reject a bottomed flange, loose race or tilted
   seat. Compare starting torque and runout before and after each
-  [opposed tightening pass][fitment]. Confirm the aluminium flanges,
-  section stiffness, eight M3 positions per race and preload with THK
-  against its [housing guidance][clamp] before specifying bolt torque.
+  [opposed tightening pass][fitment]. Orient the RAU filler plug away
+  from the peak load zone. [THK recommends steel presser flanges][clamp]
+  and calls for consultation on RAU bolt sizes and counts. Confirm the
+  stiffness of these aluminium flanges, eight M3 positions per race
+  and preload with THK before specifying bolt torque. Do not copy the
+  steel housing torque table.
 - **Deck and stops.** Gauge the four 16 × 6 × 1.5 tongues in their
   16.2 × 6.06 × 1.65 pockets. Require full seating on the flat feet,
   clear of pocket floors and corner radii. Confirm shoulder seating and
@@ -177,7 +180,7 @@ sockets and both clamp patterns need explicit approval before
 the first powered test. Check the 0.5 mm inner screw projections above the
 plate and 2 mm projections beyond the shoulder screw taps.
 
-[fits]: https://www.thk.com/eu/en/products/cross_roller_ring/cross_roller_ring/design/0002/
-[clamp]: https://www.thk.com/in/en/products/cross_roller_ring/cross_roller_ring/design/0001/
+[clamp]: https://www.thk.com/eu/en/products/cross_roller_ring/cross_roller_ring/design/0002/
+[fits]: https://www.thk.com/in/en/products/cross_roller_ring/cross_roller_ring/design/0001/
 [fitment]: https://www.thk.com/jp/en/products/cross_roller_ring/cross_roller_ring/maintenance/0001/
 [shoulder]: https://www.elesa-ganter.pl/siteassets/PDF/PL/ISO%207379.pdf
