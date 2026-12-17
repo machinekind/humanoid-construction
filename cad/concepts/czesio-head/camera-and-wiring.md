@@ -65,7 +65,7 @@ on an active [PoE+ injector][startup] in the torso. Specify 2.5GBASE-T
 end to end for full link speed. The neutral model shows a rear service
 loop and entry through the bridge slot. Hide **Head wiring** before
 moving the head. Validate bend radius, strain relief and clearance on
-the actual harness throughout the motion. The 24 V motor feed is separate.
+the actual harness throughout the motion. The [48 V motor branch](mechanics.md#48-v-supply) is separate from PoE+.
 
 ![Neutral Ethernet lead and rear access](views/Harness.png)
 

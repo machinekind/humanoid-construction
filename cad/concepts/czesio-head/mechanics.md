@@ -36,9 +36,9 @@ direction preserves the gaze vector. The offset lens centres still translate.
 | Torso | Front RB000171_01 and rear RB000170_02. The installed models have 6 mm thick rails and Ø3.3 pilot geometry. The reference identifies M4 taps at $x=\pm62.5$, $y=-30,-20,\ldots,30$. Check actual thread depth and perpendicularity. |
 | Bridge | 140 × 80 × 6, Ø50 yaw aperture, fourteen Ø4.4 clearance holes. Eight recessed low heads at $y=\pm20,\pm30$. With 4.4 mm under the head an M4×10 enters 5.6 mm. Gauge the cross-drilled end holes first. |
 | Yaw | The drop seat carries the rear case at $z=-14.9$ with four M3×12 on PCD 41. The output face at $z=23$ supports the 6 mm deck through six recessed M3×6 on PCD 24. Registration, shear transfer and bearing capacity need verification. |
-| Side drives | Flanges face inwards at $(−58,\pm46,72)$. Each 5 mm saddle uses four M3×8 housing screws. A 12 mm crank hub passes through the saddle and uses six M3×16 output screws. The Ø4 × 13.3 pin spans the 4 mm web. Verify the locating holes, plug exits and tool clearance before detailing. |
+| Side drives | Flanges face outwards at $(-58,\pm43,72)$. Each 5 mm saddle uses four M3×8 housing screws. A 12 mm crank hub passes through the saddle and uses six M3×16 output screws. The Ø4 × 13.3 pin spans the 4 mm web. Verify the locating holes, plug exits and tool clearance before detailing. |
 | Cross | Ø6 pitch pins, Ø6 roll shaft, four 6 × 12 × 4 bearing envelopes. Two bearings per axis. The shaft, cross and fork carry the head weight even with the rods disconnected. Provide shoulders, retention, one axial locating side and means to align the bearing bores. |
-| Camera and face | The roll shaft carries a spine, transverse camera rail and the rear clevis. The shell carries no linkage reaction. The camera moves 14 mm back and 5 mm down relative to the previous concept. The rail screws enter the bottom Luxonis holes. |
+| Camera and face | The roll shaft carries a spine, transverse camera rail and the rear clevis. The shell carries no linkage reaction. The lip stays 64 mm forward and 44 mm above the cross. The rail screws enter the bottom Luxonis holes. |
 
 Use the [J3507 drawing][drawing] and the measured drive for final fits.
 The manufacturer's centre recess in the imported flange differs from the
@@ -46,6 +46,33 @@ drawing. The prototype uses the six output holes and assumes no central
 register. The rod ends and bearings represent required envelopes. The
 model still needs load-rated ends, pin retention, assembly access and a
 tolerance stack for the two bearing pairs.
+
+### Outboard cranks
+
+The two cases now fit between the original saddles. Their backs face each
+other across a 10.2 mm gap. The outside faces of the crank webs are at
+$|y|=55$ mm. The screw heads reach 58 mm. The rods run on the inside of
+the webs at $|y|=45$ mm in neutral. This keeps the joints inside the crank
+outline. Confirm connector access between the drives on real hardware.
+
+| Neutral rear view, previous layout | Neutral rear view, current layout |
+| --- | --- |
+| ![Cases outside the saddles](views/Outboard-Cases.png) | ![Cases inside the saddles](views/Inboard-Cases.png) |
+
+The two views use the same scale. The neck below the camera yoke narrows
+from 167.8 to 116.0 mm including screw heads. The drive centres move from
+$|y|=64.95$ to $24.05$ mm while $x=-58$ mm stays fixed. The resulting drop
+in yaw inertia from translating the two 150 g drives alone is
+$2(0.150)(0.06495^2-0.02405^2)=0.00109$ kg m². This excludes the cranks
+and wider upper lug. Moving both drives inwards symmetrically retains
+their fore-aft counterbalancing moment.
+
+The outboard rods need wider upper attachment points. Moving these 5 mm
+forward and using 60 mm rods clears the front edges of the saddles when
+looking up with roll. The shorter pitch lever increases the worst upward
+acceleration demand per crank from 0.564 to 0.666 Nm. The static peak
+bending moment changes from 0.195 to 0.196 Nm. The separate comparison
+below isolates the effect of placing the motors behind the yaw axis.
 
 ## Balancing the yaw output
 
@@ -68,9 +95,9 @@ and retention hardware are unknown. Measure them before release.
 
 | Group | Estimated mass | Estimated centre in neutral |
 | --- | ---: | --- |
-| Camera, moving yoke, jaw, crown, shaft and attached hardware | 0.929 kg | Relative to the cross, $(23.17,0,43.26)$ mm |
-| Complete rotating stage including the above | 1.560 kg | Relative to the yaw flange, $(-3.84,0.11,103.38)$ mm |
-| Complete installation including the fixed drive and bridge | 1.928 kg | Use this additional mass in the standing and walking model |
+| Camera, moving yoke, jaw, crown, shaft and attached hardware | 0.937 kg | Relative to the cross, $(22.84,0,42.93)$ mm |
+| Complete rotating stage including the above | 1.568 kg | Relative to the yaw flange, $(-3.91,0.11,103.30)$ mm |
+| Complete installation including the fixed drive and bridge | 1.936 kg | Use this additional mass in the standing and walking model |
 
 For a controlled comparison, translate only the centres of the two 150 g
 drives from $x=-5$ to $-58$ mm. Keep the new shell, linkage, fasteners and
@@ -79,11 +106,11 @@ $-2(0.150)(0.053)g=-0.156$ Nm. The first column represents a mass comparison onl
 
 | Position | Centres at −5 mm | Centres at −58 mm |
 | --- | ---: | ---: |
-| 15° up, level | 0.012 Nm | 0.168 Nm |
-| Neutral | 0.097 Nm | 0.059 Nm |
+| 15° up, level | 0.014 Nm | 0.170 Nm |
+| Neutral | 0.096 Nm | 0.060 Nm |
 | 40° down, level | 0.301 Nm | 0.145 Nm |
 | 40° down, 15° roll | 0.309 Nm | 0.169 Nm |
-| Maximum over all 26,741 samples | 0.310 Nm | **0.195 Nm** |
+| Maximum over all 26,741 samples | 0.310 Nm | **0.196 Nm** |
 
 The maximum drops 37% and moves from looking down to looking up with roll.
 At neutral the residual moment points backwards. The deck deliberately
@@ -104,18 +131,18 @@ those drives.
 | Main risk | Unknown combined load rating, runout and stiffness at the camera | Added mass, backlash or belt compliance, tooth loads and pinion side force. The RU42 alone adds about 290 g before redesigning the carrier. |
 
 A 0.020 kg m² yaw inertia, 6 rad/s² acceleration and 0.12 Nm drag allowance
-give $T_z=0.240$ Nm. These are sizing assumptions. Gravity imposes 15.31 N
+give $T_z=0.240$ Nm. These are sizing assumptions. Gravity imposes 15.39 N
 axial load. With a separate horizontal base acceleration of $0.5g$,
-radial load reaches 7.65 N. Maximizing over its direction at each pose gives
+radial load reaches 7.69 N. Maximizing over its direction at each pose gives
 
 $$
 M_{\perp,\max}=M_\perp+0.5g|S_z|,\qquad
 |T_z|_{\max}=0.240+0.5M_\perp.
 $$
 
-The individual maxima are **0.999 Nm bending** and **0.337 Nm yaw**.
+The individual maxima are **1.004 Nm bending** and **0.338 Nm yaw**.
 They occur for different acceleration directions. A separate upward $0.5g$
-case gives 22.96 N axial and 0.292 Nm maximum bending. These scenarios omit
+case gives 23.08 N axial and 0.294 Nm maximum bending. These scenarios omit
 impacts, flex, fast upper-body rotations and coupled acceleration terms.
 
 The [drive manual][manual] gives motor torque. It does not establish a
@@ -130,21 +157,23 @@ centred if the bearing bore and height permit it. Return to the
 ## Inverse kinematics
 
 In the yaw frame, relative to $O$, take $s=+1$ for left and $s=-1$ for right.
+The flange origin lies at $y=43s$. Point $C_s$ is on the same axis in the
+plane of the lower ball centre.
 
 $$
-C_s=(-58,28s,-53),\qquad A_s=R_y(\theta)R_x(\phi)(-36,30s,0)^T
+C_s=(-58,45s,-53),\qquad A_s=R_y(\theta)R_x(\phi)(-31,45s,0)^T
 $$
 
 $$
 D_s=C_s+38(\cos\alpha_s,0,\sin\alpha_s),\qquad
-\lVert A_s-D_s\rVert=57.
+\lVert A_s-D_s\rVert=60.
 $$
 
 With $(x,y,z)=A_s-C_s$ the forward neutral branch is
 
 $$
 \alpha_s=\operatorname{atan2}(z,x)-
-\arccos\frac{x^2+y^2+z^2+38^2-57^2}{76\sqrt{x^2+z^2}}.
+\arccos\frac{x^2+y^2+z^2+38^2-60^2}{76\sqrt{x^2+z^2}}.
 $$
 
 For $q=(\theta,\phi)$ the rows of the dimensionless Jacobian are
@@ -160,17 +189,17 @@ $$
 differences, inversion from both measured crank angles and equality of
 mechanical power. With pitch from −15° to 40° and roll from −15° to 15°,
 a 0.25° grid gives 26,741 pairs. The maximum condition number of $J$ is
-1.671. The cranks span −32.47° to 42.28°. Upper joint misalignment reaches
-15.97°. Specify additional travel for tolerances and verify actual ball
-cups. At 60°/s pitch and 45°/s roll the maximum crank speed is 19.14 rpm.
+1.771. The cranks span −43.49° to 37.20°. Upper joint misalignment reaches
+16.46°. Specify additional travel for tolerances and verify actual ball
+cups. At 60°/s pitch and 45°/s roll the maximum crank speed is 20.80 rpm.
 
 | Pitch | Roll | Left crank | Right crank |
 | ---: | ---: | ---: | ---: |
-| −15° | 0° | −18.10° | −18.10° |
-| 0° | 0° | −2.54° | −2.54° |
-| 0° | 15° | 8.98° | −14.99° |
-| 40° | 0° | 30.39° | 30.39° |
-| 40° | 15° | 42.28° | 21.72° |
+| −15° | 0° | −22.61° | −22.61° |
+| 0° | 0° | −9.19° | −9.19° |
+| 0° | 15° | 8.49° | −28.78° |
+| 40° | 0° | 19.92° | 19.92° |
+| 40° | 15° | 37.20° | 7.60° |
 
 ## Control compared with the ankles
 
@@ -180,13 +209,17 @@ policy is needed to hold a bench pose. Near neutral,
 
 $$
 J(0,0)\simeq
-\begin{bmatrix}0.961 & 0.801\\0.961 & -0.801\end{bmatrix}.
+\begin{bmatrix}0.851 & 1.235\\0.851 & -1.235\end{bmatrix}.
 $$
 
 The common motion mostly nods and the differential motion mostly tilts.
 The coefficients vary with the pose. Use the full Jacobian. Both angles
 are measured from forward horizontal, positive tip up. Calibrate the sign,
 neutral and encoder wrap of each mirrored output before using feedback.
+The new outputs face away from the centre. With a right-hand positive
+rotation about each outward flange normal, the conversion to tip-up
+increments is $\Delta\alpha_s=-s\,\Delta\alpha_{\mathrm{flange},s}$.
+Check the actual encoder directions and reset both zero offsets.
 
 | Function | Existing Czesio | Proposed head |
 | --- | --- | --- |
@@ -219,7 +252,7 @@ version and avoid applying the same PD term twice. Its [four fixed ankle
 entries][slots] cannot take another pair by configuration alone. The
 [Damiao limits table][driver] includes the 48 V 4340P and 10010L. Add a
 verified J3507 profile with matching MIT scaling in both directions. Use a
-protected 24 V feed and check CAN timing, IDs, adapter capacity and faults
+protected 48 V motor branch and check CAN timing, IDs, adapter capacity and faults
 with the extra traffic. A dedicated processor is only necessary if the
 existing hardware cannot meet the timing or interface requirements.
 
@@ -239,11 +272,26 @@ KV170 specification][ak] for CubeMars.
 
 | Drive | Rated / peak | Size | Mass | Decision |
 | --- | --- | --- | ---: | --- |
-| DM-J3507-2EC, 24 V | 0.8 / 3 Nm | Ø46 × 37.9 | 150 g | Three identical modules for the bench. Dual encoders, 7:1 internal reduction, CAN/CAN FD, rated 150 rpm. |
-| DM-J3507-2EC, 48 V version | 0.8 / 3 Nm | Ø46 × 37.9 | 150 g | Same nominal output torque. Consider only after checking actual battery limits and regenerative voltage. |
+| DM-J3507-2EC, 24 V | 0.8 / 3 Nm | Ø46 × 37.9 | 150 g | Alternative for a dedicated low-voltage supply only. |
+| DM-J3507-2EC, 48 V version | 0.8 / 3 Nm | Ø46 × 37.9 | 150 g | Selected for all three axes. Dual encoders, 7:1 internal reduction, CAN/CAN FD, rated 150 rpm. |
 | CubeMars AK40-10 KV170, 24 V | 1.3 / 4.1 Nm | Ø53 × 37 | 185 g | More continuous margin for the pair. Needs new mounts, a different driver interface and a fresh jaw sweep. The V3 dual-encoder unit has different dimensions. |
 | DM-J4310-2EC V1.1 | 3 / 7 Nm | Ø57 × 46 | about 300 g | Substantial reserve. Adds about 300 g to the pair and 5.5 mm to each case radius. Redesign the turret first. |
 | DM-J4340P-2EC, catalogue version | 9 / 27 Nm | Ø57 × 56.5 | about 375 g | Relevant to the existing robot. Too large for these cranks and the under-bridge yaw pocket. Its peak torque would overload a small linkage. |
+
+### 48 V supply
+
+Specify **DM-J3507-2EC (48 V)** on all three order lines. Use the switched
+motor branch of the [RBE board][rbe] with suitable branch protection.
+The [J3507 manual, pp. 7–8][manual] lists 0.6 A rated and 2 A peak supply
+current per drive at 48 V. The sum for three drives is 1.8 A rated and
+6 A peak. Verify the actual branch and simultaneous motor loads.
+
+The driver specifies 24–48 V operation and a 54 V maximum. Check the actual
+pack and charger limits, braking transients and drive protection settings
+before direct connection. A nominal 48 V label alone cannot establish
+compatibility. If the bus can exceed the drive limits, use a qualified
+regulated supply with provision for regenerative energy or select a
+drive rated for the actual bus. Keep the camera on its PoE+ injector.
 
 ## Tilt drive sizing
 
@@ -258,18 +306,18 @@ per crank. The vertical and lateral cases are separate.
 
 | Maximum over the sampled workspace | Estimate |
 | --- | ---: |
-| Gravity at pitch and roll, independent maxima | 0.409 and 0.102 Nm |
-| One crank at rest under gravity | 0.259 Nm |
-| One crank with the stated allowances | 0.435 Nm |
-| One crank with allowances and 0.5 g upward torso acceleration | 0.564 Nm |
-| One crank with allowances and 0.5 g lateral torso acceleration | 0.607 Nm |
-| Pushrod axial load with allowances on a stationary torso | 12.78 N |
-| Maximum axial force per unit crank torque | 40.64 N/Nm |
+| Gravity at pitch and roll, independent maxima | 0.408 and 0.102 Nm |
+| One crank at rest under gravity | 0.327 Nm |
+| One crank with the stated allowances | 0.502 Nm |
+| One crank with allowances and 0.5 g upward torso acceleration | 0.666 Nm |
+| One crank with allowances and 0.5 g lateral torso acceleration | 0.630 Nm |
+| Pushrod axial load with allowances on a stationary torso | 13.43 N |
+| Maximum axial force per unit crank torque | 39.51 N/Nm |
 
-The 0.607 Nm scenario uses about 76% of nominal output torque. This is
+The 0.666 Nm scenario uses about 83% of nominal output torque. This is
 a selection estimate. Confirm slow-speed holding temperature and continuous
 duty at the measured loads. At the 3 Nm catalogue peak a jam could put
-about 122 N into one rod before impact factors. Size pins, seats, buckling
+about 119 N into one rod before impact factors. Size pins, seats, buckling
 resistance and protection for credible fault loads.
 
 ## Travel and stops
@@ -294,3 +342,4 @@ $|\omega|t_d+\omega^2/(2a)$ in the approach profile. Even without delay,
 [runtime]: https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src
 [dm]: https://www.worldrobotconference.com/profile/robot/download/2025/06/30/%E8%BE%BE%E5%A6%99%E7%A7%91%E6%8A%80DAMIAO%20-%202025%E5%B9%B4%E4%BA%A7%E5%93%81%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C_20250630192546A441.pdf#page=3
 [ak]: https://www.cubemars.com/product/ak40-10-robotic-actuator.html
+[rbe]: https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb

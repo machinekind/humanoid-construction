@@ -73,6 +73,8 @@ axes and omits the caps and retaining rings.
 ## Actuators
 
 The [J3507](actuators/DM-J3507-2EC.FCStd) uses the flange face as its origin.
+The [head](../assemblies/Head.FCStd) selects the [48 V version](../concepts/czesio-head/mechanics.md#48-v-supply)
+on all three axes. Check the drive label against the link's `OrderCode`.
 The front case seat is 1 mm behind it. The rear seat is 37.9 mm behind
 it, with 3.2 mm of clearance before the M3 threads. The output sketch
 distinguishes six M3 holes on a 24 mm circle and three locating holes
