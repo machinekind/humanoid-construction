@@ -182,6 +182,7 @@ are counted as low heads. Check head height before substitution.
 | [Nut-M3-LH — M3 left hand locknut](components/fasteners/Nut-M3-LH.FCStd) | 0 | 0 | 0 |
 | [Nut-M4 — Hexagon nut M4](components/fasteners/Nut-M4.FCStd) | 0 | 0 | 0 |
 | [Pin-3x7 — 3 × 7 locating pin](components/fasteners/Pin-3x7.FCStd) | 0 | 0 | 0 |
+| [Pin-4x12 — 4 × 12 cylindrical dowel](components/fasteners/Pin-4x12.FCStd) | 0 | 0 | 0 |
 | [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd) | 0 | 30 | 0 |
 | [Pin-4x22 — Dowel pin 4 x 22](components/fasteners/Pin-4x22.FCStd) | 0 | 30 | 0 |
 | [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd) | 0 | 20 | 0 |
@@ -190,6 +191,7 @@ are counted as low heads. Check head height before substitution.
 | [SHCS-M3x14 — Socket head screw M3 x 14](components/fasteners/SHCS-M3x14.FCStd) | 0 | 0 | 0 |
 | [SHCS-M3x16 — Socket head screw M3 x 16](components/fasteners/SHCS-M3x16.FCStd) | 72 | 80 | 0 |
 | [SHCS-M3x20 — Socket head screw M3 x 20](components/fasteners/SHCS-M3x20.FCStd) | 4 | 0 | 4 |
+| [SHCS-M3x25 — Socket head screw M3 x 25](components/fasteners/SHCS-M3x25.FCStd) | 0 | 0 | 0 |
 | [SHCS-M3x6 — Socket head screw M3 x 6](components/fasteners/SHCS-M3x6.FCStd) | 12 | 20 | 0 |
 | [SHCS-M3x8 — Socket head screw M3 x 8](components/fasteners/SHCS-M3x8.FCStd) | 87 | 80 | 7 |
 | [SHCS-M4x10 — Socket head screw M4 x 10](components/fasteners/SHCS-M4x10.FCStd) | 80 | 100 | 0 |
@@ -205,8 +207,11 @@ are counted as low heads. Check head height before substitution.
 | [SHCS-M6x10 — Socket head screw M6 x 10](components/fasteners/SHCS-M6x10.FCStd) | 2 | 0 | 2 |
 | [SHCS-M6x12 — Socket head screw M6 x 12](components/fasteners/SHCS-M6x12.FCStd) | 0 | 2 | 0 |
 | [SHCS-M6x16 — Socket head screw M6 x 16](components/fasteners/SHCS-M6x16.FCStd) | 0 | 2 | 0 |
+| [Shoulder-5x16-M4 — ISO 7379 · M4 shoulder screw](components/fasteners/Shoulder-5x16-M4.FCStd) | 0 | 0 | 0 |
 | [Standoff-M3x15 — Brass standoff, 15 mm body and 3 mm stud](components/fasteners/Standoff-M3x15.FCStd) | 0 | 10 | 0 |
+| [Stud-M3x30 — M3 × 30 fully threaded rod](components/fasteners/Stud-M3x30.FCStd) | 0 | 0 | 0 |
 | [Washer-Large-M4 — Large series washer M4](components/fasteners/Washer-Large-M4.FCStd) | 0 | 0 | 0 |
+| [Washer-M3 — Plain washer · M3](components/fasteners/Washer-M3.FCStd) | 0 | 0 | 0 |
 | [Washer-M4 — Plain washer M4](components/fasteners/Washer-M4.FCStd) | 0 | 0 | 0 |
 | [Washer-PA-M3 — Insulating washer 3.2 × 7 × 0.5](components/fasteners/Washer-PA-M3.FCStd) | 0 | 0 | 0 |
 
