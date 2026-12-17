@@ -93,6 +93,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
 | --- | ---: |
 | [DM-J10010L-2EC — Actuator case](components/actuators/DM-J10010L-2EC.FCStd) | 9 |
+| [DM-J3507-2EC — J3507 case · 48 V](components/actuators/DM-J3507-2EC.FCStd) | 0 |
 | [DM-J4340P-2EC — Actuator case](components/actuators/DM-J4340P-2EC.FCStd) | 14 |
 
 ### Bearings
