@@ -100,10 +100,22 @@ def build():
     scene.Label = "Czesio-Mockup"
     # External links are resolved relative to the owning document.
     scene.saveAs(str(HERE / "Czesio-Mockup.FCStd"))
+    # Seat both modules on the front rail itself. The standing pose is
+    # very slightly above the rounded 1060 mm chest height.
+    torso = robot.Component017
+    rail = torso.LinkedObject.Document.Component001
+    plane = rail.Shape.copy()
+    plane.Placement = (
+        torso.getParentGeoFeatureGroup().getGlobalPlacement()
+        * torso.Placement
+        * rail.getParentGeoFeatureGroup().getGlobalPlacement()
+        * plane.Placement
+    )
+    top = plane.optimalBoundingBox(False).ZMax
     for name, reference, height in [
         ("CzesioModel", robot.Assembly, 0),
-        ("ControllersModel", tray.Assembly, 1060),
-        ("MockupModel", head, 1060),
+        ("ControllersModel", tray.Assembly, top),
+        ("MockupModel", head, top),
     ]:
         link = scene.addObject("App::Link", name)
         link.LinkedObject = reference
