@@ -103,6 +103,8 @@ document records the source URL, revision and SHA-256 on its top-level part.
 
 | Component | Source and revision |
 | --- | --- |
+| DM-J3507-2EC | [Damiao output and housing](https://github.com/dmBots/DM-J3507-2EC/blob/d768163b0c63dd1ce7eb58085edf89a1d2be0efd/models/3d/DM-J3507-2EC-3D-20261212.stp), dated 2026-12-12 |
+| OAK 4 D Wide | [Luxonis common OAK 4 D enclosure](https://oak-files.fra1.cdn.digitaloceanspaces.com/OAK4-D/260430_OAK4-D-ALL_CCMS_ENCLOSURE.step), exported 2026-04-30 |
 | RDK X5 | [D-Robotics LPDDR4 4266 MHz V1.0 PCB](https://archive.d-robotics.cc/downloads/hardware/rdk_x5/RDK_X5_LPDDR4_4266MHz_V1P0_pcb.stp), exported 2024-09-05 |
 | DM-J4340P-2EC | [Damiao V1.1](https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/models/3d/DM-J4340P-2EC-V1.1_3d_20260228_1.stp), dated 2026-02-28 |
 | DM-J10010L-2EC | [Damiao 0730_1](https://github.com/dmBots/DM-J10010L-2EC/blob/8cb9a8878504b0ef120d860c2606ef676dc93e66/models/3d/dm-j10010l-0730_1.STEP), exported 2024-07-30 |
