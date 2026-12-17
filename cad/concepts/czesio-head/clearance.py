@@ -62,7 +62,7 @@ def check_layout(doc):
 
 
 def check_pins(doc):
-    """Check all four swivel centres, their grips and the threaded turnbuckle."""
+    """Check all four swivel centres, their grips and the installed stud."""
     for side in ("Left", "Right"):
         for member, joint, sign in [("Drive", "Lower", -1), ("Face", "Upper", 1)]:
             group = doc.Face if member == "Face" else doc.getObject(side + member)
@@ -169,21 +169,23 @@ def service(doc):
         n: link
         for n, (_, link) in links.items()
         if getattr(link.LinkedObject, "PartNumber", "").startswith(
-            ("SHCS-", "LowHead-")
+            ("SHCS-", "Shoulder-")
         )
     }
-    assert len(screws) == 88
+    assert len(screws) == 89
     stages = {}
     for name, link in screws.items():
         host = str(link.ExpressionEngine)
         # Some screws enter before their subassembly meets the next module.
         stage = "complete"
         yaw = 0
-        if link.LinkedObject.PartNumber == "LowHead-M4x10":
+        if link.LinkedObject.PartNumber == "SHCS-M4x10":
             p = link.Placement.Base
             if p.x < 0:
                 yaw = 60 if p.y > 0 else -60
-        if "FaceMount" in host or "YawHub" in host:
+        if link.LinkedObject.PartNumber == "Shoulder-5x16-M4":
+            stage = "posts" if "BridgePlate" in host else "feet"
+        elif "FaceMount" in host or "YawHub" in host:
             stage = "yaw"
         elif "Platform" in host and link.Placement.Rotation.multVec(V(0, 0, 1)).z < 0:
             stage = "feet"
@@ -200,14 +202,21 @@ def service(doc):
                 stage == "yaw"
                 and group != "Bridge"
                 and not (name in names or name in ("YawHub", "YawOutput"))
+                and not (
+                    group == "Deck"
+                    and getattr(link.LinkedObject, "PartNumber", "")
+                    in ("Pin-3x7", "Pin-4x12")
+                )
             ):
+                continue
+            if stage == "posts" and group != "Bridge":
                 continue
             if stage == "feet" and (
                 group != "Deck"
                 or name in ("YawHub", "YawOutput")
                 or "YawHub" in str(link.ExpressionEngine)
                 or getattr(link.LinkedObject, "PartNumber", "")
-                in ("Neck-Ring", "Neck-Rim", "Pin-3x7")
+                in ("Neck-Ring", "Neck-Rim", "Pin-3x7", "Pin-4x12")
             ):
                 continue
             if stage == "shaft" and name == "Yoke":
@@ -219,7 +228,8 @@ def service(doc):
             link = screws[name]
             pose = locations[links[name][0]] * link.Placement
             axis = pose.Rotation.multVec(V(0, 0, 1))
-            length = int(link.LinkedObject.PartNumber.split("x")[-1])
+            number = link.LinkedObject.PartNumber
+            length = -link.LinkedObject.Shape.optimalBoundingBox(False).ZMin
             top = max((v.Point - pose.Base).dot(axis) for v in solid[name].Vertexes)
             radius = max(
                 (v.Point - pose.Base).cross(axis).Length for v in solid[name].Vertexes
@@ -227,8 +237,8 @@ def service(doc):
             for radius_mm, reach in [
                 (radius + 0.04, length + 1),
                 (
-                    2 if "M4" in link.LinkedObject.PartNumber else 1.5,
-                    118 if link.LinkedObject.PartNumber == "LowHead-M4x10" else 35,
+                    2 if "M4" in number else 1.5,
+                    118 if number == "SHCS-M4x10" else 35,
                 ),
             ]:
                 path = Part.makeCylinder(
@@ -425,9 +435,9 @@ def sweep(doc):
                     key = "Drives"
                 elif n in ("Neck-Brace", "Neck-Fork") or "Brace" in seat:
                     key = "Fork"
-                elif "Saddle" in seat or n in ("Neck-Saddle", "Neck-Shim"):
+                elif "Saddle" in seat or n == "Neck-Saddle":
                     key = "Saddle"
-                elif n in ("Neck-Hub", "Pin-3x7") or "YawHub" in seat:
+                elif n in ("Neck-Hub", "Pin-3x7", "Pin-4x12") or "YawHub" in seat:
                     continue
                 else:
                     key = "Platform"

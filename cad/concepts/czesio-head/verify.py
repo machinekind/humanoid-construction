@@ -109,10 +109,9 @@ def bill(head):
                 instances[number] += 1
                 bodies[number] = obj
             if name == "Head":
-                assert (
-                    instances.pop("igubal-Ball")
-                    == instances["KBRM-03"] + instances["KBLM-03"]
-                )
+                assert instances.pop("igubal-Ball") == instances["KBRM-03"] == 4
+                assert instances["Stud-M3x30"] == 2 and instances["Nut-M3"] == 4
+                assert instances["OAK-4-D-Wide"] == 1
                 assert instances["DM-J3507-2EC"] == 3
             total = 0.0
             for number, count in sorted(instances.items()):
@@ -120,7 +119,7 @@ def bill(head):
                 mass = ""
                 if name == "Head":
                     kg = loads.component(obj).mass
-                    if number in ("KBRM-03", "KBLM-03"):
+                    if number == "KBRM-03":
                         kg += loads.component(bodies["igubal-Ball"]).mass
                     total += kg * count
                     mass = f"{1000 * kg * count:.2f}"

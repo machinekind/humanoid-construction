@@ -64,36 +64,30 @@ inner ring. A zero quantity indicates a reference or spare model.
 | --- | ---: |
 | [Neck-Brace — Fork tie and pitch stops](parts/head/Neck-Brace.FCStd) | 0 |
 | [Neck-Bridge — Controller-clearance bridge](parts/head/Neck-Bridge.FCStd) | 0 |
-| [Neck-Bumper — M4 yaw stop post](parts/head/Neck-Bumper.FCStd) | 0 |
 | [Neck-Collar — Roll inner race spacer](parts/head/Neck-Collar.FCStd) | 0 |
-| [Neck-Coupler — Compliant drive bush](parts/head/Neck-Coupler.FCStd) | 0 |
+| [Neck-Coupler — Flanged drive bush](parts/head/Neck-Coupler.FCStd) | 0 |
 | [Neck-Crank — 38 mm crank](parts/head/Neck-Crank.FCStd) | 0 |
 | [Neck-Cross — Shouldered pitch and roll cross](parts/head/Neck-Cross.FCStd) | 0 |
 | [Neck-Crown — Vented crown](parts/head/Neck-Crown.FCStd) | 0 |
 | [Neck-Deck — Bearing-supported yaw platform](parts/head/Neck-Deck.FCStd) | 0 |
-| [Neck-Dog — M4 yaw stop dog](parts/head/Neck-Dog.FCStd) | 0 |
-| [Neck-Fork — Pitch upright · stepped bearing seat](parts/head/Neck-Fork.FCStd) | 0 |
-| [Neck-Hub — Twin dog input hub](parts/head/Neck-Hub.FCStd) | 0 |
+| [Neck-Fork — Flat pitch upright · stepped seat](parts/head/Neck-Fork.FCStd) | 0 |
+| [Neck-Hub — Flat dowel input hub](parts/head/Neck-Hub.FCStd) | 0 |
 | [Neck-Jaw — Vented chin and mandible](parts/head/Neck-Jaw.FCStd) | 0 |
-| [Neck-Keeper — Journal end washer](parts/head/Neck-Keeper.FCStd) | 0 |
 | [Neck-LeftTemple — Vented left cheek plate](parts/head/Neck-LeftTemple.FCStd) | 0 |
 | [Neck-MotorPlate — Yaw front case clamp](parts/head/Neck-MotorPlate.FCStd) | 0 |
 | [Neck-OAK-Dummy — OAK static mass fixture](parts/head/Neck-OAK-Dummy.FCStd) | 0 |
 | [Neck-PitchPad — Replaceable pitch stop facing](parts/head/Neck-PitchPad.FCStd) | 0 |
 | [Neck-Rail — OAK bottom rail](parts/head/Neck-Rail.FCStd) | 0 |
 | [Neck-RightTemple — Vented right cheek plate](parts/head/Neck-RightTemple.FCStd) | 0 |
-| [Neck-Rim — Rotating bearing cup](parts/head/Neck-Rim.FCStd) | 0 |
+| [Neck-Rim — Registered outer cup](parts/head/Neck-Rim.FCStd) | 0 |
 | [Neck-Ring — Outer race clamp](parts/head/Neck-Ring.FCStd) | 0 |
-| [Neck-Rod — Turnbuckle stud · M3 RH and LH](parts/head/Neck-Rod.FCStd) | 0 |
 | [Neck-RollPad — Replaceable roll stop facing](parts/head/Neck-RollPad.FCStd) | 0 |
-| [Neck-Saddle — Registered motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
+| [Neck-Saddle — Flat motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
 | [Neck-Seat — Fixed inner pilot](parts/head/Neck-Seat.FCStd) | 0 |
 | [Neck-Shaft — Roll shaft · tapped ends](parts/head/Neck-Shaft.FCStd) | 0 |
-| [Neck-Shim — M3 housing washer](parts/head/Neck-Shim.FCStd) | 0 |
 | [Neck-Spacer — M3 narrow shoulder washer](parts/head/Neck-Spacer.FCStd) | 0 |
 | [Neck-Spine — Roll carrier and stop follower](parts/head/Neck-Spine.FCStd) | 0 |
-| [Neck-StopSleeve — Yaw bumper sleeve](parts/head/Neck-StopSleeve.FCStd) | 0 |
-| [Neck-Tie — Motor tie rail](parts/head/Neck-Tie.FCStd) | 0 |
+| [Neck-StopSleeve — Captive yaw bumper](parts/head/Neck-StopSleeve.FCStd) | 0 |
 | [Neck-Yoke — Rear lug beam](parts/head/Neck-Yoke.FCStd) | 0 |
 
 ### Printed
