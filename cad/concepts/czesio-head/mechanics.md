@@ -36,7 +36,7 @@ direction preserves the gaze vector. The offset lens centres still translate.
 | Torso | Front RB000171_01 and rear RB000170_02. The installed models have 6 mm thick rails and Ø3.3 pilot geometry. The reference identifies M4 taps at $x=\pm62.5$, $y=-30,-20,\ldots,30$. Check actual thread depth and perpendicularity. |
 | Bridge | 140 × 80 × 6, Ø50 yaw aperture, fourteen Ø4.4 clearance holes. Eight recessed low heads at $y=\pm20,\pm30$. With 4.4 mm under the head an M4×10 enters 5.6 mm. Gauge the cross-drilled end holes first. |
 | Yaw | The drop seat carries the rear case at $z=-14.9$ with four M3×12 on PCD 41. The output face at $z=23$ supports the 6 mm deck through six recessed M3×6 on PCD 24. Registration, shear transfer and bearing capacity need verification. |
-| Side drives | Flanges face inwards at $(−58,\pm46,72)$. Each 5 mm saddle uses four M3×8 housing screws. A 12 mm crank hub passes through the saddle and uses six M3×16 output screws. Verify the locating holes, plug exits and tool clearance before detailing. |
+| Side drives | Flanges face inwards at $(−58,\pm46,72)$. Each 5 mm saddle uses four M3×8 housing screws. A 12 mm crank hub passes through the saddle and uses six M3×16 output screws. The Ø4 × 13.3 pin spans the 4 mm web. Verify the locating holes, plug exits and tool clearance before detailing. |
 | Cross | Ø6 pitch pins, Ø6 roll shaft, four 6 × 12 × 4 bearing envelopes. Two bearings per axis. The shaft, cross and fork carry the head weight even with the rods disconnected. Provide shoulders, retention, one axial locating side and means to align the bearing bores. |
 | Camera and face | The roll shaft carries a spine, transverse camera rail and the rear clevis. The shell carries no linkage reaction. The camera moves 14 mm back and 5 mm down relative to the previous concept. The rail screws enter the bottom Luxonis holes. |
 
@@ -69,7 +69,7 @@ and retention hardware are unknown. Measure them before release.
 | Group | Estimated mass | Estimated centre in neutral |
 | --- | ---: | --- |
 | Camera, moving yoke, jaw, crown, shaft and attached hardware | 0.929 kg | Relative to the cross, $(23.17,0,43.26)$ mm |
-| Complete rotating stage including the above | 1.560 kg | Relative to the yaw flange, $(-3.83,0.11,103.40)$ mm |
+| Complete rotating stage including the above | 1.560 kg | Relative to the yaw flange, $(-3.84,0.11,103.38)$ mm |
 | Complete installation including the fixed drive and bridge | 1.928 kg | Use this additional mass in the standing and walking model |
 
 For a controlled comparison, translate only the centres of the two 150 g
@@ -82,7 +82,7 @@ $-2(0.150)(0.053)g=-0.156$ Nm. The first column represents a mass comparison onl
 | 15° up, level | 0.012 Nm | 0.168 Nm |
 | Neutral | 0.097 Nm | 0.059 Nm |
 | 40° down, level | 0.301 Nm | 0.145 Nm |
-| 40° down, 15° roll | 0.309 Nm | 0.170 Nm |
+| 40° down, 15° roll | 0.309 Nm | 0.169 Nm |
 | Maximum over all 26,741 samples | 0.310 Nm | **0.195 Nm** |
 
 The maximum drops 37% and moves from looking down to looking up with roll.
@@ -104,7 +104,7 @@ those drives.
 | Main risk | Unknown combined load rating, runout and stiffness at the camera | Added mass, backlash or belt compliance, tooth loads and pinion side force. The RU42 alone adds about 290 g before redesigning the carrier. |
 
 A 0.020 kg m² yaw inertia, 6 rad/s² acceleration and 0.12 Nm drag allowance
-give $T_z=0.240$ Nm. These are sizing assumptions. Gravity imposes 15.30 N
+give $T_z=0.240$ Nm. These are sizing assumptions. Gravity imposes 15.31 N
 axial load. With a separate horizontal base acceleration of $0.5g$,
 radial load reaches 7.65 N. Maximizing over its direction at each pose gives
 
@@ -115,7 +115,7 @@ $$
 
 The individual maxima are **0.999 Nm bending** and **0.337 Nm yaw**.
 They occur for different acceleration directions. A separate upward $0.5g$
-case gives 22.95 N axial and 0.292 Nm maximum bending. These scenarios omit
+case gives 22.96 N axial and 0.292 Nm maximum bending. These scenarios omit
 impacts, flex, fast upper-body rotations and coupled acceleration terms.
 
 The [drive manual][manual] gives motor torque. It does not establish a
@@ -259,7 +259,7 @@ per crank. The vertical and lateral cases are separate.
 | Maximum over the sampled workspace | Estimate |
 | --- | ---: |
 | Gravity at pitch and roll, independent maxima | 0.409 and 0.102 Nm |
-| One crank at rest under gravity | 0.260 Nm |
+| One crank at rest under gravity | 0.259 Nm |
 | One crank with the stated allowances | 0.435 Nm |
 | One crank with allowances and 0.5 g upward torso acceleration | 0.564 Nm |
 | One crank with allowances and 0.5 g lateral torso acceleration | 0.607 Nm |

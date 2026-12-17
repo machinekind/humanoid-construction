@@ -27,7 +27,29 @@ def transform(obj, pose):
     obj.setTransform(fcl.Transform(matrix[:3, :3], matrix[:3, 3]))
 
 
+def check_pins(doc):
+    """The lower pin must pass through the full web outboard of each ball."""
+    for side in ("Left", "Right"):
+        crank = doc.getObject(side + "Crank")
+        (stud,) = (
+            link
+            for link in doc.getObject(side + "Drive").Group
+            if link.TypeId == "App::Link"
+            and getattr(link.LinkedObject, "PartNumber", "") == "Neck-Stud"
+        )
+        shape = stud.Shape.copy()
+        shape.Placement = crank.Placement.inverse() * shape.Placement
+        pin = shape.optimalBoundingBox(False)
+        centre = crank.LinkedObject.Document.CrankPinFrame.Placement.Base
+        np.testing.assert_allclose(
+            [pin.Center.x, pin.Center.y], [centre.x, centre.y], atol=1e-5
+        )
+        if pin.ZMin > centre.z or pin.ZMax < 4 - 1e-5:
+            raise ValueError(f"{side} pin does not span the ball and crank web")
+
+
 def mechanism(doc):
+    check_pins(doc)
     for pose in product(*[(lo, 0, hi) for lo, hi in LIMITS]):
         doc.Pose.YawAngle, doc.Pose.PitchAngle, doc.Pose.RollAngle = pose
         position(doc)
