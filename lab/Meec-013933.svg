@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1580" height="2880" viewBox="0 0 1580 2880"
+     font-family="Liberation Sans, Arial, sans-serif" font-weight="bold">
+  <title>Meec Tools 013933 workshop crane decals</title>
+  <desc>Illustrative markings for the laboratory model. Each top-level group
+  covers one UV rectangle, at ten drawing units per millimetre.</desc>
+  <defs>
+    <g id="brand">
+      <title>MEEC TOOLS</title>
+      <g fill="#9c8428">
+        <path d="M8 120V4H41L70 50 99 4H132V120H100V56L70 101 40 56V120Z"/>
+        <path id="letter-e" d="M151 4H250V31H183V49H244V75H183V93H251V120H151Z"/>
+        <use xlink:href="#letter-e" x="116"/>
+        <path d="M494 25 469 45C461 35 454 30 442 30 424 30 412 44 412 62
+                 S424 94 442 94Q459 94 470 78L495 96Q476 123 441 123
+                 C405 123 379 97 379 62S405 1 442 1Q476 1 494 25Z"/>
+      </g>
+      <path fill="#8f908d" d="M0 136H500V270H0Z"/>
+      <g fill="#191a1d">
+        <path d="M14 155H101V179H71V251H44V179H14Z"/>
+        <path id="letter-o" fill-rule="evenodd"
+              d="M160 153a51 50 0 1 0 0 100 51 50 0 1 0 0-100Z
+                 M160 177a24 26 0 1 0 0 52 24 26 0 1 0 0-52Z"/>
+        <use xlink:href="#letter-o" x="112"/>
+        <path d="M334 155H361V228H400V251H334Z"/>
+        <path d="M483 166 470 185Q456 175 443 175Q432 175 432 182
+                 C432 194 488 186 488 221Q488 253 449 253Q425 253 408 238
+                 L422 219Q437 231 450 231Q462 231 462 224
+                 C462 211 406 220 406 185Q406 153 443 153Q466 153 483 166Z"/>
+      </g>
+    </g>
+    <g id="capacity" fill="#8f908d" fill-rule="evenodd">
+      <title>1 TON</title>
+      <path d="M0 28 49 3H82V163H38V51L10 64Z"/>
+      <path d="M129 3H256V41H215V163H170V41H129Z"/>
+      <path d="M329 0Q398 0 398 83T329 166 260 83 329 0Z
+               M329 37Q305 37 305 83T329 129 353 83 329 37Z"/>
+      <path d="M415 163V3H456L508 88V3H550V163H511L457 76V163Z"/>
+    </g>
+    <g id="read-manual" fill="currentColor">
+      <circle r="47" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <circle cx="-16" cy="-19" r="10"/>
+      <path d="M-32 19V-1Q-32-7-25-7H-17Q-12-7-9-3L3 12 21 5Q29 3 30 10L6 23Q0 26-5 21L-15 11V33Z"/>
+      <path d="M-5-13 9-17 20 1 5 7ZM11-18 25-25 37-6 22 0Z"/>
+    </g>
+    <!-- The original paragraphs are represented by rows of fine, broken strokes. -->
+    <pattern id="microprint" width="175" height="48" patternUnits="userSpaceOnUse"
+             fill="none" stroke="#656665">
+      <path d="M0 5H175M0 21H175M0 37H175" stroke-width="6"
+            stroke-dasharray="2 2 3 2 4 1 4 6 8 2 3 2 5 1 3 2 2 6 3 2 5 1 4 2 7 6 2 2 4 2 5 1 4 4"/>
+      <path d="M0 4H175" stroke-width="9" stroke-dasharray="1 9 2 14 2 5 1 17 2 16 1 8 2 6"/>
+      <path d="M0 21H175" stroke-width="10" stroke-dasharray="2 5 1 14 1 10 2 13 1 12 2 6"/>
+      <path d="M0 36H175" stroke-width="9" stroke-dasharray="2 13 2 14 1 5 2 20 1 7 1 6 1 18"/>
+    </pattern>
+    <g id="lines" fill="url(#microprint)">
+      <path d="M0 0H680V12H0ZM0 16H674V28H0ZM0 32H657V44H0Z"/>
+      <path transform="translate(677 48) scale(-1 1)" d="M0 0H677V12H0ZM0 16H677V28H0ZM0 32H677V44H0Z"/>
+      <path transform="translate(0 96)" d="M0 0H662V12H0ZM0 16H680V28H0Z"/>
+    </g>
+    <g id="paragraph" transform="translate(0 16)">
+      <use xlink:href="#lines"/>
+      <rect y="128" width="428" height="12" fill="url(#microprint)"/>
+    </g>
+    <g id="alternate" transform="translate(0 17) scale(.99 .97)">
+      <use xlink:href="#lines"/>
+      <rect y="128" width="638" height="12" fill="url(#microprint)"/>
+    </g>
+    <g id="caution" stroke="#3b3b3b" fill="none" stroke-width="5.5">
+      <path d="M0 12H544M0 26H466" stroke-dasharray="8 2 6 3 16 4 13 3 22 5 2 2 17 3 5 1 8 3 12 1 6 4"/>
+      <path d="M0 11H544M0 25H466" stroke-width="8" stroke-dasharray="1 12 1 6 2 9 1 5 1 9 2 12 1 7"/>
+    </g>
+    <g id="base" stroke="#969593" fill="none" stroke-width="3">
+      <circle r="87"/>
+      <path d="M-58 47H62V38H-58ZM44 37 60-47 51-47 35 37ZM42 0 63 38"/>
+      <circle cx="-49" cy="53" r="6"/>
+      <circle cx="49" cy="53" r="6"/>
+    </g>
+  </defs>
+
+  <g id="Rating-plate" transform="translate(60 0)">
+    <title>Boom identification plate</title>
+    <rect width="1460" height="600" fill="#191a1d"/>
+    <use xlink:href="#brand" transform="translate(572 42) scale(.632)"/>
+    <use xlink:href="#capacity" transform="translate(74 226) scale(.698 .705)"/>
+    <g fill="#92928f">
+      <text x="74" y="411" font-size="46" stroke="#92928f" stroke-width="1.5">WORKSHOP CRANE</text>
+      <g font-size="31" font-weight="normal">
+        <text x="76" y="480">Item no.: 013933</text>
+        <text x="76" y="521">Model no.: T31002CX-GS</text>
+        <text x="76" y="562">Lifting range: 160–2040 mm</text>
+        <text x="704" y="358">Batch No.:</text>
+        <rect x="866" y="328" width="237" height="38" fill="none" stroke="#858582" stroke-width="2"/>
+        <text x="984" y="356" font-size="24" text-anchor="middle">2358143 2026 0164</text>
+        <text x="704" y="397">Jula AB</text>
+        <text x="704" y="436">Box 363, SE-532 24 Skara Sweden</text>
+        <text x="704" y="475">www.jula.com</text>
+        <text x="704" y="514">Made in P.R.C.</text>
+      </g>
+    </g>
+    <g transform="translate(1306 396)" fill="none" stroke="#959591" stroke-width="15">
+      <title>CE</title>
+      <path d="M4-42A42 42 0 1 0 4 42M85-42A42 42 0 1 0 85 42M41 0H74"/>
+    </g>
+    <use xlink:href="#read-manual" x="1331" y="515" color="#90918e"/>
+  </g>
+
+  <g id="Cylinder-label" transform="translate(0 660)">
+    <title>Upper hydraulic cylinder wrap</title>
+    <rect width="760" height="2220" fill="#18191e"/>
+    <use xlink:href="#brand" transform="translate(161 55) scale(.71)"/>
+    <use xlink:href="#capacity" transform="translate(245 266) scale(.32)"/>
+    <g text-anchor="middle" fill="#7c7d7a" font-size="22">
+      <text x="335" y="354">WORKSHOP CRANE / VERKSTADSKRAN</text>
+      <text x="335" y="382">VERKSTEDKRAN / ŻURAW WARSZTATOWY</text>
+      <text x="335" y="410">WERKSTATTKRAN / KORJAAMONOSTURI</text>
+      <text x="335" y="438">GRUE D’ATELIER / GARAGEKRAAN</text>
+    </g>
+    <g text-anchor="middle" font-size="21" fill="#767775">
+      <text x="380" y="490">WARNING!   (EN)</text>
+      <text x="380" y="680">VARNING!   (SE)</text>
+      <text x="380" y="870">ADVARSEL!   (NO)</text>
+      <text x="380" y="1060">ADVARSEL!   (DK)</text>
+      <text x="380" y="1250">OSTRZEŻENIE!   (PL)</text>
+      <text x="380" y="1440">WARNUNG!   (DE)</text>
+      <text x="380" y="1630">VAROITUS!   (FI)</text>
+      <text x="380" y="1820">AVERTISSEMENT !   (FR)</text>
+      <text x="380" y="2010">WAARSCHUWING!   (NL)</text>
+    </g>
+    <g transform="translate(40 490)">
+      <use xlink:href="#paragraph"/>
+      <use xlink:href="#alternate" y="190"/>
+      <use xlink:href="#paragraph" y="380"/>
+      <use xlink:href="#paragraph" transform="translate(0 570) scale(.965 1)"/>
+      <use xlink:href="#alternate" y="760"/>
+      <use xlink:href="#paragraph" y="950"/>
+      <use xlink:href="#alternate" y="1140"/>
+      <use xlink:href="#paragraph" y="1330"/>
+      <use xlink:href="#paragraph" y="1520"/>
+    </g>
+  </g>
+
+  <g id="Cylinder-warning" transform="translate(820 660)">
+    <title>Lower hydraulic cylinder wrap</title>
+    <rect width="760" height="860" fill="#18191e"/>
+    <g fill="none" stroke="#969593" stroke-width="3">
+      <use xlink:href="#base" x="102" y="161"/>
+      <path d="M154 119 51 142V151L156 128ZM112 139 133 198M45 95 159 226" />
+      <use xlink:href="#base" x="650" y="161"/>
+      <path d="M703 116 590 98V108L702 126ZM660 118 677 198M591 108V136"/>
+    </g>
+    <path d="M227 20H533V305H227Z" fill="#916a2a"/>
+    <path d="M260 20H500V82H260Z" fill="#18191e"/>
+    <rect x="266" y="24" width="228" height="52" rx="25" fill="#8d3035" stroke="#ada79c" stroke-width="4"/>
+    <path d="M300 32 319 66H281Z" fill="#bcb8af"/>
+    <path d="M300 43V55M300 58V62" stroke="#832a30" stroke-width="4"/>
+    <text x="400" y="64" text-anchor="middle" font-size="38" fill="#bcb8af">DANGER</text>
+    <g fill="#272424" font-size="19" text-anchor="middle">
+      <text x="380" y="106">DO NOT OVERLOAD</text>
+      <text x="380" y="129">ÖVERBELASTA INTE</text>
+      <text x="380" y="152">MÅ IKKE OVERBELASTES</text>
+      <text x="380" y="175">UNDGÅ OVERBELASTNING</text>
+      <text x="380" y="198">NIE PRZECIĄŻAJ</text>
+      <text x="380" y="221">NICHT ÜBERLASTEN</text>
+      <text x="380" y="244">ÄLÄ YLIKUORMITA</text>
+      <text x="380" y="267">NE PAS SURCHARGER</text>
+      <text x="380" y="290">NIET OVERBELASTEN</text>
+    </g>
+    <rect y="314" width="760" height="546" fill="#777875"/>
+    <g fill="#313236" font-size="14" transform="translate(180 338)">
+      <text>CAUTION</text>
+      <use xlink:href="#caution"/>
+      <text y="58">VIKTIGT!</text>
+      <use xlink:href="#caution" y="58"/>
+      <text y="116">MERK</text>
+      <use xlink:href="#caution" y="116"/>
+      <text y="174">VIGTIGT!</text>
+      <use xlink:href="#caution" y="174"/>
+      <text y="232">PRZESTROGA</text>
+      <use xlink:href="#caution" y="232"/>
+      <text y="290">WICHTIG!</text>
+      <use xlink:href="#caution" y="290"/>
+      <text y="348">TÄRKEÄÄ!</text>
+      <use xlink:href="#caution" y="348"/>
+      <text y="406">ATTENTION !</text>
+      <use xlink:href="#caution" y="406"/>
+      <text y="464">LET OP!</text>
+      <use xlink:href="#caution" y="464"/>
+    </g>
+    <g transform="translate(26 336) scale(.207 1)">
+      <use xlink:href="#caution"/>
+      <use xlink:href="#caution" y="48"/>
+      <use xlink:href="#caution" y="96"/>
+      <use xlink:href="#caution" y="144"/>
+      <use xlink:href="#caution" y="192"/>
+    </g>
+    <g fill="none" stroke="#424347" stroke-width="4">
+      <path d="M37 812V719H135V812ZM30 719V705H142V719ZM60 705V632H112V705M52 632V613H120V632Z"/>
+      <path d="M61 684H111" stroke="#984945" stroke-width="8"/>
+    </g>
+  </g>
+</svg>
