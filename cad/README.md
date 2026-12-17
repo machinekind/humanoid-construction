@@ -62,11 +62,15 @@ inner ring. A zero quantity indicates a reference or spare model.
 
 | Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
 | --- | ---: |
+| [Neck-Bearing — 6 × 12 × 4 bearing envelope](parts/head/Neck-Bearing.FCStd) | 0 |
 | [Neck-Bridge — Chest bridge · 125 mm pitch](parts/head/Neck-Bridge.FCStd) | 0 |
 | [Neck-Bumper — Yaw stop post](parts/head/Neck-Bumper.FCStd) | 0 |
+| [Neck-Cross — Ankle-style pitch cross](parts/head/Neck-Cross.FCStd) | 0 |
 | [Neck-Deck — Yaw platform](parts/head/Neck-Deck.FCStd) | 0 |
 | [Neck-Dog — Yaw stop pin](parts/head/Neck-Dog.FCStd) | 0 |
+| [Neck-Fork — Twin pitch upright](parts/head/Neck-Fork.FCStd) | 0 |
 | [Neck-Seat — Recessed yaw drive carrier](parts/head/Neck-Seat.FCStd) | 0 |
+| [Neck-Shaft — Roll shaft](parts/head/Neck-Shaft.FCStd) | 0 |
 
 ### Printed
 
