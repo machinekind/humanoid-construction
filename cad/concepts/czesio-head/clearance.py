@@ -2,10 +2,29 @@
 
 from itertools import combinations, product
 
+import fcl
 import numpy as np
 from loads import CAD, App
 from neck import LIMITS, PIVOT, SHAFT
 from placement import V, frames, position
+
+
+def mesh(shapes):
+    vertices, faces = [], []
+    for shape in shapes:
+        vs, fs = shape.tessellate(0.11)
+        faces.extend(np.asarray(fs) + len(vertices))
+        vertices.extend(v[:] for v in vs)
+    model = fcl.BVHModel()
+    model.beginModel(len(faces), len(vertices))
+    model.addSubModel(np.array(vertices), np.array(faces))
+    model.endModel()
+    return fcl.CollisionObject(model)
+
+
+def transform(obj, pose):
+    matrix = np.array(pose.toMatrix().A).reshape(4, 4)
+    obj.setTransform(fcl.Transform(matrix[:3, :3], matrix[:3, 3]))
 
 
 def check_layout(doc):
@@ -150,11 +169,101 @@ def torso(doc):
         App.closeDocument(chest.Name)
 
 
+def sweep(doc):
+    # Each mesh stays in its rigid group's coordinates. Exclude intended mating
+    # surfaces at the cranks, rods and cross from their respective pair checks.
+    groups = {}
+    for name in frames(0, 0, 0):
+        for o in doc.getObject(name).Group:
+            if o.TypeId != "App::Link":
+                continue
+            key = name
+            number = getattr(o.LinkedObject, "PartNumber", "")
+            if o.LinkedObject.Name == "Rotor":
+                continue  # The actuator internal clearances belong to the manufacturer.
+            if name.endswith("Drive") and number not in ("Neck-Ball", "Neck-Stud"):
+                groups.setdefault((name, name + "Web"), []).append(o.Shape)
+            if name == "Deck":
+                if number == "Neck-Fork":
+                    key = "Forks"
+                elif number == "DM-J3507-2EC":
+                    key = "Drives"
+                else:
+                    key = "Platform"
+            elif name == "Face":
+                if o.Name == "Oak":
+                    key = "Camera"
+                elif number.startswith("Neck-"):
+                    if number not in {
+                        "Neck-Yoke",
+                        "Neck-Ball",
+                        "Neck-Shaft",
+                        "Neck-LugPin",
+                    }:
+                        key = "Shell"
+                elif number.startswith("SHCS-") and "Yoke" not in str(
+                    o.ExpressionEngine
+                ):
+                    key = "Shell"
+            groups.setdefault((name, key), []).append(o.Shape)
+    objects = {key: (name, mesh(shapes)) for (name, key), shapes in groups.items()}
+    minima = {}
+
+    def compare(first, second, pose):
+        distance = fcl.distance(objects[first][1], objects[second][1])
+        if distance <= 0:
+            raise ValueError(f"Contact between {first} and {second} at {pose}")
+        pair = first, second
+        if pair not in minima or distance < minima[pair][0]:
+            minima[pair] = distance, pose
+
+    def place(pose):
+        transforms = frames(*pose)
+        for group, obj in objects.values():
+            transform(obj, transforms[group])
+
+    rods = ["LeftRod", "RightRod"]
+    cranks = ["LeftDrive", "RightDrive"]
+    for p, r in product(range(-15, 41, 5), range(-15, 16, 5)):
+        pose = (0, p, r)
+        place(pose)
+        for group in ("Shell", "Camera", "Face"):
+            for other in ["Drives", "Forks", "Platform", *cranks, *rods]:
+                if group == "Face" and other in rods:
+                    continue
+                compare(group, other, pose)
+        for group in [*rods, *cranks]:
+            compare(group, "Forks", pose)
+            compare(group, "Platform", pose)
+        for side in ("Left", "Right"):
+            compare(side + "Rod", side + "DriveWeb", pose)
+            compare(side + "Rod", "Drives", pose)
+            compare(side + "Drive", "Drives", pose)
+    import Part
+
+    # Conservative boxes around the four lifting eyes, washers and nuts.
+    eyes = [
+        Part.makeBox(27, 13, 37, V(x, y, 0))
+        for x, y in product((-38.8, 11.8), (-119, 106))
+    ]
+    objects["Eyes"] = "Bridge", mesh(eyes)
+    for yaw in range(-60, 61):
+        pose = (yaw, 0, 0)
+        place(pose)
+        compare("Bridge", "Platform", pose)
+        compare("Eyes", "Platform", pose)
+        compare("Eyes", "Drives", pose)
+    for pair, (gap, pose) in sorted(minima.items(), key=lambda item: item[1][0]):
+        if gap < 15 or pair[0] == "Eyes":
+            print(f"{pair} {gap:.2f} mm at {pose}")
+
+
 if __name__ == "__main__":
     head = App.openDocument(str(CAD / "assemblies/Head.FCStd"))
     try:
         mechanism(head)
         neutral(head)
         torso(head)
+        sweep(head)
     finally:
         App.closeDocument(head.Name)
