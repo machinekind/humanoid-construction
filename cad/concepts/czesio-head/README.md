@@ -80,6 +80,34 @@ The common enclosure has an opaque front window in FreeCAD. It defines
 the mounting geometry only. Keep the local files together and move any
 edited detail copy aside before regenerating it.
 
+## Fit checks
+
+[clearance.py](clearance.py) checks the rod datums at 27 poses and tests
+the 108 linked parts and four wiring solids for intersections in neutral.
+It samples selected moving pairs at 84 pitch and roll combinations in
+5° steps and 121 yaw positions in 1° steps. The lifting-eye boxes include
+washers and nuts. Nominal mesh distances locate places to check with gauges.
+
+| Closest features | Sampled gap |
+| --- | ---: |
+| Fixed yaw drive and rotating platform | 1.00 mm |
+| Crank and motor saddle | 1.00 mm |
+| Rod and motor saddle | 2.05 mm |
+| Rod and crank web, excluding the intended ball and pin | 3.50 mm |
+| Rod and motor housing | 4.00 mm |
+| Chin and pitch upright | 3.86 mm |
+| Camera yoke group and upright | 5.44 mm |
+| Side motor and lifting-eye box | 28.40 mm |
+| Platform and lifting-eye box | 14.09 mm |
+| Recessed mount and either chest plate | 26.00 mm |
+| Fixed Ethernet bend and bridge slot | 2.60 mm |
+
+The sweep uses the working models. Separate mesh checks with the supplier
+enclosure give about 1.6 mm to either temple and 1.8 mm to the crown.
+The bottom rail is a mating surface. These checks omit tolerances, flex,
+moving shoulders, lifting lines, a live harness and impacts. The source
+linkage's 60° downward target remains outside the tested assembly range.
+
 ## Bench sequence
 
 1. **Fit without power.** Clamp the bridge to a rigid fixture. Check
