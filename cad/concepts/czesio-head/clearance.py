@@ -156,6 +156,105 @@ def neutral(doc):
     print(f"Neutral solid check on {links} links and the Ethernet lead")
 
 
+def transformed(shape, pose):
+    copy = shape.copy()
+    copy.Placement = pose * copy.Placement
+    return copy
+
+
+def penetration(a, b):
+    if not a.BoundBox.intersect(b.BoundBox):
+        return 0
+    return sum(abs(s.Volume) for s in a.common(b).Solids)
+
+
+def service(doc):
+    """Check axial driver and extraction space in the intended assembly order."""
+    import Part
+
+    links = {
+        o.Name: (key, o)
+        for key in frames(0, 0, 0)
+        for o in doc.getObject(key).Group
+        if o.TypeId == "App::Link"
+    }
+    screws = {
+        n: link
+        for n, (_, link) in links.items()
+        if getattr(link.LinkedObject, "PartNumber", "").startswith(
+            ("SHCS-", "LowHead-")
+        )
+    }
+    assert len(screws) == 88
+    stages = {}
+    for name, link in screws.items():
+        host = str(link.ExpressionEngine)
+        # Some screws enter before their subassembly meets the next module.
+        stage = "complete"
+        yaw = 0
+        if link.LinkedObject.PartNumber == "LowHead-M4x10":
+            p = link.Placement.Base
+            if p.x < 0:
+                yaw = 60 if p.y > 0 else -60
+        if "FaceMount" in host or "YawHub" in host:
+            stage = "yaw"
+        elif "Platform" in host and link.Placement.Rotation.multVec(V(0, 0, 1)).z < 0:
+            stage = "feet"
+        elif "RollShaft" in host:
+            stage = "shaft"
+        elif "Rail" in host and link.LinkedObject.PartNumber == "SHCS-M3x6":
+            stage = "rail"
+        stages.setdefault((stage, yaw), []).append(name)
+    for (stage, yaw), names in stages.items():
+        locations = frames(yaw, 0, 0)
+        solid = {}
+        for name, (group, link) in links.items():
+            if (
+                stage == "yaw"
+                and group != "Bridge"
+                and not (name in names or name in ("YawHub", "YawOutput"))
+            ):
+                continue
+            if stage == "feet" and (
+                group != "Deck"
+                or name in ("YawHub", "YawOutput")
+                or "YawHub" in str(link.ExpressionEngine)
+                or getattr(link.LinkedObject, "PartNumber", "")
+                in ("Neck-Ring", "Neck-Rim", "Pin-3x7")
+            ):
+                continue
+            if stage == "shaft" and name == "Yoke":
+                continue
+            if stage == "rail" and name in ("Oak", "Crown"):
+                continue
+            solid[name] = transformed(link.Shape, locations[group])
+        for name in names:
+            link = screws[name]
+            pose = locations[links[name][0]] * link.Placement
+            axis = pose.Rotation.multVec(V(0, 0, 1))
+            length = int(link.LinkedObject.PartNumber.split("x")[-1])
+            top = max((v.Point - pose.Base).dot(axis) for v in solid[name].Vertexes)
+            radius = max(
+                (v.Point - pose.Base).cross(axis).Length for v in solid[name].Vertexes
+            )
+            for radius_mm, reach in [
+                (radius + 0.04, length + 1),
+                (
+                    2 if "M4" in link.LinkedObject.PartNumber else 1.5,
+                    118 if link.LinkedObject.PartNumber == "LowHead-M4x10" else 35,
+                ),
+            ]:
+                path = Part.makeCylinder(
+                    radius_mm, reach, pose.Base + axis * (top + 0.01), axis
+                )
+                for other, shape in solid.items():
+                    if name != other and penetration(path, shape) > 0.001:
+                        raise ValueError(
+                            f"{name} blocked by {other} at {stage}, yaw {yaw}"
+                        )
+    print(f"Driver and withdrawal paths for {len(screws)} screws")
+
+
 def sweep(doc):
     """Internal motion is yaw-invariant. Test the full face against fixed obstacles too."""
     import Part
@@ -302,6 +401,7 @@ if __name__ == "__main__":
     head = App.openDocument(str(CAD / "assemblies/Head.FCStd"))
     try:
         mechanism(head)
+        service(head)
         neutral(head)
         sweep(head)
     finally:
