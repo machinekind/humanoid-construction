@@ -1,19 +1,20 @@
 """Run the offline head checks inside the FreeCAD Python environment."""
 
+import argparse
 import csv
 import io
-import argparse
 import struct
 import xml.etree.ElementTree as ET
-from pathlib import Path
 from collections import Counter
+from pathlib import Path
 from zipfile import ZipFile
 
-import numpy as np
 import clearance
 import loads
 import neck
-from loads import App, CAD
+import numpy as np
+from loads import CAD, App
+from oak4 import ALUMINIUM, GLASS, MASK
 
 HERE = Path(__file__).resolve().parent
 
@@ -39,11 +40,39 @@ def uniform_finishes(path):
     return finishes
 
 
+def check_camera_finish(head):
+    """Keep the linked camera's own finishes visible in the head assembly."""
+    with ZipFile(head.FileName) as archive:
+        gui = ET.fromstring(archive.read("GuiDocument.xml"))
+        link = gui.find(".//ViewProvider[@name='Oak']/Properties")
+        override = link.find("Property[@name='OverrideMaterial']")[0]
+        assert override.get("value") == "false"
+        assert not link.find("Property[@name='OverrideColorList']")[0].get("file")
+    with ZipFile(head.Oak.LinkedObject.Document.FileName) as archive:
+        gui = ET.fromstring(archive.read("GuiDocument.xml"))
+        for name, colour in (
+            ("Housing", ALUMINIUM),
+            ("Lip", ALUMINIUM),
+            ("Mask", MASK),
+            ("Window", GLASS),
+        ):
+            props = gui.find(f".//ViewProvider[@name='{name}']/Properties")
+            materials = props.find("Property[@name='ShapeAppearance']/MaterialList")
+            # FreeCAD 1.1 stores count, ambient RGBA and diffuse RGBA first.
+            raw = archive.read(materials.get("file"))
+            count, _, diffuse = struct.unpack_from("<III", raw)
+            assert count == 1 and diffuse >> 8 == int(colour, 16), name
+            if name == "Window":
+                transparency = props.find("Property[@name='Transparency']")[0]
+                assert 0 < int(transparency.get("value")) < 100
+
+
 def check_finishes(head, controllers):
     """Match the visible shell and structure to the installed chest and shoulders."""
     chest = uniform_finishes(CAD / "assemblies/czesio/Chest.FCStd")
     front = chest["Component001"][0]  # RB000171_01
     bracket = chest["Component002"][0]  # RB000160_02
+    check_camera_finish(head)
     for doc in (head, controllers):
         finishes = uniform_finishes(doc.FileName)
         for link in doc.findObjects("App::Link"):
