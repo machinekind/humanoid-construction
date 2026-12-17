@@ -65,6 +65,86 @@ The outboard rods need wider upper attachment points. Moving these 5 mm
 forward and using 60 mm rods clears the front edges of the saddles when
 looking up with roll.
 
+## Balancing the yaw output
+
+Two different loads matter. The yaw motor supplies torque about its own
+axis. The bearings resist bending about horizontal axes. With the robot
+upright at rest, gravity produces the second load even when yaw torque is
+zero. Let $\mathbf S=\sum_i m_i\mathbf r_i$ in kg m, with positions measured
+from the output face and the fixed bridge excluded.
+
+$$
+\mathbf M_g=(-g S_y,\ g S_x,\ 0),\qquad M_\perp=g\sqrt{S_x^2+S_y^2}.
+$$
+
+[loads.py](loads.py) uses the linked FreeCAD solids, their placements and
+provisional densities in g/cm³. Aluminium uses 2.70, steel and fasteners
+7.80 and the shell 1.10–1.15. Each complete 150 g drive is counted once
+at the centre of its envelope. The [674 g camera][weight] is at the
+bounding-box centre. The true mass distributions, cables, added guards
+and retention hardware are unknown. Measure them before release.
+
+| Group | Estimated mass | Estimated centre in neutral |
+| --- | ---: | --- |
+| Camera, moving yoke, jaw, crown, shaft and attached hardware | 0.937 kg | Relative to the cross, $(22.84,0,42.93)$ mm |
+| Complete rotating stage including the above | 1.568 kg | Relative to the yaw flange, $(-3.91,0.11,103.30)$ mm |
+| Complete installation including the fixed drive and bridge | 1.936 kg | Use this additional mass in the standing and walking model |
+
+For a controlled comparison, translate only the centres of the two 150 g
+drives from $x=-5$ to $-58$ mm. Keep the new shell, linkage, fasteners and
+camera in both calculations. This isolates a **signed** change in $M_y$ of
+$-2(0.150)(0.053)g=-0.156$ Nm. The first column represents a mass comparison only. The magnitudes below include roll.
+
+| Position | Centres at −5 mm | Centres at −58 mm |
+| --- | ---: | ---: |
+| 15° up, level | 0.014 Nm | 0.170 Nm |
+| Neutral | 0.096 Nm | 0.060 Nm |
+| 40° down, level | 0.301 Nm | 0.145 Nm |
+| 40° down, 15° roll | 0.309 Nm | 0.169 Nm |
+| Maximum over all 26,741 samples | 0.310 Nm | **0.196 Nm** |
+
+The maximum drops 37% and moves from looking down to looking up with roll.
+At neutral the residual moment points backwards. The deck deliberately
+carries some rear bias to reduce the forward excursion during a nod.
+A 10 mm error in the assumed camera centre alone changes the level
+moment by up to 0.066 Nm. Trim the fore-aft location after weighing.
+The rear cases stay on the platform during pitch. The tilt drives still
+hold the face against gravity. Moving the camera closer to the cross helps
+those drives.
+
+### Bearing and transmission decision
+
+| Check | Recessed yaw output in [Head.FCStd](../../assemblies/Head.FCStd) | Earlier RU42 and 3:1 belt option |
+| --- | --- | --- |
+| Load path | Deck → motor output bearings → case → drop seat → bridge | Deck → separate bearing → bridge. The offset motor supplies belt torque and takes belt tension. |
+| Torque and speed for a 90°/s turn | 0.240 Nm at 15 rpm in the base sizing case | 0.094 Nm at 45 rpm with 85% belt efficiency, before extra belt drag |
+| Parts and adjustment | Integral 7:1 gearhead, one output joint and no external transmission | Integral gearhead plus two pulleys, tension adjustment, alignment, bearing seats and belt guard |
+| Main risk | Unknown combined load rating, runout and stiffness at the camera | Added mass, backlash or belt compliance, tooth loads and pinion side force. The RU42 alone adds about 290 g before redesigning the carrier. |
+
+A 0.020 kg m² yaw inertia, 6 rad/s² acceleration and 0.12 Nm drag allowance
+give $T_z=0.240$ Nm. These are sizing assumptions. Gravity imposes 15.39 N
+axial load. With a separate horizontal base acceleration of $0.5g$,
+radial load reaches 7.69 N. Maximizing over its direction at each pose gives
+
+$$
+M_{\perp,\max}=M_\perp+0.5g|S_z|,\qquad
+|T_z|_{\max}=0.240+0.5M_\perp.
+$$
+
+The individual maxima are **1.004 Nm bending** and **0.338 Nm yaw**.
+They occur for different acceleration directions. A separate upward $0.5g$
+case gives 23.08 N axial and 0.294 Nm maximum bending. These scenarios omit
+impacts, flex, fast upper-body rotations and coupled acceleration terms.
+
+The [drive manual][manual] gives motor torque. It does not establish a
+permissible combined bearing load or overturning moment. Obtain the load
+curve with the reference plane, moment arm, duty and stiffness. Include
+the extra lever arm from flange to bearing. If that cannot be qualified,
+support the platform on an independent coaxial bearing and transmit
+torque through a coupling that tolerates misalignment. Keep the motor
+centred if the bearing bore and height permit it. Return to the
+[RU42][bearing] and offset belt layout if packaging requires it.
+
 ## Inverse kinematics
 
 In the yaw frame, relative to $O$, take $s=+1$ for left and $s=-1$ for right.
@@ -218,6 +298,8 @@ $|\omega|t_d+\omega^2/(2a)$ in the approach profile. Even without delay,
 
 [manual]: https://github.com/dmBots/DM-J3507-2EC/blob/d768163b0c63dd1ce7eb58085edf89a1d2be0efd/manual/DM-J3507-2EC%20Gear%20Motor%20User%20Manual%20V1.2%202026-11-26.pdf
 [drawing]: https://github.com/dmBots/DM-J3507-2EC/blob/d768163b0c63dd1ce7eb58085edf89a1d2be0efd/drawings/2d/DM-3507-2EC-2D-20261130.PDF
+[weight]: https://checkout.luxonis.com/products/oak-4-d
+[bearing]: https://www.sferatech.com.br/catalogos/thk/rolamento_rolo_cruzado/ru.pdf
 [slots]: https://github.com/Roboparty/roboparty_inference/blob/fe9784848f125166f58cafb7cf75e6c064b75296/src/robot_interface.cpp#L95-L106
 [map]: https://github.com/Roboparty/roboparty_inference/blob/fe9784848f125166f58cafb7cf75e6c064b75296/src/robot_interface.cpp#L225-L281
 [driver]: https://github.com/Roboparty/roboparty_motors/blob/a5c930a06a1648c2bc15c2c83ad0512ee9185258/src/drivers/dm/dm_motor_driver.cpp#L7-L10
