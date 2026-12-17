@@ -143,7 +143,7 @@ def route():
 
 
 def harness():
-    # A rear-facing USB-C elbow and a ordinary straight USB-A plug below the shoulder.
+    # A rear-facing USB-C elbow and a straight USB-A plug below the shoulder.
     plug = rounded(
         box(USB_X - 3.75, USB_X + 3.75, -69.5, -51.643, USB_Z - 5.5, USB_Z + 5.5),
         1.8,
