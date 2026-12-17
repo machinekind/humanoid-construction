@@ -3,7 +3,7 @@
 The reference robot completed six short simulations. This supports
 testing the existing 23-action policy with a restrained head first.
 Whether it needs retuning or retraining remains open. The moving-head
-run overshot its 3° roll request, reaching 7.08° during gait.
+run overshot its 3° roll request, reaching 7.10° during gait.
 
 ## Test
 
@@ -19,24 +19,24 @@ of 2, 2.4 and 1.5 rad/s.
 | Payload | Standing peak base tilt | Walking peak base tilt | Walking final base X | Final base Y |
 | --- | ---: | ---: | ---: | ---: |
 | RPO reference | 2.24° | 6.92° | 2.268 m | −0.061 m |
-| Complete head locked level | 2.20° | 6.15° | 2.269 m | −0.049 m |
-| Approximate moving head | 2.16° | 6.13° | 2.256 m | −0.070 m |
+| Complete head locked level | 2.20° | 6.17° | 2.251 m | −0.049 m |
+| Approximate moving head | 2.16° | 6.24° | 2.259 m | −0.039 m |
 
 Peak tilt is the angle between the floating base vertical and world
 vertical. The stop condition follows the policy profile's projected
 gravity threshold of −0.5. None of the runs reached that threshold.
-Peak absolute neck angles in the moving walking run were 10.19°, 6.15°
-and 7.08°. The smaller base angle in one deterministic run does not
+Peak absolute neck angles in the moving walking run were 10.19°, 5.93°
+and 7.10°. The smaller base angle in one deterministic run does not
 demonstrate a stability improvement.
 
 | Initial model property | RPO | RPO with head |
 | --- | ---: | ---: |
-| Mass | 33.757 kg | 35.912 kg |
-| Centre height | 647.93 mm | 677.44 mm |
+| Mass | 33.757 kg | 35.913 kg |
+| Centre height | 647.93 mm | 677.45 mm |
 | Centre X | −40.26 mm | −39.65 mm |
-| Pitch inertia about the transverse line through the ankles | 14.682 kg m² | 17.278 kg m² |
+| Pitch inertia about the transverse line through the ankles | 14.682 kg m² | 17.279 kg m² |
 
-The 29.51 mm rise in centre height and 17.68% increase in ankle-axis
+The 29.52 mm rise in centre height and 17.69% increase in ankle-axis
 inertia are for this RPO configuration. Treat the full CAD installation
 as an additive payload. The RPO torso may already include some original
 hardware. The change in electronics, harness mass, strap, power conversion

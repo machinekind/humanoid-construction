@@ -61,8 +61,8 @@ The [selected K-series ends](../../components/README.md#head-bearings-and-rod-en
 take a 3 mm pin. Four identical right-hand ends on two M3×30 studs
 replace the two thread hands and custom rods. Adjust each link in a
 [53 mm gauge](assembly.md#measure-before-applying-power) off the head.
-Treat the specified 30° articulation as a catalogue input. Check actual travel in the installed
-stack. The model represents the ball and socket separately to expose
+Treat the specified 30° articulation as a catalogue input. Check actual
+travel in the installed stack. The model represents the ball and socket separately to expose
 interference with the lug, spacer and crank. Check minimum engagement at
 both ends and inspect the jam nuts after cycling.
 
@@ -88,12 +88,12 @@ cables and retained hardware must be measured.
 
 | Group | Estimated mass | Neutral centre in mm |
 | --- | ---: | --- |
-| Face, rail, beam, shaft and attachments | 0.910 kg | $(13.67,0,42.02)$ relative to the cross |
-| Rotating stage including face | 1.770 kg | $(-2.37,0.25,92.29)$ relative to the ring centre |
-| Complete head including bridge and fixed drive | 2.155 kg | $(-1.95,0.30,89.77)$ relative to the torso top |
+| Face, rail, beam, shaft and attachments | 0.911 kg | $(13.64,0,41.99)$ relative to the cross |
+| Rotating stage including face | 1.770 kg | $(-2.38,0.25,92.30)$ relative to the ring centre |
+| Complete head including bridge and fixed drive | 2.156 kg | $(-1.95,0.30,89.77)$ relative to the torso top |
 
-The head exceeds the 2 kg target by 155 g before wiring. R3 exchanges
-18 machined items for standard hardware and a third stop sleeve. The
+The head exceeds the 2 kg target by 156 g before wiring. R3 removes 18
+machined items, adds two ball spacers and uses a third stop sleeve. The
 89 screws include three shoulder screws. The bridge, deck, four ring
 supports and bearing together account for approximately 468 g. Preserve
 the keyed feet and inspect ring distortion before reducing clamp sections.
@@ -108,8 +108,8 @@ static result across all poses.
 | Setback | Additional drop | Maximum bending | Maximum holding effort per crank |
 | ---: | ---: | ---: | ---: |
 | 5 mm | 0 | 0.214 Nm | 0.261 Nm |
-| 10 mm | 0 | 0.192 Nm | 0.242 Nm |
-| 15 mm | 0 | 0.199 Nm | 0.222 Nm |
+| 10 mm | 0 | 0.192 Nm | 0.241 Nm |
+| 15 mm | 0 | 0.200 Nm | 0.222 Nm |
 | 20 mm | 0 | 0.228 Nm | 0.203 Nm |
 | 10 mm | 5 mm | 0.170 Nm | 0.226 Nm |
 
@@ -157,11 +157,11 @@ more space and a second transmission without addressing clamp stiffness.
 
 | Bearing load case | Maximum |
 | --- | ---: |
-| Static axial force | 17.36 N |
-| Axial force at additional 0.5 g upward | 26.04 N |
+| Static axial force | 17.37 N |
+| Axial force at additional 0.5 g upward | 26.05 N |
 | Radial force at 0.5 g horizontal | 8.68 N |
 | Static bending | 0.192 Nm |
-| Bending with 0.5 g horizontal | 0.976 Nm |
+| Bending with 0.5 g horizontal | 0.977 Nm |
 | Bending with both accelerations | 1.063 Nm |
 | Yaw demand with horizontal acceleration, drag and angular acceleration | 0.271 Nm |
 
@@ -212,9 +212,26 @@ For the M3×0.5 ends, an independent ±0.125 mm length error on each
 rod represents half the spacing between successive parallel socket
 orientations. The four combinations over the same grid close with
 maximum crank shift 0.306°, condition number 1.937 and tilt 16.70°.
-This checks inverse kinematics. The clearance sweep and offline
-feedback model use nominal lengths. Recheck the measured pair and reset
-both encoder offsets before commanding a pose.
+This checks inverse kinematics. The general sweep and offline feedback
+model use nominal lengths. Recheck the measured pair and reset both
+encoder offsets before commanding a pose.
+
+The balls also permit rotation about the rod itself. A separate
+[clearance test](clearance.py) moves both sockets at lengths 52.875,
+53 and 53.125 mm through the 84 working and nine extended tilt poses.
+It includes the upper screw, flat beam and both steel spacers, and the
+lower crank and pin. The lowest clearances across both ends are below.
+
+| Spin about the rod from the transverse lower pin | Working | Including compressed stops |
+| --- | ---: | ---: |
+| 0° | 0.740 mm | 0.538 mm |
+| ±5° | 0.559 mm | 0.361 mm |
+| ±10° | 0.313 mm | 0.105 mm |
+
+There is no positive constraint on that spin. Use ±5° as a proposed
+inspection limit and verify the whole loaded sweep. The ±10° case
+illustrates the sensitivity to drift. Do not rely on the remaining
+0.105 mm as a manufacturing allowance.
 
 | Pitch | Roll | Left crank | Right crank |
 | ---: | ---: | ---: | ---: |
@@ -324,7 +341,7 @@ drive rated for the actual bus. Keep the camera on its PoE+ injector.
 [loads.py](loads.py) differentiates each moving group's centre and
 orientation. The kinetic energy model sums $m J_v^T J_v + J_\omega^T I J_\omega$
 over the platform, cross, face, cranks and both rods. The neutral diagonal
-in yaw, pitch and roll is $(0.005214,0.002788,0.003851)$ kg m². The
+in yaw, pitch and roll is $(0.005215,0.002788,0.003853)$ kg m². The
 calculation retains off-diagonal terms and uses the matrix at each
 pose. It assumes zero initial angular velocity. It omits rotor inertia
 reflected through gearing, velocity-dependent terms and impacts.
@@ -339,10 +356,10 @@ crank. The acceleration cases are design inputs awaiting measured logs.
 | Maximum over 26,741 pairs | Estimate |
 | --- | ---: |
 | Gravity at pitch and roll, independent maxima | 0.330 and 0.097 Nm |
-| One crank at rest under gravity | 0.242 Nm |
+| One crank at rest under gravity | 0.241 Nm |
 | One crank with the stated allowances | 0.359 Nm |
 | With 0.5 g upward torso acceleration | 0.480 Nm |
-| With 0.5 g lateral torso acceleration | 0.486 Nm |
+| With 0.5 g lateral torso acceleration | 0.485 Nm |
 | With both accelerations | 0.606 Nm |
 | Rod axial load, simultaneous case | 16.25 N |
 | Maximum axial force per unit crank torque, working range | 42.53 N/Nm |
@@ -376,10 +393,11 @@ The geared output must be checked at low speed and while holding a pose.
   from offset, jam nuts and fatigue separately.
 - A 3 mm pin in a 6 mm ball has projected pressure $F/(3\cdot6)$,
   about 0.90 MPa in the combined case and 14.2 MPa at the extreme
-  fault. Model the M3 root as a 2.39 mm cantilever with a 3 mm
-  moment arm. The bending screen $32F e/(\pi d^3)$ gives 36, 286 and
-  571 MPa at 16.25, 128 and 255 N. Doubling the effective overhang
-  doubles those stresses. The thread root, screw class, preload,
+  fault. Model the M3 root as a 2.39 mm cantilever. The bending
+  screen $32F e/(\pi d^3)$ gives 36, 287 and 571 MPa at 16.25, 128
+  and 255 N for a 3 mm lower arm. The upper arm is 5.5 mm with the
+  inboard spacer. Its estimates are 67, 525 and 1,046 MPa.
+  The thread root, screw class, preload,
   fatigue and local lug bending govern the release decision. A fitted
   shoulder or double shear deserves preference if the grip test fails.
 - The [NMB L-1260ZZ](https://product.minebeamitsumi.com/en/product/category/bearing/miniature_small/parts/L1260ZZ.html)

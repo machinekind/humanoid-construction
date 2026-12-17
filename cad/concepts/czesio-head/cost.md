@@ -2,7 +2,7 @@
 
 **PLN 17,947.35 gross** for one set of installed parts, a reduction of
 **PLN 2,001.30 (10.0%)** against the [R2 estimate](cost-r2.csv). The
-[order list](cost-r3.csv) prices 155 installed pieces on 47 lines, plus
+[order list](cost-r3.csv) prices 157 installed pieces on 47 lines, plus
 one finishing lot. The [Luxonis OAK 4 D Wide](camera-and-wiring.md)
 (OAK-4-D-W, PLN 5,024.99 base), three 48 V drives, THK ring and four
 NMB bearings are included. This is a one-off purchasing estimate.
@@ -24,13 +24,13 @@ both estimates.
 
 | Matched scenario, gross PLN | R2 parts | R3 parts | Saving | R3 plus delivery and import |
 | --- | ---: | ---: | ---: | ---: |
-| Low | 15,550.66 | 14,255.25 | 1,295.41 | 14,575.25 |
+| Low | 15,550.66 | 14,255.26 | 1,295.40 | 14,575.26 |
 | Base | 19,948.65 | 17,947.35 | 2,001.30 | 18,597.35 |
 | High | 30,230.03 | 26,957.13 | 3,272.90 | 28,107.13 |
 
 ## What to quote
 
-Request one lot of 23 metal parts from 18 drawings, down from 41 parts
+Request one lot of 25 metal parts from 18 drawings, down from 41 parts
 and 24 drawings. The [review sheets](drawings/Head-and-tray.pdf) and
 [inspection notes](assembly.md) identify critical fits. Price the two
 fork seats together, the turned registers after finish and the matched
@@ -45,11 +45,14 @@ setup, cutting and inspection for the **whole quantity** on each drawing.
 | Two saddles | 2.30 | 1.65 | One flat profile with four spotfaces per piece, two edge taps |
 | Hub | 1.70 | 0.90 | Flat turned disc with reamed pin holes |
 | Seat, motor plate, rim and ring | 5.30 | 5.70 | Six extra minutes per drawing for the registers and inspection |
-| Other metal drawings | 17.90 | 17.90 | Retain R2 allowances, including the deck and cross |
+| Lug beam | 1.70 | 1.50 | Two flat tapped ends without projecting lands |
+| Ball spacers | 0.75 | 0.95 | Four identical pieces cut from one bar, including deburring and bore checks |
+| Other metal drawings | 15.45 | 15.45 | Retain R2 allowances, including the deck and cross |
 | **Total** | **37.20** | **29.45** | Net stock drops from PLN 511 to PLN 464 solely from deleted parts |
 
-If the bridge, fork, saddle and hub each take their full R2 time, the
-base saving falls to **PLN 1,265.15**. At PLN 258.30 gross per extra
+If the bridge, fork, saddle, hub and lug beam each take their full R2
+time, with all additional operations charged, the base saving falls to
+**PLN 1,213.49**. At PLN 258.30 gross per extra
 shop hour the projected saving is spent after 7.75 additional hours.
 With the other R3 prices fixed, **PLN 10,621.77 gross** for all finished
 metal parts is the break-even quote against the R2 base estimate.
