@@ -37,6 +37,16 @@ def feature(parent, name, shape, colour):
     obj.Shape = shape
     view = obj.ViewObject
     view.ShapeColor = tuple(c / 255 for c in bytes.fromhex(colour))
+    if name == "Visor":
+        # Optional silver finish on the external bevel and edge returns.
+        def rim(face):
+            x, y, z = face.CenterOfMass
+            return x < 63.99 and (abs(y) > 70 or z < 129 or z > 179)
+
+        view.DiffuseColor = [
+            (0.66, 0.68, 0.70) if rim(face) else view.ShapeColor[:3]
+            for face in shape.Faces
+        ]
     view.DisplayMode = "Shaded"
     view.AngularDeflection = 10
     view.Deviation = 0.12
@@ -53,6 +63,9 @@ def save(doc, target, direction, height):
     rotation = App.Rotation(V(), Z, direction, "ZYX")
     node.orientation.setValue(*rotation.Q)
     node.position.setValue(coin.SbVec3f(*(target + direction.normalize() * 2000)))
+    # Keep both models inside the saved clipping planes, including on first open.
+    node.nearDistance.setValue(900)
+    node.farDistance.setValue(3200)
     node.focalDistance.setValue(2000)
     node.height.setValue(height)
     if doc.FileName:
