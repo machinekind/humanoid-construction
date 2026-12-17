@@ -292,6 +292,49 @@ def articulated(parts):
     return ET.tostring(base, encoding="unicode") + "\n"
 
 
+def sensitivity(parts):
+    """Move one mass at a time. This does not resize the mount or change the IK."""
+    p, r = poses()
+    moment, jac, _ = dynamics(parts, p, r)
+    jt = np.linalg.inv(solve(p, r).jacobian).swapaxes(-1, -2)
+    hold = jac[..., 1:, 2] * G
+
+    def bend(m):
+        return G * np.linalg.norm(m[..., :2], axis=-1).max()
+
+    def peak(v):
+        return abs(jt @ v[..., None]).max()
+
+    rate, bias = np.polyfit(np.radians(p).flatten(), -hold[..., 0].flatten(), 1)
+    spring = hold.copy()
+    spring[..., 0] += rate * np.radians(p) + bias
+    print(
+        f"Pitch spring {rate:.4f} Nm/rad, {bias:.4f} Nm preload, crank {peak(spring):.4f} Nm"
+    )
+    rotation = rotate(np.radians(p), 1) @ rotate(np.radians(r), 0)
+    for setback, drop in [(5, 0), (10, 0), (15, 0), (20, 0), (10, 5)]:
+        dx, dz = (10 - setback) / 1000, -drop / 1000
+        offset = rotation @ np.array([dx, 0, dz])
+        effort = hold.copy()
+        effort[..., 0] -= G * CAMERA * offset[..., 0]
+        effort[..., 1] -= (
+            G * CAMERA * dz * np.cos(np.radians(p)) * np.sin(np.radians(r))
+        )
+        print(
+            f"Camera setback {setback}, drop {drop} mm, bending {bend(moment + CAMERA * offset):.4f}, crank {peak(effort):.4f} Nm"
+        )
+    for x in [-65, -58, -55, -50, -45]:
+        shifted = moment.copy()
+        shifted[..., 0] += 2 * DRIVE * (x - SHAFT[0, 0] - PIVOT[0]) / 1000
+        print(f"Rear cases at {x} mm, bending {bend(shifted):.4f} Nm")
+    p, r = np.mgrid[-17.5:43.001:0.25, -17.9:17.91:0.25]
+    first, _, inertia = dynamics(parts, p, r)
+    speed = np.radians([90, 60, 45])
+    print("Overtravel potential swing (J)", np.ptp(first[..., 2]) * G)
+    print("Kinetic bound (J)", (abs(inertia) @ speed @ speed).max() / 2)
+    print("Overtravel force per Nm", solve(p, r).force_per_nm.max())
+
+
 def check(parts):
     mass = sum(v.mass for k, v in parts.items() if k != "Bridge")
     print("Moving kg, axial N", mass, mass * G)
@@ -330,6 +373,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--urdf", type=Path)
     cli.add_argument("--mjcf", type=Path)
+    cli.add_argument("--solids", type=Path)
+    cli.add_argument("--sensitivity", action="store_true")
     cli.add_argument(
         "--angles",
         type=float,
@@ -342,6 +387,13 @@ if __name__ == "__main__":
     try:
         parts = weigh(head)
         check(parts)
+        if args.sensitivity:
+            sensitivity(parts)
+        if args.solids:
+            args.solids.mkdir(parents=True, exist_ok=True)
+            for name in ("Fork", "Saddle"):
+                part = head.getObject("Left" + name).LinkedObject
+                part.Shape.exportBrep(str(args.solids / f"Neck-{name}.brep"))
         if args.mjcf:
             args.mjcf.write_text(articulated(parts), encoding="utf-8")
         if args.urdf:
