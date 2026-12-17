@@ -185,6 +185,63 @@ def check_stack(doc):
     print(f"Yaw contact ±{angle:.3f} deg, race gaps 0.50 mm, end clearances 0.05 mm")
 
 
+def socket_clearance(doc):
+    """Disturb each rod about its own axis while both balls stay on their pins."""
+    from placement import P, R, Z
+
+    def hardware(group, numbers):
+        return mesh(
+            [
+                link.Shape
+                for link in group.Group
+                if link.TypeId == "App::Link"
+                and getattr(link.LinkedObject, "PartNumber", "") in numbers
+            ]
+        )
+
+    lugs = hardware(doc.Face, {"Neck-Yoke", "Neck-Spacer", "SHCS-M3x16"})
+    spacers = installed(doc.Face, "Neck-Spacer")
+    np.testing.assert_allclose(
+        sorted(s.optimalBoundingBox(False).Center.y for s in spacers),
+        [-50.25, -41.75, 41.75, 50.25],
+        atol=1e-5,
+    )
+    pairs = []
+    for side in ("Left", "Right"):
+        arm = hardware(doc.getObject(side + "Drive"), {"Neck-Crank", "SHCS-M3x12"})
+        lower = mesh([doc.getObject(side + "LowerSocket").Shape])
+        upper = mesh([doc.getObject(side + "UpperSocket").Shape])
+        pairs.append((side, arm, lower, upper))
+
+    # Each comparison involves only one rod, so the two length errors are independent.
+    limits = ((-65, 65), (-17.5, 43), (-17.9, 17.9))
+    for label, pitches, rolls in (
+        ("working", range(-15, 41, 5), range(-15, 16, 5)),
+        ("overtravel", (-17.5, 0, 43), (-17.9, 0, 17.9)),
+    ):
+        gaps = {0: np.inf, 5: np.inf, 10: np.inf}
+        for pitch, roll, delta in product(pitches, rolls, (-0.125, 0, 0.125)):
+            poses = frames(0, pitch, roll, limits=limits, rod_length=ROD + delta)
+            transform(lugs, poses["Face"])
+            for side, arm, lower, upper in pairs:
+                transform(arm, poses[side + "Drive"])
+                for spin in (-10, -5, 0, 5, 10):
+                    rod = poses[side + "Rod"] * P(V(), R(Z, spin))
+                    transform(lower, rod)
+                    transform(upper, rod * P(V(0, 0, delta), R()))
+                    gap = min(fcl.distance(lower, arm), fcl.distance(upper, lugs))
+                    if gap <= 0:
+                        raise ValueError(
+                            f"{side} cup contact at {pitch}, {roll}, length error {delta}, spin {spin}"
+                        )
+                    gaps[abs(spin)] = min(gaps[abs(spin)], gap)
+        print(
+            f"Socket gaps (mm), {label}, by spin (deg)",
+            {k: round(v, 3) for k, v in gaps.items()},
+        )
+        assert min(gaps.values()) > (0.3 if label == "working" else 0.1)
+
+
 def mechanism(doc):
     for pose in product(*[(lo, 0, hi) for lo, hi in LIMITS]):
         doc.Pose.YawAngle, doc.Pose.PitchAngle, doc.Pose.RollAngle = pose
@@ -206,6 +263,7 @@ def mechanism(doc):
     check_layout(doc)
     check_pins(doc)
     check_stack(doc)
+    socket_clearance(doc)
 
 
 def neutral(doc):

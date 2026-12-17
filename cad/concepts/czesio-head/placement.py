@@ -10,11 +10,11 @@ R = App.Rotation
 X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
 
 
-def frames(yaw, pitch, roll, *, limits=LIMITS):
+def frames(yaw, pitch, roll, *, limits=LIMITS, rod_length=ROD):
     """Rigid groups relative to the chest bridge. FreeCAD rotations take degrees."""
     if not all(lo <= a <= hi for (lo, hi), a in zip(limits, (yaw, pitch, roll))):
         raise ValueError(f"Outside the head bench range {limits}")
-    sol = solve(pitch, roll)
+    sol = solve(pitch, roll, rod_length=rod_length)
     turning = P(V(), R(Z, yaw))
     cross = turning * P(V(*PIVOT), R(Y, pitch))
     result = {
