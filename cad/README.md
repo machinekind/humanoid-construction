@@ -78,11 +78,13 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Neck-Keeper — Journal end washer](parts/head/Neck-Keeper.FCStd) | 0 |
 | [Neck-LeftTemple — Vented left cheek plate](parts/head/Neck-LeftTemple.FCStd) | 0 |
 | [Neck-MotorPlate — Yaw front case clamp](parts/head/Neck-MotorPlate.FCStd) | 0 |
+| [Neck-PitchPad — Replaceable pitch stop facing](parts/head/Neck-PitchPad.FCStd) | 0 |
 | [Neck-Rail — OAK bottom rail](parts/head/Neck-Rail.FCStd) | 0 |
 | [Neck-RightTemple — Vented right cheek plate](parts/head/Neck-RightTemple.FCStd) | 0 |
 | [Neck-Rim — Rotating bearing cup](parts/head/Neck-Rim.FCStd) | 0 |
 | [Neck-Ring — Outer race clamp](parts/head/Neck-Ring.FCStd) | 0 |
 | [Neck-Rod — Turnbuckle stud · M3 RH and LH](parts/head/Neck-Rod.FCStd) | 0 |
+| [Neck-RollPad — Replaceable roll stop facing](parts/head/Neck-RollPad.FCStd) | 0 |
 | [Neck-Saddle — Registered motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
 | [Neck-Seat — Fixed inner pilot](parts/head/Neck-Seat.FCStd) | 0 |
 | [Neck-Shaft — Roll shaft · tapped ends](parts/head/Neck-Shaft.FCStd) | 0 |
