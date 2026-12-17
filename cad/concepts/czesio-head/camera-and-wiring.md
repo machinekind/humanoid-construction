@@ -28,7 +28,9 @@ use [the local detail assembly](README.md#working-geometry-and-local-detail).
 
 | Feature | X | Y | Z |
 | --- | ---: | ---: | ---: |
-| Front lip at lens height | 54.00 | 0 | 44.00 |
+| Front lip at housing centre | 54.00 | 0 | 44.00 |
+| Glass mask, stereo apertures | 52.72 | ±37.50 | 44.27 |
+| Glass mask, RGB aperture | 52.72 | 0 | 44.27 |
 | Bottom mounting pair | 6.05 | ±37.50 | 22.75 |
 | Rear mounting pair | −13.34 | ±37.50 | 55.50 |
 | M12 socket end | −12.84 | 18.38 | 36.66 |
@@ -41,11 +43,11 @@ through Ø4.4 clearance holes enter the factory bottom taps by a nominal
 at both pads before tightening. Fit the M12 plug with the crown removed.
 
 The unused rear pair would constrain a second mounting plane. Add a
-slotted support only if vibration testing justifies it. The measured
-forward offset from the nominal pupil planes to the leading edge of
-the shell is 4.70 mm in the working model. The relative offset is fixed
-throughout head motion. The supplier STEP has an opaque front window
-and cannot establish the true entrance pupil.
+slotted support only if vibration testing justifies it. The glass mask
+is 3.72 mm ahead of the leading edge of the shell and the outer glass
+surface is 4.25 mm ahead. These offsets are fixed throughout head
+motion. The supplier STEP defines the apertures but does not establish
+the true entrance pupils.
 
 At neutral the eye line is about 1.219 m above the floor. At 40° down and
 zero roll, the nominal centre ray meets a flat floor about 1.48 m forward

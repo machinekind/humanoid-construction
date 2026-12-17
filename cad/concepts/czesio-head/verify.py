@@ -119,7 +119,7 @@ def bill(head):
 
 
 def optics_and_fixture(head):
-    """Check all forward rays from the working pupils and the bench substitute."""
+    """Check the three glass apertures, front clearance and the bench substitute."""
     doc = App.openDocument(str(CAD / "parts/head/Neck-OAK-Dummy.FCStd"))
     try:
         body = loads.component(doc.Body)
@@ -131,20 +131,41 @@ def optics_and_fixture(head):
         for link in head.Face.Group:
             if link.TypeId == "App::Link" and link != head.Oak:
                 assert clearance.penetration(dummy, link.Shape) < 0.001, link.Label
+        camera = head.Oak.LinkedObject.Document
+        pane = camera.Window.Shape
+        openings = sorted(
+            (f.CenterOfMass.y, f.CenterOfMass.z, np.sqrt(f.Area / np.pi))
+            for f in pane.Faces
+            if abs(f.CenterOfMass.x - 46.67) < 1e-5 and f.Area > 100
+        )
+        np.testing.assert_allclose(
+            openings, [(-37.5, 21.52, 8), (0, 21.52, 7.5), (37.5, 21.52, 8)], atol=1e-4
+        )
+        np.testing.assert_allclose(
+            camera.StatusLED.Shape.CenterOfGravity[:], [46.55, 0, 5.91], atol=1e-4
+        )
+        glass = pane.optimalBoundingBox(False).XMax
         pupils = [
-            clearance.transformed(o.Shape, head.Oak.Placement)
-            for o in head.Oak.LinkedObject.Group
+            o.Shape.optimalBoundingBox(False)
+            for o in camera.Objects
             if o.Name.startswith("Pupil")
         ]
-        assert len(pupils) == 3
+        assert len(pupils) == 3 and all(b.XMax < glass for b in pupils)
+        np.testing.assert_allclose(
+            sorted((b.Center.y, b.Center.z) for b in pupils),
+            [(y, z) for y, z, _ in openings],
+            atol=1e-4,
+        )
         front = max(
             o.Shape.optimalBoundingBox(False).XMax
             for o in (head.Crown, head.Jaw, head.LeftTemple, head.RightTemple)
         )
-        # The nominal pupil plane and shell share the same moving frame.
-        gap = min(s.optimalBoundingBox(False).XMax for s in pupils) - front
-        print(f"Nominal pupil plane ahead of shell by {gap:.2f} mm")
-        assert gap > 4.5
+        # The STEP defines the rear mask and glass, not optical entrance pupils.
+        origin = head.Oak.Placement.Base.x
+        np.testing.assert_allclose(
+            [origin + 46.67 - front, origin + glass - front], [3.72, 4.25], atol=0.01
+        )
+        print(f"Front glass ahead of shell by {origin + glass - front:.2f} mm")
     finally:
         App.closeDocument(doc.Name)
 

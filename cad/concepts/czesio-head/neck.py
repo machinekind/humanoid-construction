@@ -8,7 +8,7 @@ from numpy import cos, sin
 # Coordinates relative to the centre of the two rows on top of the torso.
 DECK = 28.5
 PIVOT = np.array([8.0, 0.0, 115.0])
-EYES = np.array([54.0, 0.0, 44.0])  # Front lip, mid-width, lens height
+EYES = np.array([54.0, 0.0, 44.0])  # Front lip at the housing centre
 LIMITS = ((-60, 60), (-15, 40), (-15, 15))
 SIDE = np.array([1.0, -1.0])  # Left, right
 CRANK, ROD = 38.0, 53.0
