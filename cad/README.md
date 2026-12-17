@@ -82,6 +82,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Neck-LeftTemple — Vented left cheek plate](parts/head/Neck-LeftTemple.FCStd) | 0 |
 | [Neck-LugPin — Lug pin](parts/head/Neck-LugPin.FCStd) | 0 |
 | [Neck-MotorPlate — Yaw front case clamp](parts/head/Neck-MotorPlate.FCStd) | 0 |
+| [Neck-OAK-Dummy — OAK static mass fixture](parts/head/Neck-OAK-Dummy.FCStd) | 0 |
 | [Neck-PitchPad — Replaceable pitch stop facing](parts/head/Neck-PitchPad.FCStd) | 0 |
 | [Neck-Rail — OAK bottom rail](parts/head/Neck-Rail.FCStd) | 0 |
 | [Neck-RightGuard — Service plate](parts/head/Neck-RightGuard.FCStd) | 0 |
