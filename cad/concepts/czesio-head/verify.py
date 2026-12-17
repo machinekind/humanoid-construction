@@ -3,9 +3,11 @@
 import csv
 import io
 import argparse
+import struct
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from collections import Counter
+from zipfile import ZipFile
 
 import numpy as np
 import clearance
@@ -16,10 +18,52 @@ from loads import App, CAD
 HERE = Path(__file__).resolve().parent
 
 
+def uniform_finishes(path):
+    """Read installed face colours even when FreeCAD runs without view providers."""
+    finishes = {}
+    with ZipFile(path) as archive:
+        gui = ET.fromstring(archive.read("GuiDocument.xml"))
+        for view in gui.iter("ViewProvider"):
+            colours = view.find(
+                "Properties/Property[@name='OverrideColorList']/ColorList"
+            )
+            if colours is None or not colours.get("file"):
+                continue
+            # FreeCAD 1.1 stores a count followed by one packed RGBA value per face.
+            raw = archive.read(colours.get("file"))
+            count, *values = (v for (v,) in struct.iter_unpack("<I", raw))
+            material = view.find("Properties/Property[@name='ShapeMaterial']")[0]
+            colour = int(material.get("diffuseColor"))
+            if count and len(values) == count and set(values) == {colour}:
+                finishes[view.get("name")] = (colour, count)
+    return finishes
+
+
+def check_finishes(head, controllers):
+    """Match the visible shell and structure to the installed chest and shoulders."""
+    chest = uniform_finishes(CAD / "assemblies/czesio/Chest.FCStd")
+    front = chest["Component001"][0]  # RB000171_01
+    bracket = chest["Component002"][0]  # RB000160_02
+    for doc in (head, controllers):
+        finishes = uniform_finishes(doc.FileName)
+        for link in doc.findObjects("App::Link"):
+            body = link.LinkedObject
+            spec = getattr(body, "MaterialSpecification", "")
+            if not spec.startswith(("PA12", "Aluminium")):
+                continue
+            target = front if spec.startswith("PA12") else bracket
+            count = len(body.Shape.Faces)
+            assert finishes.get(link.Name) == (target, count), link.Label
+            assert link.ColoredElements and set(link.ColoredElements[1]) == {
+                f"Face{i + 1}" for i in range(count)
+            }, link.Label
+
+
 def bill(head):
     """Count complete purchased units, excluding rotor and captive ball submodels."""
     controllers = App.openDocument(str(CAD / "assemblies/Controllers.FCStd"))
     try:
+        check_finishes(head, controllers)
         table = io.StringIO()
         out = csv.writer(table, lineterminator="\n")
         out.writerow(

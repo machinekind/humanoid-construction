@@ -103,6 +103,11 @@ The separate PoE injector and its fasteners still need a measured envelope.
 | --- | --- |
 | ![Crown, temple and chin in profile](views/Profile.png) | ![Local supplier solids with the opaque window](views/Supplier.png) |
 
+The individual parts use the library's grey **Flat Lines** view. In the
+assemblies, the PA12 shell and tray take their face colour from Czesio's
+front plate (`RB000171_01`). The anodised neck parts match the shoulder
+brackets (`RB000160_02`). The renders show a matte finish on the PA12.
+
 The portable assembly uses the shared [camera](../../components/electronics/OAK-4-D-Wide.FCStd)
 and [actuator](../../components/actuators/DM-J3507-2EC.FCStd) at their mounting
 datums. The coloured illustrations use representative lenses and finishes.
@@ -194,7 +199,7 @@ export PYTHONPATH=/usr/lib/freecad/lib
 /tmp/neck-env/bin/python loads.py --sensitivity
 ```
 
-[verify.py](verify.py) runs the CI checks for the native assembly,
+[verify.py](verify.py) runs the CI checks for the native assembly, installed face colours,
 fixture, drawing links, BOM, frozen and moving inertias, inverse
 kinematics, loading, interference, tool paths and controller placement.
 After a deliberate design change use `verify.py --write-bom` and
