@@ -1,6 +1,7 @@
 """Czesio neck. Millimetres, degrees, left then right. Offline analysis only."""
 
 from dataclasses import dataclass
+from itertools import product
 
 import numpy as np
 from numpy import cos, sin
@@ -39,7 +40,7 @@ class Solution:
     misalignment: np.ndarray
 
 
-def solve(pitch, roll):
+def solve(pitch, roll, *, rod_length=ROD):
     """Solve both rear cranks on the neutral branch, including the lateral offset."""
     p, r = np.broadcast_arrays(
         np.radians(pitch)[..., None], np.radians(roll)[..., None]
@@ -50,7 +51,9 @@ def solve(pitch, roll):
     az = -lx * sin(p) + ly * sin(r) * cos(p)
     lugs = np.stack((ax, ay, az), axis=-1)
     x, y, z = np.moveaxis(lugs - MOTOR, -1, 0)
-    ratio = (x * x + y * y + z * z + CRANK**2 - ROD**2) / (2 * CRANK * np.hypot(x, z))
+    ratio = (x * x + y * y + z * z + CRANK**2 - rod_length**2) / (
+        2 * CRANK * np.hypot(x, z)
+    )
     if not np.all(np.abs(ratio) < 1):
         raise ValueError("Unreachable pose or crank toggle")
     a = np.arctan2(z, x) - np.arccos(ratio)
@@ -64,7 +67,9 @@ def solve(pitch, roll):
     # Housing Y is the projection of the lower pin axis onto the plane
     # normal to the rod. Include clocking error relative to the upper pin.
     lateral = dx * sin(p) * sin(r) + dy * cos(r) + dz * cos(p) * sin(r)
-    cosine = (cos(r) - dy * lateral / ROD**2) / np.sqrt(1 - (dy / ROD) ** 2)
+    cosine = (cos(r) - dy * lateral / rod_length**2) / np.sqrt(
+        1 - (dy / rod_length) ** 2
+    )
     jp = (dx * az - dz * ax) / lever
     jr = ly * (dx * cos(r) * sin(p) - dy * sin(r) + dz * cos(p) * cos(r)) / lever
     return Solution(
@@ -72,7 +77,7 @@ def solve(pitch, roll):
         np.stack((jp, jr), axis=-1),
         tips,
         lugs,
-        1000 * ROD / lever,
+        1000 * rod_length / lever,
         np.degrees(np.arccos(np.clip(cosine, -1, 1))),
     )
 
@@ -205,6 +210,21 @@ def check():
         f"force {s.force_per_nm.max():.2f} N/Nm, "
         f"speed {(abs(j) @ [60.0, 45.0]).max() / 6:.2f} rpm"
     )
+    # An M3x0.5 socket can be re-clocked by half a turn in the assembly jig.
+    drift = condition = tilt = 0.0
+    for errors in product((-0.125, 0.125), repeat=2):
+        lengths = ROD + np.array(errors)
+        trial = solve(pitch, roll, rod_length=lengths)
+        closure = np.linalg.norm(trial.lugs - trial.tips, axis=-1)
+        np.testing.assert_allclose(closure - lengths, 0, atol=1e-9)
+        drift = max(drift, abs(trial.angles - s.angles).max())
+        condition = max(condition, np.linalg.cond(trial.jacobian).max())
+        tilt = max(tilt, trial.misalignment.max())
+    print(
+        f"Stud length ±0.125 mm: crank shift {drift:.3f} deg, cond {condition:.3f}, tilt {tilt:.3f} deg"
+    )
+    assert drift < 0.5 and condition < 2 and tilt < 20
+
     # Velocity and torque must preserve power, including a combined, asymmetric pose.
     case = solve(18, -12)
     w = case.jacobian @ np.array([0.25, -0.6])
