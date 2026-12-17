@@ -10,6 +10,7 @@ from neck import BOOT, GUIDE, LIMITS, PIVOT, rotation
 
 FREE_LENGTH = 370.0
 OD = 6.4
+UNIFORMITY_WEIGHT = 2.0
 
 
 def basis(n, t):
@@ -67,7 +68,17 @@ def route(yaw, pitch, roll):
         scale = (k2 / f) ** 4 / len(k2)
         dw = w * (2 * scale * 60**2 / d2**3)[:, None]
         dv = np.cross(dd, dw) - d * (6 * scale * k2 / d2)[:, None]
-        return f, grad(V.T @ dv + A.T @ np.cross(dw, d))
+        # Limit non-uniform parameter speed to stay on the same loop branch
+        # through successive poses.
+        speed = np.sqrt(d2)
+        scale = speed / FREE_LENGTH - 1
+        dv += (
+            d
+            * (2 * UNIFORMITY_WEIGHT * scale / (len(d) * speed * FREE_LENGTH))[:, None]
+        )
+        return f + UNIFORMITY_WEIGHT * np.mean(scale**2), grad(
+            V.T @ dv + A.T @ np.cross(dw, d)
+        )
 
     seed = np.r_[75.0, 60.0, a + u * 200 + [0, 0, -12], b - v * 140 + [0, 0, 20]] / 100
     result = minimize(
@@ -75,7 +86,7 @@ def route(yaw, pitch, roll):
         seed,
         method="SLSQP",
         jac=True,
-        bounds=[(0.15, 2)] * 2 + [(None, None)] * 6,
+        bounds=[(0.25, 1.15)] * 2 + [(None, None)] * 6,
         constraints={
             "type": "eq",
             "fun": lambda x: length(x)[0],
@@ -109,6 +120,30 @@ def grid():
     )
 
 
+def transitions():
+    """Track material stations along two yaw sweeps and one nod."""
+    worst = 0.0
+    for i, base in [(0, [0, -15, -15]), (0, [0, -15, 15]), (1, [10, 0, 15])]:
+        previous = None
+        lo, hi = LIMITS[i]
+        for a in np.arange(lo, hi + 0.1, 0.5):
+            q = list(base)
+            q[i] = a
+            path = POS @ route(*q)
+            distances = np.r_[0, norm(np.diff(path, axis=0)).cumsum()]
+            stations = np.array(
+                [
+                    np.interp(np.linspace(0, FREE_LENGTH, 101), distances, c)
+                    for c in path.T
+                ]
+            ).T
+            if previous is not None:
+                worst = max(worst, norm(stations - previous).max())
+            previous = stations
+    print(f"Largest sampled station displacement in a half-degree step: {worst:.2f} mm")
+    assert worst < 4
+
+
 def check():
     zero = evaluate((0, 0, 0))[1]
     stats = []
@@ -126,6 +161,7 @@ def check():
         print(values[np.argmin(sign * values[:, idx])].round(2))
     assert values[:, 3].min() >= 60
     print("Neutral poles (mm)", route(0, 0, 0).round(5))
+    transitions()
 
 
 if __name__ == "__main__":
