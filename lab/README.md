@@ -37,8 +37,12 @@ lists 1540 × 1040 × 1450 mm. The model uses the manual as the reference for
 the frame. The casters, pump handle and raised boom extend beyond it.
 `DrawingItem` refers to the [exploded drawing](https://assets.cdn.jula.com/v2/177704?lastmodified=20241102015803).
 
-The three label textures come from `photo_2026-12-16_18-01-54.jpg`,
-`photo_2026-12-16_18-01-56.jpg` and `photo_2026-12-16_18-01-58.jpg`.
+The [editable decal sheet](Meec-013933.svg) uses `photo_2026-12-16_18-01-54.jpg`,
+`photo_2026-12-16_18-01-56.jpg` and `photo_2026-12-16_18-01-58.jpg` as visual
+references. The Blender scene and glTF model embed PNG exports of the
+`Rating-plate`, `Cylinder-label` and `Cylinder-warning` groups. The simplified
+warnings are for the visualization only.
+
 The suspension follows `video_2026-12-16_18-02-00.mp4`. The section sizes,
 pivot positions, cord lengths, knots and fittings are visual estimates.
 The floor and backdrop are studio scenery. The scene models motion
