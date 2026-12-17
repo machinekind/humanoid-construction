@@ -63,7 +63,10 @@ their fore-aft counterbalancing moment.
 
 The outboard rods need wider upper attachment points. Moving these 5 mm
 forward and using 60 mm rods clears the front edges of the saddles when
-looking up with roll.
+looking up with roll. The shorter pitch lever increases the worst upward
+acceleration demand per crank from 0.564 to 0.666 Nm. The static peak
+bending moment changes from 0.195 to 0.196 Nm. The separate comparison
+below isolates the effect of placing the motors behind the yaw axis.
 
 ## Balancing the yaw output
 
@@ -283,6 +286,33 @@ before direct connection. A nominal 48 V label alone cannot establish
 compatibility. If the bus can exceed the drive limits, use a qualified
 regulated supply with provision for regenerative energy or select a
 drive rated for the actual bus. Keep the camera on its PoE+ injector.
+
+## Tilt drive sizing
+
+[loads.py](loads.py) differentiates the first moments of the entire moving
+assembly including the rods and cranks. It uses pitch and roll inertias
+of 0.012 and 0.008 kg m², accelerations of 6 and 5 rad/s² and 0.08 and
+0.05 Nm for drag. These provisional allowances total 0.152 and 0.090 Nm.
+For each crank take the absolute value of the gravity effort and add the
+corresponding row of $|J^{-T}|(0.152,0.090)^T$. For the lateral case add
+the maximum effort for any horizontal acceleration direction, independently
+per crank. The vertical and lateral cases are separate.
+
+| Maximum over the sampled workspace | Estimate |
+| --- | ---: |
+| Gravity at pitch and roll, independent maxima | 0.408 and 0.102 Nm |
+| One crank at rest under gravity | 0.327 Nm |
+| One crank with the stated allowances | 0.502 Nm |
+| One crank with allowances and 0.5 g upward torso acceleration | 0.666 Nm |
+| One crank with allowances and 0.5 g lateral torso acceleration | 0.630 Nm |
+| Pushrod axial load with allowances on a stationary torso | 13.43 N |
+| Maximum axial force per unit crank torque | 39.51 N/Nm |
+
+The 0.666 Nm scenario uses about 83% of nominal output torque. This is
+a selection estimate. Confirm slow-speed holding temperature and continuous
+duty at the measured loads. At the 3 Nm catalogue peak a jam could put
+about 119 N into one rod before impact factors. Size pins, seats, buckling
+resistance and protection for credible fault loads.
 
 ## Travel and stops
 

@@ -19,6 +19,7 @@ DRIVE = 0.150
 CAMERA = 0.674
 FLANGE = np.array([0, 0, 23])
 # A sizing scenario. No motor commands or operating limits are set here.
+EXTRA = np.array([0.152, 0.090])
 YAW_ALLOWANCE = 0.020 * 6 + 0.12
 
 
@@ -96,11 +97,39 @@ def loads(parts, pitch, roll):
     offset = 2 * DRIVE * (-5 - MOTOR[0, 0]) / 1000
     before = G * np.hypot(m[..., 0] + offset, m[..., 1])
     bending = G * np.linalg.norm(m[..., :2], axis=-1)
+    # Differentiate the first moments, including the two cranks and both rods.
+    # Each column gives holding effort for one g of acceleration along an axis.
+    h = 1e-4
+    gradient = G * np.stack(
+        [
+            (
+                first_moment(parts, pitch + dp, roll + dr)
+                - first_moment(parts, pitch - dp, roll - dr)
+            )
+            / (2 * np.radians(h))
+            for dp, dr in ((h, 0), (0, h))
+        ],
+        axis=-2,
+    )
+    hold = gradient[..., 2]
+    s = solve(pitch, roll)
+    jt = np.linalg.inv(s.jacobian).swapaxes(-1, -2)
+    effort = jt @ gradient
+    steady = abs(effort[..., 2])
+    peak = steady + abs(jt) @ EXTRA
+    lateral = peak + 0.5 * np.linalg.norm(effort[..., :2], axis=-1)
     return {
         "reference": before,
         "bending": bending,
         "lateral_bending": bending + 0.5 * G * m[..., 2],
         "yaw": YAW_ALLOWANCE + 0.5 * bending,
+        "pitch": abs(hold[..., 0]),
+        "roll": abs(hold[..., 1]),
+        "steady": steady.max(axis=-1),
+        "crank": peak.max(axis=-1),
+        "lateral_crank": lateral.max(axis=-1),
+        "vertical": (1.5 * steady + abs(jt) @ EXTRA).max(axis=-1),
+        "rod_force": (s.force_per_nm * peak).max(axis=-1),
     }
 
 
@@ -122,7 +151,7 @@ def check(parts):
     p, r = poses()
     results = loads(parts, p, r)
     print(
-        "Nm. Columns are up, level, down, down with roll, maximum, pose."
+        "Nm except rod force in N. Columns are up, level, down, down with roll, maximum, pose."
     )
     for key, values in results.items():
         i = np.unravel_index(values.argmax(), values.shape)
@@ -131,7 +160,8 @@ def check(parts):
             f" {values[-1, -1]:.4f} {values[i]:.4f} at {p[i]:g}, {r[i]:g}"
         )
     assert results["bending"].max() < results["reference"].max()
-    assert results["yaw"].max() < 0.8
+    for key in ("crank", "vertical", "lateral_crank", "yaw"):
+        assert results[key].max() < 0.8
 
 
 if __name__ == "__main__":
