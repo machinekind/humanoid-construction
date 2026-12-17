@@ -1,7 +1,10 @@
-"""Estimate flange loads and holding efforts from the linked working head."""
+"""Estimate group inertias, bearing loads and linkage efforts from the native assembly."""
 
+import argparse
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 
@@ -11,162 +14,337 @@ from check_parts import App, freecad_module
 
 freecad_module("AssemblyApp")
 freecad_module("JointObject")
-from neck import MOTOR, PIVOT, ROD, SHAFT, poses, rotation, solve
-from placement import V, frames
+from neck import DECK, PIVOT, ROD, SHAFT, poses, solve
+from placement import frames
 
 G = 9.81
 DRIVE = 0.150
 CAMERA = 0.674
-FLANGE = np.array([0, 0, 23])
-# A sizing scenario. No motor commands or operating limits are set here.
-EXTRA = np.array([0.152, 0.090])
-YAW_ALLOWANCE = 0.020 * 6 + 0.12
+BEARING = np.array([0, 0, 15.5])
+# Angular acceleration and dry drag budgets in yaw, pitch, roll order.
+ACCEL = np.array([6.0, 6.0, 5.0])
+DRAG = np.array([0.12, 0.08, 0.05])
 
 
-def component(body):
-    """Kilograms and local centre in mm. Each complete drive is counted once."""
-    if body.Name == "Rotor":
-        return 0.0, V()
-    if body.PartNumber == "DM-J3507-2EC":
-        return DRIVE, V(0, 0, -18.95)
-    if body.PartNumber == "OAK-4-D-Wide":
-        return CAMERA, V(14.28, 0, 21.25)
-    if body.PartNumber.startswith(("SHCS-", "LowHead-")):
-        density = 7.8
-    else:
-        density = body.NominalDensity  # g/cm³
-    return density * body.Shape.Volume / 1e6, body.Shape.CenterOfGravity
+class Body(NamedTuple):
+    mass: float
+    centre: np.ndarray  # mm
+    inertia: np.ndarray  # kg mm² at the centre, in parent axes
+
+
+def matrix(rotation):
+    return np.array(rotation.toMatrix().A).reshape(4, 4)[:3, :3]
+
+
+def transfer(delta):
+    return np.eye(3) * np.dot(delta, delta) - np.outer(delta, delta)
+
+
+def combine(items):
+    mass = sum(b.mass for b in items)
+    centre = sum(b.mass * b.centre for b in items) / mass
+    return Body(
+        mass,
+        centre,
+        sum(b.inertia + b.mass * transfer(b.centre - centre) for b in items),
+    )
+
+
+def located(body, pose):
+    r = matrix(pose.Rotation)
+    return Body(body.mass, r @ body.centre + pose.Base[:], r @ body.inertia @ r.T)
+
+
+def component(obj):
+    """Treat sealed devices as mass envelopes. Do not assign metal density to a casing."""
+    if obj.PartNumber == "DM-J3507-2EC":
+        side = (3 * 23**2 + 37.9**2) / 12
+        return Body(
+            DRIVE, np.array([0, 0, -18.95]), DRIVE * np.diag([side, side, 23**2 / 2])
+        )
+    if obj.PartNumber == "OAK-4-D-Wide":
+        dims = np.square([67.3, 144.8, 42.5])
+        return Body(
+            CAMERA,
+            np.array([14.28, 0, 21.25]),
+            CAMERA * np.diag(dims.sum() - dims) / 12,
+        )
+    shape = obj.Shape
+    density = getattr(obj, "NominalDensity", 7.8) * 1e-6
+    if obj.PartNumber == "THK-RAU6008":
+        density = obj.CatalogueMass.getValueAs("kg").Value / shape.Volume
+    solids = []
+    for solid in shape.Solids:
+        inertia = np.asarray(solid.MatrixOfInertia.A).reshape(4, 4)[:3, :3]
+        solids.append(
+            Body(
+                density * solid.Volume,
+                np.array(solid.CenterOfGravity[:]),
+                inertia * density,
+            )
+        )
+    return combine(solids)
 
 
 def weigh(doc):
-    """Mass and centre in each rigid group. Exclude the fixed bridge and its lead."""
-    result = {}
-    for name in frames(0, 0, 0):
-        group = doc.getObject(name)
-        total = 0.0
-        moment = np.zeros(3)
-        for link in group.Group:
-            if link.TypeId == "App::Link":
-                kg, point = component(link.LinkedObject)
-                total += kg
-                moment += kg * np.array(link.Placement.multVec(point)[:])
-        result[name] = total, moment / total
-    return result
+    groups = {name: [] for name in frames(0, 0, 0)}
+    cache = {}
+    for name in groups:
+        for link in doc.getObject(name).Group:
+            if link.TypeId != "App::Link" or link.LinkedObject.Name == "Rotor":
+                continue
+            obj = link.LinkedObject
+            if obj.PartNumber not in cache:
+                cache[obj.PartNumber] = component(obj)
+            body = located(cache[obj.PartNumber], link.Placement)
+            if link.Name == "YawBearing":
+                # Approximate the rotating share of the unitised ring by half its mass.
+                body = Body(body.mass / 2, body.centre, body.inertia / 2)
+                groups["Deck"].append(body._replace(centre=body.centre - [0, 0, DECK]))
+            groups[name].append(body)
+    return {k: combine(v) for k, v in groups.items()}
 
 
-def first_moment(parts, pitch, roll):
-    """First moment about the yaw output, in kg m, with yaw factored out."""
-    p, r = np.radians(np.broadcast_arrays(pitch, roll))
-    sol = solve(pitch, roll)
-    md, deck = parts["Deck"]
-    mx, cross = parts["Cross"]
-    np.testing.assert_allclose(cross, 0, atol=1e-5)
-    mf, (x, y, z) = parts["Face"]
-    h = y * np.sin(r) + z * np.cos(r)
-    face = np.stack(
-        (
-            x * np.cos(p) + h * np.sin(p),
-            y * np.cos(r) - z * np.sin(r),
-            h * np.cos(p) - x * np.sin(p),
-        ),
-        axis=-1,
+def installed(parts, angles=(0, 0, 0)):
+    return combine(
+        [located(parts[name], pose) for name, pose in frames(*angles).items()]
     )
-    pivot = PIVOT - FLANGE
-    moment = md * deck + mx * pivot + mf * (pivot + face)
+
+
+def rotate(angle, axis):
+    a = np.broadcast_to(np.eye(3), angle.shape + (3, 3)).copy()
+    i, j = (axis + 1) % 3, (axis + 2) % 3
+    a[..., i, i] = a[..., j, j] = np.cos(angle)
+    a[..., i, j] = -np.sin(angle)
+    a[..., j, i] = np.sin(angle)
+    return a
+
+
+def transforms(pitch, roll):
+    """Vectorised rigid groups in the yaw frame, relative to the bearing centre."""
+    p, r = np.broadcast_arrays(np.radians(pitch), np.radians(roll))
+    sol = solve(pitch, roll)
+    pivot = PIVOT - BEARING
+    cross = rotate(p, 1)
+    yield "Deck", rotate(p * 0, 1), [0, 0, DECK - BEARING[2]]
+    yield "Cross", cross, pivot
+    yield "Face", cross @ rotate(r, 0), pivot
     for i, side in enumerate(("Left", "Right")):
-        m, (x, y, z) = parts[side + "Drive"]
-        a = np.radians(sol.angles[..., i])
-        crank = np.stack(
-            (
-                x * np.cos(a) - z * np.sin(a),
-                np.full_like(a, y),
-                x * np.sin(a) + z * np.cos(a),
-            ),
-            axis=-1,
+        yield (
+            side + "Drive",
+            rotate(-np.radians(sol.angles[..., i]), 1),
+            pivot + SHAFT[i],
         )
-        moment += m * (pivot + SHAFT[i] + crank)
-        m, centre = parts[side + "Rod"]
-        np.testing.assert_allclose(centre, [0, 0, ROD / 2], atol=1e-5)
-        moment += m * (pivot + 0.5 * (sol.tips[..., i, :] + sol.lugs[..., i, :]))
-    return moment / 1000
+        z = (sol.lugs[..., i, :] - sol.tips[..., i, :]) / ROD
+        x = np.cross([0, 1, 0], z)
+        x /= np.linalg.norm(x, axis=-1, keepdims=True)
+        yield (
+            side + "Rod",
+            np.stack((x, np.cross(z, x), z), axis=-1),
+            pivot + sol.tips[..., i, :],
+        )
+
+
+def dynamics(parts, pitch, roll):
+    """Kinetic energy matrix via COM and angular Jacobians, in kg m²."""
+    h = 1e-4
+    states = [
+        transforms(pitch + a, roll + b)
+        for a, b in [(0, 0), (h, 0), (-h, 0), (0, h), (0, -h)]
+    ]
+    first = 0
+    gradient = 0
+    inertia = 0
+    for (name, r, t), (_, rp, tp), (_, rm, tm), (_, sp, up), (_, sm, um) in zip(
+        *states, strict=True
+    ):
+        body = parts[name]
+        point = r @ body.centre + t
+        first += body.mass * point
+        dr = np.stack(
+            (
+                np.cross([0, 0, 1], r, axisb=-2, axisc=-2),
+                (rp - rm) / (2 * np.radians(h)),
+                (sp - sm) / (2 * np.radians(h)),
+            ),
+            axis=-3,
+        )
+        v = dr @ body.centre
+        v[..., 0, :] = np.cross([0, 0, 1], point)
+        v[..., 1, :] += (np.asarray(tp) - tm) / (2 * np.radians(h))
+        v[..., 2, :] += (np.asarray(up) - um) / (2 * np.radians(h))
+        gradient += body.mass * v
+        rt = r.swapaxes(-1, -2)
+        spin = rt[..., None, :, :] @ dr
+        w = spin[..., [2, 0, 1], [1, 2, 0]]
+        inertia += body.mass * (v @ v.swapaxes(-1, -2)) + w @ body.inertia @ w.swapaxes(
+            -1, -2
+        )
+    return first / 1000, gradient / 1000, inertia / 1e6
 
 
 def loads(parts, pitch, roll):
-    m = first_moment(parts, pitch, roll)
-    # Isolate the moved drive mass. All remaining masses and geometry stay fixed.
-    offset = 2 * DRIVE * (-5 - MOTOR[0, 0]) / 1000
-    before = G * np.hypot(m[..., 0] + offset, m[..., 1])
-    bending = G * np.linalg.norm(m[..., :2], axis=-1)
-    # Differentiate the first moments, including the two cranks and both rods.
-    # Each column gives holding effort for one g of acceleration along an axis.
-    h = 1e-4
-    gradient = G * np.stack(
-        [
-            (
-                first_moment(parts, pitch + dp, roll + dr)
-                - first_moment(parts, pitch - dp, roll - dr)
-            )
-            / (2 * np.radians(h))
-            for dp, dr in ((h, 0), (0, h))
-        ],
-        axis=-2,
-    )
-    hold = gradient[..., 2]
-    s = solve(pitch, roll)
-    jt = np.linalg.inv(s.jacobian).swapaxes(-1, -2)
-    effort = jt @ gradient
+    moment, jac, inertia = dynamics(parts, pitch, roll)
+    jt = np.linalg.inv(solve(pitch, roll).jacobian).swapaxes(-1, -2)
+    effort = G * (jt @ jac[..., 1:, :])
     steady = abs(effort[..., 2])
-    peak = steady + abs(jt) @ EXTRA
-    lateral = peak + 0.5 * np.linalg.norm(effort[..., :2], axis=-1)
+    lateral = np.linalg.norm(effort[..., :2], axis=-1)
+    allowance = abs(jt @ inertia[..., 1:, :]) @ ACCEL + abs(jt) @ DRAG[1:]
+    moving = steady + allowance
+    both = moving + 0.5 * (steady + lateral)
+    bend = G * np.linalg.norm(moment[..., :2], axis=-1)
     return {
-        "reference": before,
-        "bending": bending,
-        "lateral_bending": bending + 0.5 * G * m[..., 2],
-        "yaw": YAW_ALLOWANCE + 0.5 * bending,
-        "pitch": abs(hold[..., 0]),
-        "roll": abs(hold[..., 1]),
+        "pitch": G * abs(jac[..., 1, 2]),
+        "roll": G * abs(jac[..., 2, 2]),
+        "bending": bend,
+        "lateral_bending": bend + 0.5 * G * abs(moment[..., 2]),
+        "combined_bending": 1.5 * bend + 0.5 * G * abs(moment[..., 2]),
+        "yaw": abs(inertia[..., 0, :]) @ ACCEL + DRAG[0] + 0.5 * bend,
         "steady": steady.max(axis=-1),
-        "crank": peak.max(axis=-1),
-        "lateral_crank": lateral.max(axis=-1),
-        "vertical": (1.5 * steady + abs(jt) @ EXTRA).max(axis=-1),
-        "rod_force": (s.force_per_nm * peak).max(axis=-1),
+        "crank": moving.max(axis=-1),
+        "vertical": (moving + 0.5 * steady).max(axis=-1),
+        "lateral_crank": (moving + 0.5 * lateral).max(axis=-1),
+        "both": both.max(axis=-1),
+        "rod_N": (solve(pitch, roll).force_per_nm * both).max(axis=-1),
     }
 
 
+def frozen_link(parts, angles):
+    """Return one fixed-link inertial snapshot for a 23-action torso model."""
+    body = installed(parts, angles)
+    root = ET.Element("robot", name="czesio_head_fixture")
+    ET.SubElement(root, "link", name="torso_link")
+    joint = ET.SubElement(root, "joint", name="head_mount", type="fixed")
+    ET.SubElement(joint, "parent", link="torso_link")
+    ET.SubElement(joint, "child", link="head_locked")
+    ET.SubElement(joint, "origin", xyz="0 0 0.237175861")
+    link = ET.SubElement(root, "link", name="head_locked")
+    inertial = ET.SubElement(link, "inertial")
+    ET.SubElement(inertial, "mass", value=f"{body.mass:.8f}")
+    ET.SubElement(
+        inertial, "origin", xyz=" ".join(f"{v:.9f}" for v in body.centre / 1000)
+    )
+    ET.SubElement(
+        inertial,
+        "inertia",
+        **{
+            "i" + a + b: f"{body.inertia[i, j] / 1e6:.10f}"
+            for i, a in enumerate("xyz")
+            for j, b in enumerate("xyz")
+            if j >= i
+        },
+    )
+    ET.indent(root)
+    return ET.tostring(root, encoding="unicode") + "\n"
+
+
+def articulated(parts):
+    """MJCF subtree for gait sensitivity. Hold the crank/rod masses on the deck."""
+    neutral = frames(0, 0, 0)
+    platform = combine(
+        [
+            located(v, neutral[k])
+            for k, v in parts.items()
+            if k not in ("Face", "Bridge", "Cross")
+        ]
+    )
+
+    def vector(v):
+        return " ".join(f"{x:.11g}" for x in v)
+
+    def segment(parent, name, origin, body, axis=None, limits=None):
+        attrs = dict(name="neck_" + name, pos=vector(origin))
+        node = (
+            ET.Element("body", **attrs)
+            if parent is None
+            else ET.SubElement(parent, "body", **attrs)
+        )
+        inertia = body.inertia / 1e6
+        ET.SubElement(
+            node,
+            "inertial",
+            mass=f"{body.mass:.11g}",
+            pos=vector(body.centre / 1000),
+            fullinertia=vector(inertia[[0, 1, 2, 0, 0, 1], [0, 1, 2, 1, 2, 2]]),
+        )
+        if axis:
+            ET.SubElement(
+                node,
+                "joint",
+                name="neck_" + name,
+                type="hinge",
+                axis=axis,
+                limited="true",
+                range=vector(np.radians(limits)),
+                damping="0",
+                armature="0",
+                frictionloss="0",
+            )
+        return node
+
+    from neck import LIMITS
+
+    base = segment(None, "base", [0, 0, 0.237175861], parts["Bridge"])
+    yaw = segment(base, "yaw", [0, 0, 0], platform, "0 0 1", LIMITS[0])
+    pitch = segment(yaw, "pitch", PIVOT / 1000, parts["Cross"], "0 1 0", LIMITS[1])
+    segment(pitch, "roll", [0, 0, 0], parts["Face"], "1 0 0", LIMITS[2])
+    ET.indent(base)
+    return ET.tostring(base, encoding="unicode") + "\n"
+
+
 def check(parts):
-    total = sum(m for n, (m, _) in parts.items() if n != "Bridge")
-    print(f"Moving mass {total:.4f} kg, axial force {G * total:.2f} N")
-    print(f"Installed mass without wiring {total + parts['Bridge'][0]:.4f} kg")
-    print("Moving centre from flange, mm", first_moment(parts, 0, 0) * 1000 / total)
-    print("Face mass and centre from cross", parts["Face"])
+    mass = sum(v.mass for k, v in parts.items() if k != "Bridge")
+    print("Moving kg, axial N", mass, mass * G)
+    print("Installed", installed(parts))
+    print("Face", parts["Face"])
     for angles in [(0, 0, 0), (-60, -15, 15), (30, 18, -12), (60, 40, 15)]:
-        expected = np.zeros(3)
-        for name, pose in frames(*angles).items():
-            if name == "Bridge":
-                continue
-            mass, centre = parts[name]
-            expected += mass * (np.array(pose.multVec(V(*centre))[:]) - FLANGE)
-        actual = rotation(angles[0], 0, 0) @ first_moment(parts, *angles[1:])
-        np.testing.assert_allclose(actual, expected / 1000, atol=1e-8)
+        poses3 = frames(*angles)
+        moment, _, inertia = dynamics(parts, *angles[1:])
+        if not any(angles):
+            print("Centre from bearing, mm", moment * 1000 / mass)
+            print("Neutral inertia, kg m²", inertia)
+        expected = combine(
+            [located(parts[k], v) for k, v in poses3.items() if k != "Bridge"]
+        )
+        np.testing.assert_allclose(
+            matrix(poses3["Deck"].Rotation) @ moment,
+            mass * (expected.centre - BEARING) / 1000,
+            atol=1e-8,
+        )
+        np.testing.assert_allclose(
+            inertia[0, 0],
+            (expected.inertia + mass * transfer(expected.centre))[2, 2] / 1e6,
+            atol=1e-8,
+        )
     p, r = poses()
     results = loads(parts, p, r)
-    print(
-        "Nm except rod force in N. Columns are up, level, down, down with roll, maximum, pose."
-    )
-    for key, values in results.items():
-        i = np.unravel_index(values.argmax(), values.shape)
-        print(
-            f"{key:18} {values[0, 60]:.4f} {values[60, 60]:.4f} {values[-1, 60]:.4f}"
-            f" {values[-1, -1]:.4f} {values[i]:.4f} at {p[i]:g}, {r[i]:g}"
-        )
-    assert results["bending"].max() < results["reference"].max()
-    for key in ("crank", "vertical", "lateral_crank", "yaw"):
-        assert results[key].max() < 0.8
+    for k, v in results.items():
+        i = np.unravel_index(v.argmax(), v.shape)
+        print(f"{k:20} neutral {v[60, 60]:.4f} max {v[i]:.4f} at {p[i]:g}, {r[i]:g}")
+    assert results["steady"].max() < 0.4
+    for k in ("yaw", "crank", "vertical", "lateral_crank", "both"):
+        assert results[k].max() < 0.8, k
 
 
 if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--urdf", type=Path)
+    cli.add_argument("--mjcf", type=Path)
+    cli.add_argument(
+        "--angles",
+        type=float,
+        nargs=3,
+        default=[0, 0, 0],
+        metavar=("YAW", "PITCH", "ROLL"),
+    )
+    args = cli.parse_args()
     head = App.openDocument(str(CAD / "assemblies/Head.FCStd"))
     try:
-        check(weigh(head))
+        parts = weigh(head)
+        check(parts)
+        if args.mjcf:
+            args.mjcf.write_text(articulated(parts), encoding="utf-8")
+        if args.urdf:
+            args.urdf.write_text(frozen_link(parts, args.angles), encoding="utf-8")
     finally:
         App.closeDocument(head.Name)
