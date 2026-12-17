@@ -34,7 +34,13 @@ Obtain a load rating or provide separate support before loading the drive.
    **Roll Angle**. Use **Use Angles** and **Solve Assembly** as in
    [the legs](../../assemblies/README.md#move-a-joint). Hide **Head wiring**
    for motion. Turn off **Use Angles** to drag the assembly.
-3. To inspect the mechanism hide **Camera yoke and face** or toggle
+3. For large changes run [position_head.FCMacro](position_head.FCMacro)
+   in the active head document after entering the angles. It initializes
+   the forward crank solution, hides the neutral cable off centre and
+   checks both rod ends after solving. FreeCAD alone can change branches
+   or fail on a large jump. The macro needs NumPy and leaves saving to
+   the user. Recompute the inspection scene to see the new pose.
+4. To inspect the mechanism hide **Camera yoke and face** or toggle
    individual links within that group. Use **MountFrame** and
    **OppositeFrame** on each rod to inspect its two joints.
 

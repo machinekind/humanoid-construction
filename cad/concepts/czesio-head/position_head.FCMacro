@@ -1,0 +1,29 @@
+"""Apply the three Joint angles to the active Head document without saving it."""
+
+import sys
+from pathlib import Path
+
+import FreeCAD as App
+
+
+def main():
+    doc = App.ActiveDocument
+    if not doc or not all(
+        doc.getObject(n) for n in ("Pose", "LeftDrive", "Yaw", "Oak")
+    ):
+        raise ValueError("Activate the Head or Head-detail document first")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from placement import position
+    finally:
+        sys.path.pop(0)
+    doc.openTransaction("Position head")
+    try:
+        position(doc)
+    except Exception:
+        doc.abortTransaction()
+        raise
+    doc.commitTransaction()
+
+
+main()
