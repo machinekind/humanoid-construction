@@ -2,7 +2,12 @@
 
 [Full view](Czesio.png) · [Shoulder attachments](Suspension.png) · [Blender scene](Czesio.blend)
 
-Open [Czesio.blend](Czesio.blend) in Blender 4.5 LTS and press **F12** to
+Open [Czesio.blend](Czesio.blend) in Blender 4.5 LTS. The **Czesio | 60° orbit**
+scene opens at frame 72, which matches the full view. Play frames 1–144 to
+preview the six-second camera move at 24 fps. Press **Ctrl+F12** to render
+the 1080 × 1350 WebM video in `//renders/`.
+
+For the 2160 × 2700 still, select **Czesio | Suspension test** and press **F12** to
 render the full view in Cycles. The scene includes the geometry and all three
 label textures. The **Cameras** collection also contains a shoulder close-up,
 a front view and a rear view.
