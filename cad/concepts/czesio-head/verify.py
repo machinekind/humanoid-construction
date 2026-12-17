@@ -10,6 +10,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import clearance
+import cost
 import loads
 import neck
 import numpy as np
@@ -234,6 +235,7 @@ def main(write_bom=False):
         assert (HERE / "bom.csv").read_text(encoding="utf-8") == bom, (
             "Regenerate bom.csv"
         )
+        cost.check(bom)
         neck.check()
         loads.check(parts)
         compare_xml(HERE / "head-locked.urdf", loads.frozen_link(parts, (0, 0, 0)))
