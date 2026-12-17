@@ -68,10 +68,16 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Neck-Bumper — Yaw stop post](parts/head/Neck-Bumper.FCStd) | 0 |
 | [Neck-Crank — 38 mm crank](parts/head/Neck-Crank.FCStd) | 0 |
 | [Neck-Cross — Ankle-style pitch cross](parts/head/Neck-Cross.FCStd) | 0 |
+| [Neck-Crown — Vented crown](parts/head/Neck-Crown.FCStd) | 0 |
 | [Neck-Deck — Yaw platform](parts/head/Neck-Deck.FCStd) | 0 |
 | [Neck-Dog — Yaw stop pin](parts/head/Neck-Dog.FCStd) | 0 |
 | [Neck-Fork — Twin pitch upright](parts/head/Neck-Fork.FCStd) | 0 |
+| [Neck-Jaw — Vented chin and mandible](parts/head/Neck-Jaw.FCStd) | 0 |
+| [Neck-LeftGuard — Service plate](parts/head/Neck-LeftGuard.FCStd) | 0 |
+| [Neck-LeftTemple — Vented left cheek plate](parts/head/Neck-LeftTemple.FCStd) | 0 |
 | [Neck-LugPin — Lug pin](parts/head/Neck-LugPin.FCStd) | 0 |
+| [Neck-RightGuard — Service plate](parts/head/Neck-RightGuard.FCStd) | 0 |
+| [Neck-RightTemple — Vented right cheek plate](parts/head/Neck-RightTemple.FCStd) | 0 |
 | [Neck-Rod — 60 mm pushrod with ball seats](parts/head/Neck-Rod.FCStd) | 0 |
 | [Neck-Saddle — Side motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
 | [Neck-Seat — Recessed yaw drive carrier](parts/head/Neck-Seat.FCStd) | 0 |
