@@ -54,9 +54,11 @@ Obtain a load rating or provide separate support before loading the drive.
 | --- | --- |
 | ![Recessed yaw and two forward cranks](views/Drives.png) | ![Lower edge of the chin passing the fork](views/Nod.png) |
 
-Three 24 V DM-J3507-2EC units share one drive type. The lower output
-carries the platform directly. The side housings sit 58 mm behind its
-axis. The [mechanics and drive calculations](mechanics.md) compare the
+All three drives use the [48 V J3507 variant](mechanics.md#48-v-supply).
+The lower output carries the platform directly. The side housings sit
+between the saddles, 58 mm behind the yaw axis. The [outboard cranks](mechanics.md#outboard-cranks)
+and 60 mm pushrods bring the neck width to 116 mm including screw heads.
+The [mechanics and drive calculations](mechanics.md) compare the
 balance, bearing loads, belt option and control of the two pushrods
 with the ankles. The [camera guide](camera-and-wiring.md) gives the mount,
 field of view and connection to the onboard computer.
@@ -90,10 +92,12 @@ nuts. Nominal mesh distances locate places to check with gauges.
 | --- | ---: |
 | Fixed yaw drive and rotating platform | 1.00 mm |
 | Crank and motor saddle | 1.00 mm |
-| Rod and crank web, excluding the intended ball and pin | 3.29 mm |
+| Rod and motor saddle | 2.05 mm |
+| Rod and crank web, excluding the intended ball and pin | 3.50 mm |
+| Rod and motor housing | 4.00 mm |
 | Chin and pitch upright | 3.86 mm |
 | Camera yoke group and upright | 5.44 mm |
-| Side motor and lifting-eye box | 12.55 mm |
+| Side motor and lifting-eye box | 28.40 mm |
 | Platform and lifting-eye box | 14.09 mm |
 | Recessed mount and either chest plate | 26.00 mm |
 
@@ -121,7 +125,8 @@ linkage's 60° downward target remains outside the tested assembly range.
    local kinks or a radius below the cable supplier's limit. Verify
    computer connectivity and edge coverage with the real camera stationary.
 4. **Commission behind a barrier.** Resolve retention, hard stops, cable
-   ratings, electrical protection and fall arrest first. Verify emergency
+   ratings, [bus voltage limits](mechanics.md#48-v-supply), electrical
+   protection and fall arrest first. Verify emergency
    stop, watchdog and safe restart with the load supported. Start with
    yaw locked and a restrained dummy. Use low torque and speed over
    ±5°, check mirrored signs and enable both cranks as a pair. With
