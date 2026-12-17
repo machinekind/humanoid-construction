@@ -92,6 +92,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Camera-Bracket — Camera mount, saved faceted geometry](parts/printed/Camera-Bracket.FCStd) | 0 |
 | [Camera-Support — Camera support bracket](parts/printed/Camera-Support.FCStd) | 0 |
 | [Chest-Bracket-V3 — Chest bracket v3](parts/printed/Chest-Bracket-V3.FCStd) | 0 |
+| [Controller-Tray — Removable RBE and Pi carrier](parts/printed/Controller-Tray.FCStd) | 0 |
 | [Head-Lower — Lower head cover](parts/printed/Head-Lower.FCStd) | 1 |
 | [Head-Upper — Upper head cover](parts/printed/Head-Upper.FCStd) | 1 |
 | [PCB-Adapter-V4 — PCB adapter v4](parts/printed/PCB-Adapter-V4.FCStd) | 0 |
@@ -144,6 +145,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [RBE-Board — RBE V2.0 substrate](components/electronics/RBE-Board.FCStd) | 1 |
 | [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd) | 0 |
 | [RDK-X5-PCB — RDK X5 board and connector clearances](components/electronics/RDK-X5-PCB.FCStd) | 0 |
+| [Raspberry-Pi-5 — Raspberry Pi 5 · installation envelope](components/electronics/Raspberry-Pi-5.FCStd) | 0 |
 
 ### Fasteners
 
@@ -188,6 +190,7 @@ are counted as low heads. Check head height before substitution.
 | [Standoff-M3x15 — Brass standoff, 15 mm body and 3 mm stud](components/fasteners/Standoff-M3x15.FCStd) | 0 | 10 | 0 |
 | [Washer-Large-M4 — Large series washer M4](components/fasteners/Washer-Large-M4.FCStd) | 0 | 0 | 0 |
 | [Washer-M4 — Plain washer M4](components/fasteners/Washer-M4.FCStd) | 0 | 0 | 0 |
+| [Washer-PA-M3 — Insulating washer 3.2 × 7 × 0.5](components/fasteners/Washer-PA-M3.FCStd) | 0 | 0 | 0 |
 
 ### Panel
 

@@ -185,3 +185,24 @@ splits the STEP at the flange seat for external clearance checks. The split
 does not describe internal bearings. The J10010L open shells are visual
 references only. For the [kit flange](#actuators) fit, keep `KitRotor`
 visible and omit the supplier `Output`.
+
+## Raspberry Pi 5 and RBE on Czesio
+
+Open [Controllers](../assemblies/Controllers.FCStd) for the removable,
+two-sided [tray](../parts/printed/Controller-Tray.FCStd). The origin is at
+the top of the torso halfway between the rails. Four M4 screws at
+(±62.5, ±30) suspend the tray independently of the head. The RBE V2.0
+assembly fits above it, on four M3 bosses with insulating washers.
+Its mounting pattern centre moves to (2, 5, −35) mm. Do not install the
+original controller carrier as well.
+
+The [Pi 5](electronics/Raspberry-Pi-5.FCStd) uses the centre of its
+58 × 49 mm hole pattern on the underside as the mounting datum. Four
+M2.5 × 8 screws enter the bosses below the tray. The board faces down,
+with USB and Ethernet towards the left shoulder and USB-C towards the back.
+The [Raspberry Pi drawing](https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008347-DS-1-raspberry-pi-5-mechanical-drawing.pdf)
+is a reference. Check the plug bodies, actual cooler, thread inserts,
+air intake, storage access and the switched supply before making the tray.
+The generic cooler envelope leaves 12.68 mm to the nominal battery.
+Disconnect plugs before lifting the tray. Trial-fit the battery strap and
+confirm access to the emergency stop with the cover installed.
