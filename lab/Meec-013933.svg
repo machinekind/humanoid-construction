@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1840" height="2390" viewBox="0 0 1840 2390"
+     font-family="Liberation Sans, Arial, sans-serif" font-weight="bold">
+  <title>Meec Tools 013933 workshop crane decals</title>
+  <desc>Illustrative markings for the laboratory model. Each top-level group
+  covers one UV rectangle, at ten drawing units per millimetre.</desc>
+  <defs>
+    <g id="brand">
+      <title>MEEC TOOLS</title>
+      <g fill="#ffdb00">
+        <path d="M8 120V4H41L70 50 99 4H132V120H100V56L70 101 40 56V120Z"/>
+        <path id="letter-e" d="M151 4H250V31H183V49H244V75H183V93H251V120H151Z"/>
+        <use xlink:href="#letter-e" x="116"/>
+        <path d="M494 25 469 45C461 35 454 30 442 30 424 30 412 44 412 62
+                 S424 94 442 94Q459 94 470 78L495 96Q476 123 441 123
+                 C405 123 379 97 379 62S405 1 442 1Q476 1 494 25Z"/>
+      </g>
+      <path fill="#f5f5f0" d="M0 136H500V270H0Z"/>
+      <g fill="#0d1014">
+        <path d="M14 155H101V179H71V251H44V179H14Z"/>
+        <path id="letter-o" fill-rule="evenodd"
+              d="M160 153a51 50 0 1 0 0 100 51 50 0 1 0 0-100Z
+                 M160 177a24 26 0 1 0 0 52 24 26 0 1 0 0-52Z"/>
+        <use xlink:href="#letter-o" x="112"/>
+        <path d="M334 155H361V228H400V251H334Z"/>
+        <path d="M483 166 470 185Q456 175 443 175Q432 175 432 182
+                 C432 194 488 186 488 221Q488 253 449 253Q425 253 408 238
+                 L422 219Q437 231 450 231Q462 231 462 224
+                 C462 211 406 220 406 185Q406 153 443 153Q466 153 483 166Z"/>
+      </g>
+    </g>
+    <g id="capacity" fill="#f5f5f0" fill-rule="evenodd">
+      <title>1 TON</title>
+      <path d="M0 28 49 3H82V163H38V51L10 64Z"/>
+      <path d="M129 3H256V41H215V163H170V41H129Z"/>
+      <path d="M329 0Q398 0 398 83T329 166 260 83 329 0Z
+               M329 37Q305 37 305 83T329 129 353 83 329 37Z"/>
+      <path d="M415 163V3H456L508 88V3H550V163H511L457 76V163Z"/>
+    </g>
+    <g id="crane">
+      <title>Workshop crane in side view</title>
+      <g fill="#f5f5f0">
+        <path d="M14 487H486V513H14ZM24 139 55 130 140 490H106Z"/>
+        <path d="M14 488 70 301 81 329 32 492Z"/>
+        <path d="M305 45 488 0 494 22 311 67Z"/>
+        <path d="M4 115 308 33 319 74 15 156Z"/>
+        <path d="M124 491 145 245 184 248 163 491Z"/>
+      </g>
+      <path d="M163 250 178 98M161 389 253 344" stroke="#f5f5f0" stroke-width="16"/>
+      <path d="M138 247 191 251" stroke="#f5f5f0" stroke-width="13"/>
+      <g fill="#0d1014">
+        <circle cx="41" cy="127" r="9"/>
+        <circle cx="182" cy="88" r="6"/>
+        <circle cx="221" cy="77.5" r="6"/>
+        <circle cx="260" cy="67" r="6"/>
+        <circle cx="299" cy="56.5" r="6"/>
+      </g>
+      <g fill="#0d1014" stroke="#f5f5f0" stroke-width="13">
+        <circle cx="39" cy="532" r="21"/>
+        <circle cx="149" cy="532" r="21"/>
+        <circle cx="462" cy="532" r="21"/>
+      </g>
+      <path d="M480 27V72C480 85 453 88 453 111A27 27 0 0 0 507 111"
+            fill="none" stroke="#ffdb00" stroke-width="17" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <g id="Rating-plate">
+    <title>Boom identification plate</title>
+    <rect width="1840" height="680" fill="#0d1014"/>
+    <use xlink:href="#brand" x="76" y="106"/>
+    <use xlink:href="#capacity" x="670" y="106"/>
+    <text x="945" y="373" font-size="54" letter-spacing="2" text-anchor="middle"
+          fill="#f5f5f0">WORKSHOP CRANE</text>
+    <path d="M76 458H1220" fill="none" stroke="#8f9ba6" stroke-width="5"/>
+    <g font-size="60" letter-spacing="2">
+      <text x="76" y="582" font-size="48" fill="#b5bdc6">ITEM</text>
+      <text x="236" y="585" fill="#f5f5f0">013933</text>
+      <text x="590" y="582" font-size="48" fill="#b5bdc6">MODEL</text>
+      <text x="1220" y="585" text-anchor="end" fill="#f5f5f0">T31002CX-GS</text>
+    </g>
+    <use xlink:href="#crane" transform="translate(1322 97) scale(.86)"/>
+  </g>
+
+  <g id="Cylinder-label" transform="translate(80 760)">
+    <title>Upper hydraulic cylinder wrap</title>
+    <rect width="760" height="1630" fill="#0d1014"/>
+    <use xlink:href="#brand" x="130" y="83"/>
+    <use xlink:href="#capacity" transform="translate(160 435) scale(.8)"/>
+    <text x="380" y="660" font-size="52" text-anchor="middle" fill="#f5f5f0">WORKSHOP CRANE</text>
+    <path d="M96 744H664" fill="none" stroke="#8f9ba6" stroke-width="5"/>
+    <use xlink:href="#crane" transform="translate(138 822) scale(.95)"/>
+    <text x="380" y="1516" font-size="59" text-anchor="middle" letter-spacing="4"
+          fill="#f5f5f0">T31002CX-GS</text>
+  </g>
+
+  <g id="Cylinder-warning" transform="translate(1000 760)">
+    <title>Lower hydraulic cylinder wrap</title>
+    <rect width="760" height="1450" fill="#0d1014"/>
+    <path fill="#ffb616" d="M65 16H695V518H65Z"/>
+    <path fill="#c61e26" d="M65 16H695V190H65Z"/>
+    <g fill="#fffdf7" transform="translate(-16 0)">
+      <path d="M178 50Q186 36 194 50L254 147Q261 159 247 159H125Q111 159 118 147Z"/>
+      <text x="475" y="136" text-anchor="middle" font-size="92"
+            stroke="#fffdf7" stroke-width="3">DANGER</text>
+      <path d="M173 82H199L195 119H177Z" fill="#c61e26"/>
+      <circle cx="186" cy="136" r="10" fill="#c61e26"/>
+    </g>
+    <g text-anchor="middle" fill="#0d1014" stroke="#0d1014" stroke-width="3"
+       font-size="90" letter-spacing="2">
+      <text x="380" y="327">DO NOT</text>
+      <text x="380" y="440">OVERLOAD</text>
+    </g>
+    <path fill="#f5f5f0" d="M0 555H760V1434H0Z"/>
+    <g fill="#0d1014" text-anchor="middle">
+      <text x="380" y="690" font-size="84" letter-spacing="2">STOP AT</text>
+      <text x="380" y="781" font-size="84" letter-spacing="2">RED MARK</text>
+    </g>
+    <g stroke="#0d1014" stroke-width="16" stroke-linejoin="round" fill="none">
+      <path d="M242 1320V1166H506V1320ZM216 1166V1115H532V1166Z"/>
+      <path d="M315 1115V936H433V1115M283 936V865H465V936Z"/>
+    </g>
+    <path d="M323 1038H425V1082H323Z" fill="#da2228"/>
+    <path d="M467 1060 537 1017V1045H638V1075H537V1103Z" fill="#da2228"/>
+  </g>
+</svg>
