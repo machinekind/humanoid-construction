@@ -13,6 +13,9 @@ Reposition both modules if the torso moves at the waist.
 | --- | --- |
 | ![Head on the Czesio shoulder plates](views/Head.png) | ![Head turned on the standing robot](views/Turn.png) |
 
+The [Blender films](animation/README.md#timeline-and-playback) show the
+standing robot, all three head axes and the two crank linkages in motion.
+
 The two outer stereo lenses form the eyes. A shallow crown, removable
 temples and a separate vented jaw wrap around the camera. The open throat
 lets the chin swing down in front of the neck. The cheek cutouts follow
