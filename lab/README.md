@@ -1,6 +1,6 @@
 # Czesio on the Meec Tools workshop crane
 
-[Blender scene](Czesio.blend)
+[60° camera orbit](Czesio-orbit.webm) · [Blender scene](Czesio.blend)
 
 Open [Czesio.blend](Czesio.blend) in Blender 4.5 LTS. The **Czesio | 60° orbit**
 scene opens at frame 72, which matches the full view. Play frames 1–144 to
