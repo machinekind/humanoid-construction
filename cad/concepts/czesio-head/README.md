@@ -141,6 +141,26 @@ linkage's 60° downward target remains outside the tested assembly range.
    Check the screws and backlash again. This screens the prototype.
    Establish duty-cycle life and whole-body dynamics before walking.
 
+## Reproduce the checks
+
+Run from this directory. [neck.py](neck.py) needs NumPy. [loads.py](loads.py)
+reads the working assembly. [clearance.py](clearance.py) additionally needs
+python-fcl. Use an interpreter with FreeCAD's Python ABI. For example, on
+Arch with FreeCAD 1.1.4, use an isolated environment outside the checkout.
+
+```sh
+uv venv --python /usr/bin/python --system-site-packages /tmp/neck-env
+uv pip install --python /tmp/neck-env/bin/python numpy python-fcl
+/tmp/neck-env/bin/python neck.py
+PYTHONPATH=/usr/lib/freecad/lib /tmp/neck-env/bin/python loads.py
+PYTHONPATH=/usr/lib/freecad/lib /tmp/neck-env/bin/python clearance.py
+```
+
+The [native head parts](../../parts/head) and assembly are the CAD sources.
+Edit those documents in FreeCAD. Keep the geometry in [neck.py](neck.py)
+and [placement.py](placement.py) aligned with the mounting datums. The
+analysis scripts are offline tools. They send no motor commands.
+
 The Czesio reference and markings are documented in the
 [hardware notice](../../NOTICE.md).
 
