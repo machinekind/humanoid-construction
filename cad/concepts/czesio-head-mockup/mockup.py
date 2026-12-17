@@ -114,7 +114,7 @@ def carrier():
     # so the cable can be installed before fitting the right cheek.
     frame = frame.cut(rounded(box(31, 39, -82, -54, 145, 167), 3, X))
     for y, z in CORNERS:
-        foot = Part.makeCone(5, 2.25, 4, V(38, y, z), X)
+        foot = Part.makeCone(4.5, 2.25, 4, V(38, y, z), X)
         pad = cylinder(4.5, (42, y, z), X, SEAT - 42)
         frame = frame.fuse(foot).fuse(pad)
         frame = frame.cut(cylinder(2.6, (31, y, z), X, 23))
@@ -144,7 +144,7 @@ def carrier():
                 min(69 * side, 77 * side),
                 max(69 * side, 77 * side),
                 z - 6,
-                z + 6,
+                z + 5,
             )
             frame = frame.fuse(lug)
             frame = frame.cut(cylinder(M3, (x, 68 * side, z), Y * side, 10))
@@ -156,8 +156,12 @@ def visor():
     mask = rounded(box(60.4, 64, -75, 75, 126, 182), 7, X)
     # Front down. A bevel at the perimeter leaves room for a colour change.
     mask = mask.makeChamfer(2.4, [e for e in mask.Edges if e.BoundBox.XMin > 63.99])
-    for y in (-37.5, 0, 37.5):
-        mask = mask.cut(Part.makeCone(8.5, 10.9, 3.6, V(60.4, y, EYE), X))
+    # A wider rear opening clears the square RGB module. The stereo
+    # apertures narrow towards the smaller barrels to shade the bare PCB.
+    mask = mask.cut(Part.makeCone(8.5, 10, 3.6, V(60.4, 0, EYE), X))
+    for y in (-37.5, 37.5):
+        mask = mask.fuse(cylinder(18, (59.2, y, EYE), X, 1.2))
+        mask = mask.cut(Part.makeCone(5.5, 10, 4.8, V(59.2, y, EYE), X))
     for y, z in VISOR:
         boss = cylinder(9.6, (38, y, z), X, 22.4)
         mask = mask.fuse(boss).cut(cylinder(M3, (37, y, z), X, 28))
@@ -168,11 +172,10 @@ def visor():
 
 
 def cheek(side):
-    """Flat outside face. The right inner pad takes a cable tie around the lead."""
+    """Tie the lead at the camera exit and again where it drops to the chest."""
     outer = [
         (-70, 162),
-        (-45, 135),
-        (-15, 127),
+        (-48, 127),
         (44, 127),
         (54, 141),
         (54, 176),
@@ -180,7 +183,7 @@ def cheek(side):
         (-55, 185),
         (-70, 174),
     ]
-    window = [(-63, 163), (-40, 142), (-20, 137), (-14, 144), (-24, 170), (-63, 175)]
+    window = [(-63, 163), (-40, 144), (-20, 140), (-14, 144), (-24, 170), (-63, 175)]
     panel = rounded(section(outer, Y, 77, 81), 3, Y)
     panel = panel.cut(rounded(section(window, Y, 76, 82), 4, Y))
     for x in (-15, -7, 1):
@@ -195,6 +198,10 @@ def cheek(side):
         for z in (USB_Z - 5.5, USB_Z + 5.5):
             panel = panel.cut(rounded(box(14, 19, 66, 83, z - 1.3, z + 1.3), 1, Y))
         panel = panel.mirror(V(), Y)
+    else:
+        panel = panel.fuse(rounded(box(-48, -30, 67.5, 77, 128, 139), 2, Y))
+        for x in (-44.5, -33.5):
+            panel = panel.cut(rounded(box(x - 1.3, x + 1.3, 66, 83, 131, 136), 1, Y))
     return panel.removeSplitter()
 
 
