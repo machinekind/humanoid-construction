@@ -2,7 +2,7 @@
 
 import FreeCAD as App
 import numpy as np
-from neck import LIMITS, PIVOT, ROD, SHAFT, solve
+from neck import DECK, LIMITS, PIVOT, ROD, SHAFT, solve
 
 V = App.Vector
 P = App.Placement
@@ -19,7 +19,7 @@ def frames(yaw, pitch, roll):
     cross = turning * P(V(*PIVOT), R(Y, pitch))
     result = {
         "Bridge": P(),
-        "Deck": turning * P(V(0, 0, 23), R()),
+        "Deck": turning * P(V(0, 0, DECK), R()),
         "Cross": cross,
         "Face": cross * P(V(), R(X, roll)),
     }
