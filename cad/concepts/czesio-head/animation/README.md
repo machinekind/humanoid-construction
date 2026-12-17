@@ -46,7 +46,7 @@ is hidden for motion.
 | --- | ---: | --- | ---: |
 | [01-Silhouette.mp4](01-Silhouette.mp4) | 1–192 | 1 portrait | 8 s |
 | [02-Motion.mp4](02-Motion.mp4) | 193–576 | 193 yaw, 313 pitch, 409 roll, 493 combined | 16 s |
-| `03-Mechanism.mp4` | 577–864 | 577 turntable, 673 parallel cranks, 769 differential cranks | 12 s |
+| [03-Mechanism.mp4](03-Mechanism.mp4) | 577–864 | 577 turntable, 673 parallel cranks, 769 differential cranks | 12 s |
 
 The last four seconds use three simultaneous views. **Presentation camera**
 shows the rear between **Left linkage** and **Right linkage**. The motors
