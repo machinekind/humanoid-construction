@@ -11,7 +11,7 @@ from check_parts import App, freecad_module
 
 freecad_module("AssemblyApp")
 freecad_module("JointObject")
-from neck import MOTOR, PIVOT, ROD, poses, solve
+from neck import MOTOR, PIVOT, ROD, poses, rotation, solve
 from placement import V, frames
 
 G = 9.81
@@ -98,23 +98,27 @@ def loads(parts, pitch, roll):
     offset = 2 * DRIVE * (-5 - MOTOR[0, 0]) / 1000
     before = G * np.hypot(m[..., 0] + offset, m[..., 1])
     bending = G * np.linalg.norm(m[..., :2], axis=-1)
-    # Differentiate potential energy, including the two cranks and both rods.
+    # Differentiate the first moments, including the two cranks and both rods.
+    # Each column gives holding effort for one g of acceleration along an axis.
     h = 1e-4
-    hold = G * np.stack(
+    gradient = G * np.stack(
         [
             (
-                first_moment(parts, pitch + dp, roll + dr)[..., 2]
-                - first_moment(parts, pitch - dp, roll - dr)[..., 2]
+                first_moment(parts, pitch + dp, roll + dr)
+                - first_moment(parts, pitch - dp, roll - dr)
             )
             / (2 * np.radians(h))
             for dp, dr in ((h, 0), (0, h))
         ],
-        axis=-1,
+        axis=-2,
     )
+    hold = gradient[..., 2]
     s = solve(pitch, roll)
     jt = np.linalg.inv(s.jacobian).swapaxes(-1, -2)
-    steady = abs((jt @ hold[..., None])[..., 0])
+    effort = jt @ gradient
+    steady = abs(effort[..., 2])
     peak = steady + abs(jt) @ EXTRA
+    lateral = peak + 0.5 * np.linalg.norm(effort[..., :2], axis=-1)
     return {
         "reference": before,
         "bending": bending,
@@ -124,6 +128,7 @@ def loads(parts, pitch, roll):
         "roll": abs(hold[..., 1]),
         "steady": steady.max(axis=-1),
         "crank": peak.max(axis=-1),
+        "lateral_crank": lateral.max(axis=-1),
         "vertical": (1.5 * steady + abs(jt) @ EXTRA).max(axis=-1),
         "rod_force": (s.force_per_nm * peak).max(axis=-1),
     }
@@ -142,8 +147,6 @@ def check(parts):
                 continue
             mass, centre = parts[name]
             expected += mass * (np.array(pose.multVec(V(*centre))[:]) - FLANGE)
-        from neck import rotation
-
         actual = rotation(angles[0], 0, 0) @ first_moment(parts, *angles[1:])
         np.testing.assert_allclose(actual, expected / 1000, atol=1e-8)
     p, r = poses()
@@ -158,7 +161,8 @@ def check(parts):
             f" {values[-1, -1]:.4f} {values[i]:.4f} at {p[i]:g}, {r[i]:g}"
         )
     assert results["bending"].max() < results["reference"].max()
-    assert max(results["crank"].max(), results["yaw"].max()) < 0.8
+    for key in ("crank", "vertical", "lateral_crank", "yaw"):
+        assert results[key].max() < 0.8
 
 
 if __name__ == "__main__":
