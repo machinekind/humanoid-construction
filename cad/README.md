@@ -78,7 +78,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Neck-LugPin — Lug pin](parts/head/Neck-LugPin.FCStd) | 0 |
 | [Neck-RightGuard — Service plate](parts/head/Neck-RightGuard.FCStd) | 0 |
 | [Neck-RightTemple — Vented right cheek plate](parts/head/Neck-RightTemple.FCStd) | 0 |
-| [Neck-Rod — 57 mm pushrod with ball seats](parts/head/Neck-Rod.FCStd) | 0 |
+| [Neck-Rod — 60 mm pushrod with ball seats](parts/head/Neck-Rod.FCStd) | 0 |
 | [Neck-Saddle — Side motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
 | [Neck-Seat — Recessed yaw drive carrier](parts/head/Neck-Seat.FCStd) | 0 |
 | [Neck-Shaft — Roll shaft](parts/head/Neck-Shaft.FCStd) | 0 |
@@ -120,7 +120,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
 | --- | ---: |
 | [DM-J10010L-2EC — Actuator case](components/actuators/DM-J10010L-2EC.FCStd) | 9 |
-| [DM-J3507-2EC — J3507 case · 24 V](components/actuators/DM-J3507-2EC.FCStd) | 0 |
+| [DM-J3507-2EC — J3507 case · 48 V](components/actuators/DM-J3507-2EC.FCStd) | 0 |
 | [DM-J4340P-2EC — Actuator case](components/actuators/DM-J4340P-2EC.FCStd) | 14 |
 
 ### Bearings
