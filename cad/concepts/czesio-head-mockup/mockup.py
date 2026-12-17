@@ -15,6 +15,10 @@ SEAT = 52.8
 PCB = SEAT + 1.627
 # DM1098OAKW coordinates relative to the stereo midpoint, not the board centre.
 CORNERS = tuple(product((-49.11, 44.825), (EYE - 25.825, EYE + 4.825)))
+VISOR = tuple(product((-59.5, 59.5), (134, 174)))
+CHEEK = ((43, 134), (43, 174))
+CROWN = ((-45, 179), (13, 179))
+USB_Z = EYE - 2.945
 M3 = 3.6
 
 
@@ -130,4 +134,119 @@ def carrier():
     for y, z in NECK:
         frame = frame.cut(cylinder(M3, (31, y, z), X, 27))
         frame = frame.cut(cylinder(8, (38, y, z), X, 20))
+    for y, z in VISOR:
+        frame = frame.cut(cylinder(M3, (31, y, z), X, 8))
+    for side in SIDES:
+        for x, z in CHEEK:
+            lug = box(
+                38,
+                51,
+                min(69 * side, 77 * side),
+                max(69 * side, 77 * side),
+                z - 6,
+                z + 6,
+            )
+            frame = frame.fuse(lug)
+            frame = frame.cut(cylinder(M3, (x, 68 * side, z), Y * side, 10))
     return frame.removeSplitter()
+
+
+def visor():
+    """The mask and its pillars bolt to the frame independently of the PCB."""
+    mask = rounded(box(60.4, 64, -75, 75, 126, 182), 7, X)
+    # Front down. A bevel at the perimeter leaves room for a colour change.
+    mask = mask.makeChamfer(2.4, [e for e in mask.Edges if e.BoundBox.XMin > 63.99])
+    for y in (-37.5, 0, 37.5):
+        mask = mask.cut(Part.makeCone(8.5, 10.9, 3.6, V(60.4, y, EYE), X))
+    for y, z in VISOR:
+        boss = cylinder(9.6, (38, y, z), X, 22.4)
+        mask = mask.fuse(boss).cut(cylinder(M3, (37, y, z), X, 28))
+    # Short returns shade the gap beside the lenses without closing the vents.
+    for y in (-75, 72):
+        mask = mask.fuse(box(52, 60.4, y, y + 3, 137, 171))
+    return mask.removeSplitter()
+
+
+def cheek(side):
+    """Flat outside face. The right inner pad takes a cable tie around the lead."""
+    outer = [
+        (-70, 162),
+        (-45, 135),
+        (-15, 127),
+        (44, 127),
+        (54, 141),
+        (54, 176),
+        (44, 185),
+        (-55, 185),
+        (-70, 174),
+    ]
+    window = [(-63, 163), (-40, 142), (-20, 137), (-14, 144), (-24, 170), (-63, 175)]
+    panel = rounded(section(outer, Y, 77, 81), 3, Y)
+    panel = panel.cut(rounded(section(window, Y, 76, 82), 4, Y))
+    for x in (-15, -7, 1):
+        slot = box(x - 1.8, x + 1.8, 76, 82, 143, 169)
+        slot = rounded(slot, 1.75, Y)
+        slot.rotate(V(x, 0, 156), Y, -17)
+        panel = panel.cut(slot)
+    for x, z in CHEEK + CROWN:
+        panel = panel.cut(cylinder(M3, (x, 76, z), Y, 6))
+    if side < 0:
+        panel = panel.fuse(rounded(box(9, 24, 67.5, 77, 143, 169), 3, Y))
+        for z in (USB_Z - 5.5, USB_Z + 5.5):
+            panel = panel.cut(rounded(box(14, 19, 66, 83, z - 1.3, z + 1.3), 1, Y))
+        panel = panel.mirror(V(), Y)
+    return panel.removeSplitter()
+
+
+def crown():
+    """Inverted hollow cap. The roof and lugs grow outwards from a flat top."""
+
+    def rim(z, half, width, bevel):
+        vertices = symmetric(
+            [
+                (width - bevel, -half),
+                (width, -half + bevel),
+                (width, half - bevel),
+                (width - bevel, half),
+            ]
+        )
+        return wire([(x - 8, y, z) for y, x in vertices])
+
+    outer = Part.makeLoft(
+        [rim(185, 62, 81, 15), rim(192, 62, 81, 15), rim(209, 48, 67, 8)], True, True
+    )
+    inner = Part.makeLoft(
+        [rim(184, 58.4, 77.4, 13), rim(191, 58.4, 77.4, 13), rim(206, 46, 65, 7)],
+        True,
+        True,
+    )
+    cap = outer.cut(inner)
+    for side in SIDES:
+        for y in (35, 42, 49):
+            vent = box(-44, 21, side * y - 1.8, side * y + 1.8, 205, 210)
+            cap = cap.cut(rounded(vent, 1.75, Z))
+        for x, z in CROWN:
+            profile = [
+                (69, 173),
+                (77, 173),
+                (77, 185),
+                (80, 185),
+                (80, 192),
+                (74, 199),
+                (69, 194),
+            ]
+            lug = section([(side * y, h) for y, h in profile], X, x - 7, x + 7)
+            cap = cap.fuse(lug).cut(cylinder(M3, (x, side * 68, z), side * Y, 12))
+    return cap.removeSplitter()
+
+
+def prints():
+    """Return one of each print, in its installed position."""
+    return {
+        "Pedestal": pedestal(),
+        "Carrier": carrier(),
+        "Visor": visor(),
+        "LeftCheek": cheek(1),
+        "RightCheek": cheek(-1),
+        "Crown": crown(),
+    }
