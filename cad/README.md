@@ -58,6 +58,33 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [RB000177_02 — Hip clamping plate](parts/cnc/RB000177_02.FCStd) · [Drawing](drawings/RB000177_02-drawing.FCStd) | 2 |
 | [RB000179_01 — Arm link 5](parts/cnc/RB000179_01.FCStd) · [Drawing](drawings/RB000179_01-drawing.FCStd) | 2 |
 
+### Head
+
+| Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
+| --- | ---: |
+| [Neck-Ball — 4 mm ball on pin](parts/head/Neck-Ball.FCStd) | 0 |
+| [Neck-Bearing — 6 × 12 × 4 bearing envelope](parts/head/Neck-Bearing.FCStd) | 0 |
+| [Neck-Bridge — Chest bridge · 125 mm pitch](parts/head/Neck-Bridge.FCStd) | 0 |
+| [Neck-Bumper — Yaw stop post](parts/head/Neck-Bumper.FCStd) | 0 |
+| [Neck-Crank — 38 mm crank](parts/head/Neck-Crank.FCStd) | 0 |
+| [Neck-Cross — Ankle-style pitch cross](parts/head/Neck-Cross.FCStd) | 0 |
+| [Neck-Crown — Vented crown](parts/head/Neck-Crown.FCStd) | 0 |
+| [Neck-Deck — Yaw platform](parts/head/Neck-Deck.FCStd) | 0 |
+| [Neck-Dog — Yaw stop pin](parts/head/Neck-Dog.FCStd) | 0 |
+| [Neck-Fork — Twin pitch upright](parts/head/Neck-Fork.FCStd) | 0 |
+| [Neck-Jaw — Vented chin and mandible](parts/head/Neck-Jaw.FCStd) | 0 |
+| [Neck-LeftGuard — Service plate](parts/head/Neck-LeftGuard.FCStd) | 0 |
+| [Neck-LeftTemple — Vented left cheek plate](parts/head/Neck-LeftTemple.FCStd) | 0 |
+| [Neck-LugPin — Lug pin](parts/head/Neck-LugPin.FCStd) | 0 |
+| [Neck-RightGuard — Service plate](parts/head/Neck-RightGuard.FCStd) | 0 |
+| [Neck-RightTemple — Vented right cheek plate](parts/head/Neck-RightTemple.FCStd) | 0 |
+| [Neck-Rod — 57 mm pushrod with ball seats](parts/head/Neck-Rod.FCStd) | 0 |
+| [Neck-Saddle — Side motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
+| [Neck-Seat — Recessed yaw drive carrier](parts/head/Neck-Seat.FCStd) | 0 |
+| [Neck-Shaft — Roll shaft](parts/head/Neck-Shaft.FCStd) | 0 |
+| [Neck-Stud — Crank pin](parts/head/Neck-Stud.FCStd) | 0 |
+| [Neck-Yoke — Camera yoke and transverse lug](parts/head/Neck-Yoke.FCStd) | 0 |
+
 ### Printed
 
 | Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
