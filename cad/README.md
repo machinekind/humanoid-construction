@@ -85,7 +85,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Neck-Saddle — Flat motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
 | [Neck-Seat — Fixed inner pilot](parts/head/Neck-Seat.FCStd) | 0 |
 | [Neck-Shaft — Roll shaft · tapped ends](parts/head/Neck-Shaft.FCStd) | 0 |
-| [Neck-Spacer — M3 narrow shoulder washer](parts/head/Neck-Spacer.FCStd) | 0 |
+| [Neck-Spacer — M3 ball spacer](parts/head/Neck-Spacer.FCStd) | 0 |
 | [Neck-Spine — Roll carrier and stop follower](parts/head/Neck-Spine.FCStd) | 0 |
 | [Neck-StopSleeve — Captive yaw bumper](parts/head/Neck-StopSleeve.FCStd) | 0 |
 | [Neck-Yoke — Rear lug beam](parts/head/Neck-Yoke.FCStd) | 0 |

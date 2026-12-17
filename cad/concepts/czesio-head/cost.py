@@ -19,6 +19,8 @@ VAT = D("1.23")
 # Hours for the complete quantity on each drawing, including setup and inspection.
 HOURS = {
     "Neck-Bridge": "1.2",
+    "Neck-Yoke": "1.5",
+    "Neck-Spacer": "0.95",
     "Neck-Fork": "2.1",
     "Neck-Saddle": "1.65",
     "Neck-Hub": "0.9",
@@ -69,7 +71,8 @@ def price(part, qty, baseline):
     ref = old["reference"]
     hours, stock = HOURS.get(part, old["hours"]), old["stock_net_pln"]
     if hours:
-        assert qty == int(old["quantity"]), f"Re-estimate machining batch for {part}"
+        batch = 4 if part == "Neck-Spacer" else int(old["quantity"])
+        assert qty == batch, f"Re-estimate machining batch for {part}"
         prices = [
             (D(hours) * rate * time + D(stock) * material) * VAT
             for rate, time, material, _ in SHOP

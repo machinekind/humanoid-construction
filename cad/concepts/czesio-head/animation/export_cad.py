@@ -196,7 +196,7 @@ class Export:
                     level,
                     ref,
                 )
-        assert count == 162, count
+        assert count == 164, count
         print(f"Extracted {count} installed head links", flush=True)
 
     def write(self, folder, datum):
