@@ -132,8 +132,11 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Bearing-130x165x18 — Waist deep-groove bearing](components/bearings/Bearing-130x165x18.FCStd) | 1 |
 | [Bearing-G8 — Spherical bearing, outer ring](components/bearings/Bearing-G8.FCStd) | 8 |
 | [Cross-16x40 — 16 x 40 cross bearing](components/bearings/Cross-16x40.FCStd) | 2 |
+| [KBLM-03 — igubal · LH rod end, M3](components/bearings/KBLM-03.FCStd) | 0 |
+| [KBRM-03 — igubal · RH rod end, M3](components/bearings/KBRM-03.FCStd) | 0 |
 | [NMB-L-1260ZZ — Shielded radial bearing · 6 × 12 × 4](components/bearings/NMB-L-1260ZZ.FCStd) | 0 |
 | [THK-RAU6008 — Crossed roller ring · 60 × 76 × 8](components/bearings/THK-RAU6008.FCStd) | 0 |
+| [igubal-Ball — K series ball · bore 3 mm](components/bearings/igubal-Ball.FCStd) | 0 |
 
 ### Electronics
 
@@ -165,7 +168,9 @@ are counted as low heads. Check head height before substitution.
 | [LowHead-M4x6 — Low-profile M4 x 6](components/fasteners/LowHead-M4x6.FCStd) | 4 | 0 | 4 |
 | [LowHead-M4x8 — Low-profile M4 x 8](components/fasteners/LowHead-M4x8.FCStd) | 38 | 20 | 18 |
 | [Nut-M3 — Hexagon nut M3](components/fasteners/Nut-M3.FCStd) | 4 | 0 | 4 |
+| [Nut-M3-LH — M3 left hand locknut](components/fasteners/Nut-M3-LH.FCStd) | 0 | 0 | 0 |
 | [Nut-M4 — Hexagon nut M4](components/fasteners/Nut-M4.FCStd) | 0 | 0 | 0 |
+| [Pin-3x7 — 3 × 7 locating pin](components/fasteners/Pin-3x7.FCStd) | 0 | 0 | 0 |
 | [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd) | 0 | 30 | 0 |
 | [Pin-4x22 — Dowel pin 4 x 22](components/fasteners/Pin-4x22.FCStd) | 0 | 30 | 0 |
 | [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd) | 0 | 20 | 0 |
