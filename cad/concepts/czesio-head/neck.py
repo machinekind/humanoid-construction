@@ -94,6 +94,39 @@ def forward(angles, seed=(0.0, 0.0)):
     raise ValueError("Inconsistent crank pair or pose outside the bench limits")
 
 
+def gravity(pitch, roll, mass, x, z):
+    """Holding torque (Nm) for a level base. COM in metres from the cross."""
+    p, r = np.radians(pitch), np.radians(roll)
+    return (
+        -9.81
+        * mass
+        * np.stack((x * cos(p) + z * sin(p) * cos(r), z * cos(p) * sin(r)), axis=-1)
+    )
+
+
+def joint_pd(angles, rates, desired, kp, kd, hold, torque_limit, seed=(0.0, 0.0)):
+    """Offline ankle-style mapping. Calibrated crank rates in rad/s, target in degrees."""
+    values = np.asarray([angles, rates, desired, kp, kd, hold], dtype=float)
+    if (
+        values.shape != (6, 2)
+        or not np.isfinite(values).all()
+        or np.any(values[3:5] < 0)
+    ):
+        raise ValueError("Invalid joint parameters")
+    if not np.isfinite(torque_limit) or torque_limit <= 0:
+        raise ValueError("Expected a positive torque limit")
+    if not all(lo <= angle <= hi for angle, (lo, hi) in zip(desired, LIMITS[1:])):
+        raise ValueError("Target outside the bench limits")
+    q = forward(angles, seed)
+    j = solve(*q).jacobian
+    dq = np.linalg.solve(j, rates)
+    effort = np.multiply(kp, np.radians(desired - q)) - np.multiply(kd, dq) + hold
+    pair = np.linalg.solve(j.T, effort)
+    if abs(pair).max() > torque_limit:
+        raise ValueError("Reject both crank targets on overload")
+    return q, dq, pair
+
+
 def check():
     pitch, roll = poses()
     s = solve(pitch, roll)
@@ -119,6 +152,15 @@ def check():
         f"force {s.force_per_nm.max():.2f} N/Nm, "
         f"speed {(abs(j) @ [60.0, 45.0]).max() / 6:.2f} rpm"
     )
+    # Velocity and torque must preserve power, including a combined, asymmetric pose.
+    case = solve(18, -12)
+    w = case.jacobian @ np.array([0.25, -0.6])
+    args = (case.angles, w, [21, -10], [2, 3], [0.2, 0.1], [-0.18, 0.05])
+    q, dq, pair = joint_pd(*args, 0.8)
+    np.testing.assert_allclose(q, [18, -12])
+    np.testing.assert_allclose(dq, [0.25, -0.6])
+    np.testing.assert_allclose(pair @ w, (np.radians([6, 6]) + [-0.23, 0.11]) @ dq)
+    np.testing.assert_raises(ValueError, joint_pd, *args, 0.001)
     np.testing.assert_raises(ValueError, forward, [80, -50])
     np.testing.assert_raises(ValueError, forward, [np.nan, 1])
 

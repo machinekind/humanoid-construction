@@ -97,7 +97,8 @@ J_{si}=\frac{(A_s-D_s)\cdot\partial A_s/\partial q_i}
 $$
 
 [neck.py](neck.py) checks link closure, analytic derivatives against central
-differences and inversion from both measured crank angles. With pitch from −15° to 40° and roll from −15° to 15°,
+differences, inversion from both measured crank angles and equality of
+mechanical power. With pitch from −15° to 40° and roll from −15° to 15°,
 a 0.25° grid gives 26,741 pairs. The maximum condition number of $J$ is
 1.771. The cranks span −43.49° to 37.20°. Upper joint misalignment reaches
 16.46°. Specify additional travel for tolerances and verify actual ball
@@ -110,6 +111,68 @@ cups. At 60°/s pitch and 45°/s roll the maximum crank speed is 20.80 rpm.
 | 0° | 15° | 8.49° | −28.78° |
 | 40° | 0° | 19.92° | 19.92° |
 | 40° | 15° | 37.20° | 7.60° |
+
+## Control compared with the ankles
+
+A neck command is a gaze target plus roll. The two tilt motors form one
+coupled mechanism like **one** ankle. Neither foot contact nor a balance
+policy is needed to hold a bench pose. Near neutral,
+
+$$
+J(0,0)\simeq
+\begin{bmatrix}0.851 & 1.235\\0.851 & -1.235\end{bmatrix}.
+$$
+
+The common motion mostly nods and the differential motion mostly tilts.
+The coefficients vary with the pose. Use the full Jacobian. Both angles
+are measured from forward horizontal, positive tip up. Calibrate the sign,
+neutral and encoder wrap of each mirrored output before using feedback.
+The new outputs face away from the centre. With a right-hand positive
+rotation about each outward flange normal, the conversion to tip-up
+increments is $\Delta\alpha_s=-s\,\Delta\alpha_{\mathrm{flange},s}$.
+Check the actual encoder directions and reset both zero offsets.
+
+| Function | Existing Czesio | Proposed head |
+| --- | --- | --- |
+| Target generation | A 50 Hz policy provides 23 joint targets | Keep the 23 outputs and add a separate rate-limited yaw, pitch and roll reference. Initially hold neutral. |
+| Single-axis joint | Local MIT position and velocity gains | Yaw uses the same approach, output angle equals deck angle after calibration. |
+| Parallel linkage | A pair of rods converts each ankle's two coordinates to two motor coordinates | One new pair with equal rod lengths, different offsets, limits and loads. Both motors must update coherently. |
+| Joint feedback | A 250 Hz joint loop uses motor feedback | Reconstruct pitch and roll with the previous pose as a seed. Use synchronized samples, solve for joint rates, compute PD and gravity compensation, then map effort back to the cranks. |
+| Robot balance | Foot forces and body motion affect the support polygon | The head shifts whole-body mass and inertia. Revalidate stance and gait with a frozen head, then bounded gaze trajectories. |
+
+The rates and 23 actions describe the Czesio baseline. See the
+[original deployment][runtime] for the conversion between loops. On a
+level torso the offline controller uses
+
+$$
+\dot q=J^{-1}\dot\alpha,\qquad
+\tau_q=K_p(q_d-q)-K_d\dot q+g\,\frac{\partial S_z}{\partial q},
+\qquad \tau_m=J^{-T}\tau_q .
+$$
+
+Use radians in the control law. The offline helper accepts angle inputs
+in degrees and measured velocities in rad/s. Gravity compensation must
+follow measured torso orientation in use. For stabilized gaze transform
+the target into the torso frame using the IMU and time-aligned camera
+extrinsics. Rate-limit the trajectory so the robot and camera can follow.
+
+The existing deployment can use torque feed-forward in MIT mode for
+the parallel joints. The separate [RoboParty inference implementation][map]
+converts coupled effort to equivalent motor targets. Match the deployed
+version and avoid applying the same PD term twice. Its [four fixed ankle
+entries][slots] cannot take another pair by configuration alone. The
+[Damiao limits table][driver] includes the 48 V 4340P and 10010L. Add a
+verified J3507 profile with matching MIT scaling in both directions. Use a
+protected 48 V motor branch and check CAN timing, IDs, adapter capacity and faults
+with the extra traffic. A dedicated processor is only necessary if the
+existing hardware cannot meet the timing or interface requirements.
+
+Reject both outputs on stale data, inconsistent angles, loss of a partner
+or excessive effort. Provide a mechanical catch for loss of torque. Start
+with the head supported and verify the stop path. Integration into the
+robot runtime and training are outside this offline CAD prototype. Test
+whole-body tracking, contact stability and actuator limits in simulation
+before deciding whether to retune or retrain the walking policy.
 
 ## Motor selection
 
@@ -155,6 +218,10 @@ $|\omega|t_d+\omega^2/(2a)$ in the approach profile. Even without delay,
 
 [manual]: https://github.com/dmBots/DM-J3507-2EC/blob/d768163b0c63dd1ce7eb58085edf89a1d2be0efd/manual/DM-J3507-2EC%20Gear%20Motor%20User%20Manual%20V1.2%202026-11-26.pdf
 [drawing]: https://github.com/dmBots/DM-J3507-2EC/blob/d768163b0c63dd1ce7eb58085edf89a1d2be0efd/drawings/2d/DM-3507-2EC-2D-20261130.PDF
+[slots]: https://github.com/Roboparty/roboparty_inference/blob/fe9784848f125166f58cafb7cf75e6c064b75296/src/robot_interface.cpp#L95-L106
+[map]: https://github.com/Roboparty/roboparty_inference/blob/fe9784848f125166f58cafb7cf75e6c064b75296/src/robot_interface.cpp#L225-L281
+[driver]: https://github.com/Roboparty/roboparty_motors/blob/a5c930a06a1648c2bc15c2c83ad0512ee9185258/src/drivers/dm/dm_motor_driver.cpp#L7-L10
+[runtime]: https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src
 [dm]: https://www.worldrobotconference.com/profile/robot/download/2025/06/30/%E8%BE%BE%E5%A6%99%E7%A7%91%E6%8A%80DAMIAO%20-%202025%E5%B9%B4%E4%BA%A7%E5%93%81%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C_20250630192546A441.pdf#page=3
 [ak]: https://www.cubemars.com/product/ak40-10-robotic-actuator.html
 [rbe]: https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb
