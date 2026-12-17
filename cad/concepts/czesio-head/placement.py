@@ -2,7 +2,6 @@
 
 import FreeCAD as App
 import numpy as np
-
 from neck import LIMITS, MOTOR, PIVOT, ROD, SIDE, solve
 
 V = App.Vector

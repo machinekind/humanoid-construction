@@ -46,6 +46,7 @@ def build(path):
     for obj in doc.Objects:
         if not obj.isValid():
             raise ValueError(f"{obj.Label} — {obj.getStatusString()}")
+    Gui.updateGui()
     doc.save()
 
 

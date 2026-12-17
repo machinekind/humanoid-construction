@@ -4,7 +4,6 @@ from itertools import combinations, product
 
 import fcl
 import numpy as np
-
 from loads import CAD, App
 from neck import LIMITS
 from placement import V, frames, position
