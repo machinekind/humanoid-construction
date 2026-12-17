@@ -1,0 +1,102 @@
+"""Rebuild the two inspection documents in FreeCAD 1.1 with the GUI running."""
+
+import sys
+from pathlib import Path
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import Part
+from pivy import coin  # load the Coin camera bindings
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from installation import camera, fasteners, harness
+from mockup import V, Z, prints
+
+ASSEMBLIES = HERE.parents[1] / "assemblies"
+COLOUR = {
+    "Board": "186745",
+    "ComputeModule": "273036",
+    "Radio": "a5aaaf",
+    "PowerJack": "222326",
+    "MicroUSB": "90979b",
+    "USBC": "919ba0",
+    "Sensors": "16181b",
+    "Lenses": "214a6e",
+    "Ribbons": "c78440",
+    "USBLead": "168ba6",
+    "CameraPlug": "222a35",
+    "PiPlug": "222a35",
+    "Pedestal": "343a43",
+    "Visor": "161d2a",
+}
+
+
+def feature(parent, name, shape, colour):
+    obj = parent.newObject("Part::Feature", name)
+    obj.Shape = shape
+    view = obj.ViewObject
+    view.ShapeColor = tuple(c / 255 for c in bytes.fromhex(colour))
+    view.DisplayMode = "Shaded"
+    view.AngularDeflection = 10
+    view.Deviation = 0.12
+    return obj
+
+
+def save(doc, target, direction, height):
+    doc.recompute()
+    for obj in doc.Objects:
+        if not obj.isValid():
+            raise ValueError(f"{obj.Label} — {obj.getStatusString()}")
+    Gui.updateGui()
+    node = Gui.getDocument(doc.Name).activeView().getCameraNode()
+    rotation = App.Rotation(V(), Z, direction, "ZYX")
+    node.orientation.setValue(*rotation.Q)
+    node.position.setValue(coin.SbVec3f(*(target + direction.normalize() * 2000)))
+    node.focalDistance.setValue(2000)
+    node.height.setValue(height)
+    if doc.FileName:
+        doc.save()
+    else:
+        doc.saveAs(str(HERE / (doc.Label + ".FCStd")))
+
+
+def build():
+    model = App.newDocument("Mockup")
+    model.Label = "Fixed-Head"
+    head = model.addObject("App::Part", "FixedHead")
+    head.Label = "Fixed head · rail datum"
+    for name, label, components in [
+        ("Printed", "PETG · print one of each", prints()),
+        ("Camera", "OAK-D-IoT-75 · bare board envelope", camera()),
+        ("Wiring", "USB 3 · to the left shoulder", harness()),
+    ]:
+        group = head.newObject("App::Part", name)
+        group.Label = label
+        for key, shape in components.items():
+            feature(group, key, shape, COLOUR.get(key, "484f59"))
+    fixings = head.newObject("App::Part", "Hardware")
+    fixings.Label = "Fasteners · nominal envelopes"
+    for name, stacks in fasteners().items():
+        feature(fixings, name, Part.makeCompound(stacks), "555d65")
+    save(model, V(0, 0, 70), V(1, -0.55, 0.32), 346)
+
+    robot = App.openDocument(str(ASSEMBLIES / "Czesio.FCStd"), True)
+    tray = App.openDocument(str(ASSEMBLIES / "Controllers.FCStd"), True)
+    scene = App.newDocument("Installed")
+    scene.Label = "Czesio-Mockup"
+    # External links are resolved relative to the owning document.
+    scene.saveAs(str(HERE / "Czesio-Mockup.FCStd"))
+    for name, reference, height in [
+        ("CzesioModel", robot.Assembly, 0),
+        ("ControllersModel", tray.Assembly, 1060),
+        ("MockupModel", head, 1060),
+    ]:
+        link = scene.addObject("App::Link", name)
+        link.LinkedObject = reference
+        link.Label = reference.Label
+        link.LinkPlacement = App.Placement(V(0, 0, height), App.Rotation())
+    save(scene, V(0, 0, 1112), V(1, 0.48, 0.24), 390)
+
+
+build()
