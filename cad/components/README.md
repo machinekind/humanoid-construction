@@ -140,6 +140,15 @@ end and 2.27 mm beyond the opposite end. The component envelopes reach
 The [V4 adapter](../parts/printed/PCB-Adapter-V4.FCStd) is available
 separately as a reference.
 
+## OAK 4 D Wide
+
+The [camera](electronics/OAK-4-D-Wide.FCStd) uses the midpoint of the
+two bottom M4 holes as its origin. X points forward, Y left, Z up.
+The front lip is 47.95 mm forward of the origin. Link the working
+`Body` or the matching `Enclosure` in the local supplier file with
+the same placement. The latter uses the common Luxonis enclosure STEP
+for mechanical checks. Use the Wide sensor specification for optics.
+
 ## Local supplier models
 
 For detailed clearance checks, run the [supplier import macro](../../tools/import_supplier_models.FCMacro)
