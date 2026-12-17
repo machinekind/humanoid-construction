@@ -1,5 +1,7 @@
 # Czesio head with OAK 4 D Wide
 
+For the fixed USB version, see the [printable OAK-D-IoT-75 mockup](../czesio-head-mockup/README.md).
+
 Open [Czesio-Head.FCStd](Czesio-Head.FCStd) in FreeCAD 1.1.4 with the
 [repository models](../../../README.md#getting-started) available. The file
 links [Czesio](../../assemblies/Czesio.FCStd), the removable
