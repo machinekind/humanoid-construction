@@ -255,6 +255,154 @@ def service(doc):
     print(f"Driver and withdrawal paths for {len(screws)} screws")
 
 
+def torso(doc):
+    """Check both controller layouts against the underside of the neck."""
+    from placement import P, R
+
+    chest = App.openDocument(str(CAD / "assemblies/czesio/Chest.FCStd"))
+    controllers = App.openDocument(str(CAD / "assemblies/Controllers.FCStd"))
+    stock = App.openDocument(str(CAD / "assemblies/Chest.FCStd"))
+    try:
+        # Component links inside Chest are relative to Frame or Controls.
+        def relative(link):
+            pose = link.getParentGeoFeatureGroup().getGlobalPlacement()
+            return transformed(link.Shape, P(V(0, 0, -237.17586101649), R()) * pose)
+
+        tray, pi = controllers.Tray.Shape, controllers.Pi.Shape
+        pcb = controllers.RBE.LinkedObject.Shape
+        pcb_pose = controllers.RBE.Placement
+        board = transformed(pcb, pcb_pose)
+        reference = relative(stock.Component016)
+        under = [
+            o.Shape
+            for o in doc.Bridge.Group
+            if o.TypeId == "App::Link"
+            and o.Shape.BoundBox.ZMin < -0.01
+            and not o.LinkedObject.PartNumber.startswith("LowHead-")
+        ]
+        assert under
+        for name, obj in [("RBE", board), ("Stock RBE", reference)]:
+            gap = min(s.BoundBox.ZMin for s in under) - obj.BoundBox.ZMax
+            print(f"{name} vertical separation {gap:.2f} mm")
+            assert gap > 3
+        for item in [controllers.Pi, controllers.RBE]:
+            frame = controllers.Tray.LinkedObject.Document.getObject(
+                "PiFrame" if item == controllers.Pi else "BoardFrame"
+            )
+            assert (controllers.Tray.Placement * frame.Placement).isSame(
+                item.Placement, 1e-6
+            )
+        for obj in [
+            chest.Component007,
+            chest.Component008,
+            chest.Component010,
+            chest.Component011,
+            chest.Component012,
+            chest.Component013,
+            chest.Component015,
+        ]:
+            ref = relative(obj)
+            for part in (tray, pi):
+                distance = part.distToShape(ref)[0]
+                if distance < 1:
+                    raise ValueError(
+                        f"{obj.Label} has only {distance:g} mm to controller module"
+                    )
+                if distance < 16:
+                    print(
+                        f"{obj.Label} to {'tray' if part is tray else 'Pi'} {distance:.2f} mm"
+                    )
+        for src in [chest.Component001, chest.Component009]:
+            rail = relative(src)
+            assert penetration(rail, tray) < 0.001
+        # The RBE assembly contains unrelated fine PCB detail. Work per solid.
+        check = [
+            o
+            for o in controllers.Controllers.Group
+            if o.TypeId == "App::Link" and o.Name != "RBE"
+        ]
+        for a, b in combinations(check, 2):
+            assert penetration(a.Shape, b.Shape) < 0.001, (a.Name, b.Name)
+        obstacles = [(o.Name, o.Shape) for o in check]
+        for s in board.Solids:
+            for name, other in obstacles:
+                if s.BoundBox.intersect(other.BoundBox):
+                    assert penetration(s, other) < 0.001, name
+        for obj in doc.Bridge.Group:
+            if obj.TypeId == "App::Link" and obj.Shape.BoundBox.ZMin < 8.1:
+                for other in check:
+                    assert penetration(obj.Shape, other.Shape) < 0.001, (
+                        obj.Name,
+                        other.Name,
+                    )
+        # Check the two plug bodies in the installed orientation.
+        import Part
+
+        usb = Part.makeBox(20, 12, 7, V(-28.6, -15.3, -67.1))
+        ethernet = Part.makeBox(15, 35, 13, V(-4.3, 67.6, -76.1))
+        for plug in (usb, ethernet):
+            for fixed in [chest.Component007, chest.Component010, chest.Component011]:
+                assert plug.distToShape(relative(fixed))[0] > 1, fixed.Label
+            assert penetration(plug, tray) < 0.001
+        # Unplug and unbolt. Slide 6 mm towards -Y before lifting the tray.
+        stop = relative(chest.Component011).optimalBoundingBox(False)
+        motor = relative(chest.Component007).optimalBoundingBox(False)
+        battery = relative(chest.Component010).optimalBoundingBox(False)
+        # The complete part below the main tray lies ahead of the stop.
+        rear = Part.makeBox(100 + stop.XMax, 160, 100 + stop.ZMax, V(-100, -80, -100))
+        assert penetration(rear, tray) < 0.001
+        assert pi.BoundBox.XMin > stop.XMax
+        assert pi.BoundBox.ZMin > battery.ZMax + 7
+        assert pi.BoundBox.YMax - 6 < motor.YMin - 2
+        assert tray.BoundBox.YMin - 6 > -65 and board.BoundBox.YMin - 6 > -65
+        shoulder = relative(chest.Component007)
+        for step in (0, -2, -4, -6):
+            offset = P(V(0, step, 0), R())
+            for moving in (pi, tray):
+                assert transformed(moving, offset).distToShape(shoulder)[0] > 1
+        # Straight upward battery removal is obstructed even without the tray.
+        # Check the alternative lateral translation past the new components.
+        for _, shape in obstacles:
+            assert shape.BoundBox.ZMin > battery.ZMax
+        # Shift the battery to the left through the removed side plate.
+        # The arms, flexible strap and harness are outside the chest subassembly.
+        path = Part.makeBox(
+            battery.XLength,
+            battery.YLength + 180,
+            battery.ZLength,
+            V(battery.XMin, battery.YMin, battery.ZMin),
+        )
+        for obj in chest.Objects:
+            if obj.TypeId != "App::Link" or obj in (
+                chest.Component005,
+                chest.Component010,
+            ):
+                continue
+            shape = relative(obj)
+            if shape.BoundBox.YMin > 65 and obj.Label.startswith("SHCS-M4x10"):
+                continue  # Side plate attachment row
+            assert penetration(path, shape) < 0.001, obj.Label
+        # Check the four screw axes of each board.
+        for link, x, y, size in [
+            (controllers.Pi, 29, 24.5, 2.5),
+            (controllers.RBE, 43.542, 24.604, 3),
+        ]:
+            for a, b in product([-x, x], [-y, y]):
+                v = link.Placement.multVec(V(a, b, 0))
+                seat = [
+                    o
+                    for o in check
+                    if getattr(o.LinkedObject, "PartNumber", "").startswith(
+                        f"SHCS-M{size}x"
+                    )
+                    and (o.Placement.Base - v).cross(V(0, 0, 1)).Length < 1e-4
+                ]
+                assert len(seat) == 1
+    finally:
+        for model in (stock, controllers, chest):
+            App.closeDocument(model.Name)
+
+
 def sweep(doc):
     """Internal motion is yaw-invariant. Test the full face against fixed obstacles too."""
     import Part
@@ -404,5 +552,6 @@ if __name__ == "__main__":
         service(head)
         neutral(head)
         sweep(head)
+        torso(head)
     finally:
         App.closeDocument(head.Name)
