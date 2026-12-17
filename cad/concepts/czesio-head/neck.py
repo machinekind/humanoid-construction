@@ -5,14 +5,13 @@ from dataclasses import dataclass
 import numpy as np
 from numpy import cos, sin
 
-
 # Coordinates relative to the centre of the two rows on top of the torso.
 PIVOT = np.array([0.0, 0.0, 125.0])
 EYES = np.array([78.0, 0.0, 49.0])  # Front lip, mid-width, lens height
 M12 = EYES + [-66.84, 18.382, -7.339]
 BOOT = np.array([-46.0, M12[1], M12[2]])
 GUIDE = np.array([-85.0, 0.0, 16.0])
-LIMITS = ((-50, 50), (-15, 40), (-15, 15))
+LIMITS = ((-60, 60), (-15, 40), (-15, 15))
 SIDE = np.array([1.0, -1.0])  # Left, right
 CRANK, ROD = 40.0, 51.0
 MOTOR = np.array([[-5.0, 28.0, -51.0], [-5.0, -28.0, -51.0]])
