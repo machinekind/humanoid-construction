@@ -1,4 +1,4 @@
-"""Linear, fixed-foot part screens on temporary exports of the native B-reps."""
+"""Linear, fixed-support part screens on temporary exports of the native B-reps."""
 
 import math
 import argparse
@@ -40,7 +40,10 @@ def run(folder, name, h):
         return bf[np.all(condition[fac], axis=0)]
 
     def surface(condition):
-        fb = fe.FacetBasis(m, b.elem, facets=on(condition), intorder=3)
+        faces = on(condition)
+        if not len(faces):
+            raise ValueError(f"{name} load surface is missing")
+        fb = fe.FacetBasis(m, b.elem, facets=faces, intorder=3)
 
         @fe.LinearForm
         def load(v, w):
@@ -59,6 +62,32 @@ def run(folder, name, h):
             q[j::3] = w * F
             f[k] = q
         pts["eye"] = w
+    elif name == "Bridge":
+        # Fix the four M4 bores. Distribute load over the eight clamp holes.
+        block = on(abs(np.hypot(abs(x) - 62.5, abs(y) - 20) - 2.2) < 1e-5)
+        angles = np.radians(22.5 + 45 * np.arange(8))
+        cx, cy = 27 * np.cos(angles), 27 * np.sin(angles)
+        weights = np.array(
+            [surface(abs(np.hypot(x - a, y - c) - 1.7) < 1e-5) for a, c in zip(cx, cy)]
+        )
+        pts["clamp"] = weights
+        # N and N mm. Sample eight directions with both yaw torque signs.
+        for i, t in enumerate(np.arange(8) * math.pi / 4):
+            for yaw in (-400, 400):
+                shear = yaw / (len(cx) * 27**2)
+                fx = 12 * math.cos(t) / len(cx) - shear * cy
+                fy = 12 * math.sin(t) / len(cx) + shear * cx
+                lever = cx * math.cos(t) + cy * math.sin(t)
+                fz = -35 / len(cx) - 1500 * lever / (lever @ lever)
+                forces = np.column_stack((fx, fy, fz))
+                np.testing.assert_allclose(
+                    np.cross(np.column_stack((cx, cy, np.zeros_like(cx))), forces).sum(
+                        0
+                    ),
+                    [-1500 * math.sin(t), 1500 * math.cos(t), yaw],
+                    atol=1e-8,
+                )
+                f[f"heading-{i * 45}-yaw-{yaw}"] = (weights.T @ forces).ravel()
     else:
         block = on(abs(y + 37.5) < 0.00001)
         rc = 20.5 / math.sqrt(2)
@@ -80,6 +109,7 @@ def run(folder, name, h):
                 q[1::3] = -loc[:, 0] @ W * T * 1000 / (4 * 20.5**2) - F * W.sum(0) / 4
             f[key] = q
         pts["holes"] = W
+    assert len(block), name
     i = b.complement_dofs(b.get_dofs(facets=block))
     K = fe.asm(linear_elasticity(*mat), b)
     rhs = np.stack(list(f.values()), -1)
@@ -124,7 +154,7 @@ if __name__ == "__main__":
         gmsh.option.setNumber("General.Verbosity", 1)
         gmsh.option.setNumber("General.NumThreads", 2)
         for h in args.sizes:
-            for name in ("Fork", "Saddle"):
+            for name in ("Fork", "Saddle", "Bridge"):
                 run(args.folder, name, h)
     finally:
         gmsh.finalize()
