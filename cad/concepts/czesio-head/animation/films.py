@@ -93,9 +93,9 @@ def encode(root, output, name):
         split_frame = SPLIT - start
         mid = 1920 - 2 * SIDE
         filters = (
-            f"[0:v]split=2[before][after];[before]trim=end_frame={split_frame},setpts=PTS-STARTPTS[intro];"
+            f"[0:v]split=2[before][after];[before]trim=end_frame={split_frame},setpts=PTS-STARTPTS,setsar=1[intro];"
             f"[after]trim=start_frame={split_frame},setpts=PTS-STARTPTS,crop={mid}:1080:{SIDE}:0[rear];"
-            f"[1:v][rear][2:v]hstack=inputs=3:shortest=1,"
+            "[1:v][rear][2:v]hstack=inputs=3:shortest=1,setsar=1,"
             f"drawbox=x={SIDE - 1}:y=0:w=2:h=ih:c=0x141920:t=fill,"
             f"drawbox=x={1919 - SIDE}:y=0:w=2:h=ih:c=0x141920:t=fill[three];"
             "[intro][three]concat=n=2:v=1:a=0,"
