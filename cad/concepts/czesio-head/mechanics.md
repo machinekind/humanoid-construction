@@ -323,7 +323,7 @@ KV170 specification][ak] for CubeMars.
 
 ### 48 V supply
 
-Specify **DM-J3507-2EC (48 V)** on all three order lines. Qualify the switched
+Specify **DM-J3507-2EC (48 V)** for all three drives. Qualify the switched
 motor branch of the [RBE board][rbe] with suitable branch protection.
 The [J3507 manual, pp. 7–8][manual] lists 0.6 A rated and 2 A peak supply
 current per drive at 48 V. The sum for three drives is 1.8 A rated and
@@ -397,8 +397,8 @@ The geared output must be checked at low speed and while holding a pose.
   screen $32F e/(\pi d^3)$ gives 36, 287 and 571 MPa at 16.25, 128
   and 255 N for a 3 mm lower arm. The upper arm is 5.5 mm with the
   inboard spacer. Its estimates are 67, 525 and 1,046 MPa.
-  The thread root, screw class, preload,
-  fatigue and local lug bending govern the release decision. A fitted
+  The thread root, screw class, preload, fatigue and local lug bending
+  govern the release decision. A fitted
   shoulder or double shear deserves preference if the grip test fails.
 - The [NMB L-1260ZZ](https://product.minebeamitsumi.com/en/product/category/bearing/miniature_small/parts/L1260ZZ.html)
   catalogue radial ratings are 831 N dynamic and 363 N static.

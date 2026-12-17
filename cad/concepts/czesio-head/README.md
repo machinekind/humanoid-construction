@@ -13,7 +13,7 @@ Reposition both modules if the torso moves at the waist.
 | --- | --- |
 | ![Head on the Czesio shoulder plates](views/Head.png) | ![Head turned on the standing robot](views/Turn.png) |
 
-The [Blender films](animation/README.md#timeline-and-playback) show the
+The [R2 Blender films](animation/README.md#timeline-and-playback) show the
 standing robot, all three head axes and the two crank linkages in motion.
 
 The two outer stereo lenses form the eyes. A shallow crown, removable
@@ -24,23 +24,26 @@ fore and aft, and vertically, excluding screw heads. The chin ends
 22 mm below the pivot. The crown reaches 1269 mm above the floor
 in neutral. The body views show the standing robot with simplified finishes.
 
-**Revision 2 is a digital proof of concept.** The installed head is an
-estimated 2.161 kg before wiring, 161 g above the design goal. It adds
-170 component links, including 88 screws. The separate turntable, retainers
-and adjustable ends account for much of the extra hardware. The
-[mechanical assessment](mechanics.md) explains the loads, limits and
-remaining verification. The [walking study](gait.md) covers a simulated
+**Revision 3 is a digital prototype.** The [one-head estimate](cost.md)
+is **PLN 17,947.35 gross**, down PLN 2,001.30 from R2 on the same
+basis. The OAK 4 D Wide, independent THK yaw bearing and three 48 V
+drives stay in the design. Machining falls from 41 pieces to 25.
+A flat pinned hub, paired 6 mm uprights and saddles, standard studs
+and three identical sleeved stops reduce the number of custom parts.
+
+The installed head is an estimated 2.156 kg before wiring, 156 g above
+the design goal. It has 157 installed pieces including 89 screws. The
+164 CAD links also represent three output flanges and four captive balls
+separately. The [mechanical assessment](mechanics.md) covers loads,
+deflection and limits. The [walking study](gait.md) covers a simulated
 RPO with the head payload. Physical bench tests and robot trials are open.
 
 - [Assembly order and inspection requirements](assembly.md)
-- [Purchasing and fabrication quantities](bom.csv)
-- [34 TechDraw sheets in PDF](drawings/Head-and-tray.pdf) and
-  [linked FreeCAD drawings](drawings). These give nominal dimensions,
+- [Purchasing and fabrication quantities](bom.csv) and [priced R3 order](cost-r3.csv)
+- [26 head sheets and the tray appendix in PDF](drawings/Head-and-tray.pdf)
+  and [linked FreeCAD drawings](drawings). These give nominal dimensions,
   hole patterns and notes for review. Release awaits fits, manufacturing
   tolerances, material certificates and physical checks.
-- [Camera mass substitute](../../parts/head/Neck-OAK-Dummy.FCStd)
-  for a passive bench fixture. It is an alternative to the OAK in this test
-  and is excluded from the installed BOM.
 
 ## Move the head
 
@@ -130,7 +133,7 @@ regenerating it.
 ## Fit checks
 
 [clearance.py](clearance.py) checks the rod datums at 27 poses and tests
-all 170 linked parts in neutral for positive intersections. Internal pairs
+all 164 linked parts in neutral for positive intersections. Internal pairs
 use 84 pitch and roll combinations in 5° steps. The camera, shell and
 carrier also turn across 13 yaw samples at every combination. The
 platform and rear drives use 121 yaw samples. Lifting-eye bounds include
@@ -140,12 +143,13 @@ seated hardware and the neutral lead excluded from moving pairs.
 | Closest features | Sampled working gap |
 | --- | ---: |
 | Roll follower and facing | 0.47 mm |
-| Upper socket and lug assembly | 0.49 mm |
-| Crank and saddle hardware | 0.50 mm |
+| Yaw hub and motor plate | 0.595 mm |
 | Pitch follower and facing | 0.65 mm |
+| Upper socket and lug assembly | 0.74 mm |
+| Crank and saddle hardware | 0.995 mm |
 | Rod and crank web | 1.04 mm |
-| Rotating platform and stationary foundation | 1.20 mm |
-| Rod and motor saddle | 1.35 mm |
+| Rotating platform and stationary foundation | 1.50 mm |
+| Rod and motor saddle | 2.43 mm |
 | Camera carrier and upright | 3.76 mm |
 | Rod and platform | 4.51 mm |
 | Chin and pitch upright | 4.56 mm |
@@ -154,8 +158,10 @@ seated hardware and the neutral lead excluded from moving pairs.
 
 A separate overtravel check extends to −17.5° and +43° pitch and
 ±17.9° roll, ignoring contact at the stops themselves. The jaw still clears
-the fork by 1.13 mm. Only 0.29 mm remains at the upper socket. Inspect
-both sides under load before allowing any approach to these limits.
+the fork by 1.13 mm. The upper cup has 0.54 mm nominal clearance.
+[Rod rotation](mechanics.md#inverse-kinematics) can consume this gap.
+Gauge both sides under load, check the ±5° spin limit and verify stopping
+distance before allowing any approach to these limits.
 The public model omits thread forms, elastic deformation and wiring motion.
 A separate mesh check on the local Luxonis STEP gives 1.65 mm to the
 temples, 1.72 mm to the crown and 2.76 mm to the jaw. The rail is an
@@ -165,7 +171,7 @@ intended mating surface. Allow for print tolerance and real connector sizes.
 
 1. **Fit without power.** Clamp the bridge to a rigid fixture. Check
    the rail taps, yaw carrier, flange runout, plugs and battery removal.
-   Fit the dummy, rods and chin. Provide a mechanical catch for loss of
+   Fit the rods, supported OAK and chin. Provide a mechanical catch for loss of
    torque. Move slowly through neutral, each limit and every combined
    corner. Check ball cups, crank screws and the uprights with gauges.
 2. **Measure balance and drag.** Weigh the assembled moving head and
@@ -182,7 +188,7 @@ intended mating surface. Allow for print tolerance and real connector sizes.
    ratings, [bus voltage limits](mechanics.md#48-v-supply), electrical
    protection and fall arrest first. Verify emergency
    stop, watchdog and safe restart with the load supported. Start with
-   yaw locked and a restrained dummy. Use low torque and speed over
+   yaw locked and the head restrained. Use low torque and speed over
    ±5°, check mirrored signs and enable both cranks as a pair. With
    qualified leads, add yaw. Approach the target limits only after
    validating stopping margins. Isolate energy before adjustment.
@@ -208,9 +214,9 @@ export PYTHONPATH=/usr/lib/freecad/lib
 ```
 
 [verify.py](verify.py) runs the CI checks for the native assembly, installed face colours,
-fixture, drawing links, BOM, frozen and moving inertias, inverse
+fixture, drawing links, BOM, prices, frozen and moving inertias, inverse
 kinematics, loading, interference, tool paths and controller placement.
-After a deliberate design change use `verify.py --write-bom` and
+After a deliberate design change use `verify.py --write-bom`, `cost.py --write` and
 `loads.py --urdf head-locked.urdf --mjcf head-inertia.xml` to update
 the derived files. Review the differences and rerun verification.
 The [finite-element study](mechanics.md#part-stiffness) and the

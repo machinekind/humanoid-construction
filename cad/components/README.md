@@ -240,5 +240,6 @@ Each [igus KBRM-03 or KBLM-03](https://igus.partcommunity.com/3d-cad-models/File
 is supplied with its spherical insert. The separate igubal-Ball body is
 the moving insert of that purchase. R3 uses four right-hand KBRM-03 ends
 and four right-hand locknuts on two fully threaded M3×30 studs. The
-3 mm pin, socket sweep and 13 mm head are mounting envelopes. Check the actual swivel travel with the installed
-washer and screw. The left-hand KBLM-03 and its nut belong to R2.
+3 mm pin, socket sweep and 13 mm head are mounting envelopes. Check
+actual swivel travel with both upper spacers and the retaining screw.
+The left-hand KBLM-03 and its nut belong to R2.

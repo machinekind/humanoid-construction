@@ -1,5 +1,8 @@
 # Czesio head films
 
+The saved Blender scene and films show R2. The CAD exporter now reads
+the [R3 assembly](../README.md) with its revised fasteners and linkage.
+
 ## Production plan
 
 Make three silent, independently usable Blender films for a funding presentation.
