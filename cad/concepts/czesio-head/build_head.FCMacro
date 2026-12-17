@@ -1,0 +1,124 @@
+"""Build a new Czesio head concept at a computed pose in FreeCAD."""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+try:
+    from geometry import CHEST_TOP, V, bezier, frames, model, placed, sweep
+    from neck import BOOT, GUIDE, LIMITS, PIVOT, rotation, solve
+finally:
+    sys.path.pop(0)
+
+
+COLOURS = {
+    "shell": "879bb0",
+    "titanium": "556779",
+    "alloy": "434e5e",
+    "steel": "b9c9d4",
+    "black": "252e3b",
+    "glass": "111827",
+    "brass": "eb9638",
+    "lens": "316391",
+    "rubber": "171a22",
+    "signal": "e78b2a",
+    "led": "54e3ff",
+    "cable": "188fae",
+}
+GROUPS = {
+    "Shell": "Crown, temples and chin",
+    "Camera": "OAK 4 D Wide and M12",
+    "Cradle": "Camera rail and roll shaft",
+    "Ethernet": "PoE+ loop and torso connection",
+    "Gimbal": "Pitch cross and roll bearings",
+    "LeftRod": "Left pushrod",
+    "RightRod": "Right pushrod",
+    "LeftCrank": "Left crank",
+    "RightCrank": "Right crank",
+    "Turret": "Yaw deck and paired drives",
+    "Bridge": "Bridge, yaw bearing and drive",
+}
+
+
+def head_concept():
+    # The neutral poles from harness.py allow a stock FreeCAD install to
+    # rebuild the reference view without the external optimisation package.
+    q = [0, 0, 0]
+    poles = [
+        BOOT + PIVOT,
+        [-123.06909, 18.382, 166.661],
+        [-208.00832, 30.0279, 262.09501],
+        [-304.2968, -2.83708, -7.26798],
+        [-126.70586, 0, 16],
+        GUIDE,
+    ]
+    if path := os.getenv("CZESIO_HEAD_POSE"):
+        data = json.loads(Path(path).read_text())
+        q, poles = data["degrees"], data["poles"]
+    if any(not lo <= a <= hi for a, (lo, hi) in zip(q, LIMITS, strict=True)):
+        raise ValueError(f"Outside the concept range {LIMITS}")
+    np.testing.assert_allclose(poles[0], PIVOT + rotation(*q) @ BOOT, atol=0.001)
+    np.testing.assert_allclose(poles[-1], GUIDE, atol=0.001)
+    loop = bezier(poles)
+    if abs(loop.Length - 370) > 0.02:
+        raise ValueError("Check Ethernet length")
+    parts = model()
+    parts["Ethernet"].append(("Free length · 370 mm", sweep(loop, 3.2), "cable"))
+    poses = frames(q)
+
+    chest_path = HERE.parents[1] / "assemblies" / "czesio" / "Chest.FCStd"
+    chest = App.openDocument(str(chest_path), False)
+    head = App.newDocument("CzesioHead")
+    head.Label = "Czesio · OAK 4 D Wide · concept"
+    info = head.addObject("App::VarSet", "Snapshot")
+    info.Label = "Pose at build time"
+    angles = [*q, *solve(*q[1:]).angles]
+    for key, value in zip(
+        ["Yaw", "Pitch", "Roll", "LeftCrankAngle", "RightCrankAngle"],
+        angles,
+        strict=True,
+    ):
+        info.addProperty("App::PropertyAngle", key, "Pose")
+        setattr(info, key, float(value))
+        info.setEditorMode(key, 1)
+
+    for name, label in GROUPS.items():
+        group = head.addObject("App::DocumentObjectGroup", name)
+        group.Label = label
+        for title, shape, finish in parts[name]:
+            part = head.addObject("Part::Feature", "Detail")
+            part.Label = title
+            part.Shape = placed(shape, poses[name])
+            if not part.Shape.isValid():
+                raise ValueError(title)
+            view = part.ViewObject
+            view.ShapeColor = tuple(c / 255 for c in bytes.fromhex(COLOURS[finish]))
+            view.DisplayMode = "Shaded"
+            view.Deviation = 0.16
+            group.addObject(part)
+    # FreeCAD needs a saved owner to make a relative external link.
+    output = Path(os.getenv("CZESIO_HEAD_OUTPUT", HERE / "Czesio-Head-Preview.FCStd"))
+    if output.exists():
+        raise FileExistsError(f"Choose a fresh CZESIO_HEAD_OUTPUT path. Found {output}")
+    head.recompute()
+    head.saveAs(str(output.resolve()))
+    link = head.addObject("App::Link", "Torso")
+    link.LinkedObject = chest.Assembly
+    link.Label = "Czesio · torso reference"
+    link.LinkPlacement = App.Placement(V(0, 0, -CHEST_TOP), App.Rotation())
+    head.recompute()
+    view = Gui.activeDocument().activeView()
+    view.setCameraOrientation(App.Rotation(V(), V(0, 0, 1), V(1, -0.63, 0.32), "ZYX"))
+    view.fitAll()
+    head.save()
+    return head
+
+
+head_document = head_concept()
