@@ -112,6 +112,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Battery-48V-15Ah — Roboto 48 V 15 Ah battery envelope](components/electronics/Battery-48V-15Ah.FCStd) | 1 |
 | [HiPNUC HI14M0-USB M12 envelope](components/electronics/HI14M0-USB.FCStd) | 0 |
 | [IMU-Cabled-Envelope — IMU with cable, source integration envelope](components/electronics/IMU-Cabled-Envelope.FCStd) | 1 |
+| [OAK-4-D-Wide — OAK 4 D Wide · mounting envelope](components/electronics/OAK-4-D-Wide.FCStd) | 0 |
 | [OrangePi-5Plus-Envelope — Orange Pi 5 Plus, legacy integration envelope](components/electronics/OrangePi-5Plus-Envelope.FCStd) | 0 |
 | [RBE-Board — RBE V2.0 substrate](components/electronics/RBE-Board.FCStd) | 1 |
 | [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd) | 0 |
