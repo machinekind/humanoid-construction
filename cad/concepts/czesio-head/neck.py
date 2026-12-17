@@ -6,15 +6,16 @@ import numpy as np
 from numpy import cos, sin
 
 # Coordinates relative to the centre of the two rows on top of the torso.
-PIVOT = np.array([0.0, 0.0, 125.0])
-EYES = np.array([64.0, 0.0, 44.0])  # Front lip, mid-width, lens height
+DECK = 28.5
+PIVOT = np.array([8.0, 0.0, 115.0])
+EYES = np.array([54.0, 0.0, 44.0])  # Front lip at the housing centre
 LIMITS = ((-60, 60), (-15, 40), (-15, 15))
 SIDE = np.array([1.0, -1.0])  # Left, right
-CRANK, ROD = 38.0, 60.0
-# Flanges point outboard. Rod centres are 2 mm outboard of the flanges.
+CRANK, ROD = 38.0, 53.0
+# Flanges point outboard. Rod centres are 3 mm outboard of the flanges.
 FLANGE_Y = 43.0 * SIDE
-MOTOR = np.array([[-58.0, 45.0, -53.0], [-58.0, -45.0, -53.0]])
-LUG = np.array([[-31.0, 45.0, 0.0], [-31.0, -45.0, 0.0]])
+MOTOR = np.array([[-63.0, 46.0, -43.0], [-63.0, -46.0, -43.0]])
+LUG = np.array([[-32.0, 46.0, 0.0], [-32.0, -46.0, 0.0]])
 SHAFT = MOTOR.copy()
 SHAFT[:, 1] = FLANGE_Y
 
@@ -60,7 +61,10 @@ def solve(pitch, roll):
     lever = CRANK * (-dx * sin(a) + dz * cos(a))
     if np.any(lever < 1e-6):
         raise ValueError("Crank axis at dead centre")
+    # Housing Y is the projection of the lower pin axis onto the plane
+    # normal to the rod. Include clocking error relative to the upper pin.
     lateral = dx * sin(p) * sin(r) + dy * cos(r) + dz * cos(p) * sin(r)
+    cosine = (cos(r) - dy * lateral / ROD**2) / np.sqrt(1 - (dy / ROD) ** 2)
     jp = (dx * az - dz * ax) / lever
     jr = ly * (dx * cos(r) * sin(p) - dy * sin(r) + dz * cos(p) * cos(r)) / lever
     return Solution(
@@ -69,7 +73,7 @@ def solve(pitch, roll):
         tips,
         lugs,
         1000 * ROD / lever,
-        np.degrees(np.arcsin(lateral / ROD)),
+        np.degrees(np.arccos(np.clip(cosine, -1, 1))),
     )
 
 
