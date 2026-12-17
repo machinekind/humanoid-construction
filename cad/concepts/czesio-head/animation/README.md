@@ -32,3 +32,56 @@ shell colours and the silver OAK 4 D Wide with its tinted glass.
 
 These are kinematic visualisations of the digital prototype. The timing is
 for presentation and does not establish physical performance under load.
+
+## Timeline and playback
+
+Open the local `Czesio.blend` in Blender 5.2.2. The scene embeds the meshes,
+studio environment and sampled transforms. Scrub in camera view or jump
+between the eight shot markers. Each moving group has a keyed frame object
+under **Chest datum**. Keep the fixed chassis at the origin. As in the
+[FreeCAD motion views](../README.md#move-the-head), the neutral head lead
+is hidden for motion.
+
+| Output | Blender frames | Shot starts | Duration |
+| --- | ---: | --- | ---: |
+| `01-Silhouette.mp4` | 1–192 | 1 portrait | 8 s |
+| `02-Motion.mp4` | 193–576 | 193 yaw, 313 pitch, 409 roll, 493 combined | 16 s |
+| `03-Mechanism.mp4` | 577–864 | 577 turntable, 673 parallel cranks, 769 differential cranks | 12 s |
+
+The last four seconds use three simultaneous views. **Presentation camera**
+shows the rear between **Left linkage** and **Right linkage**. The motors
+obscure the crank ends in the rear view alone. The film encoder assembles
+the three views from matching Blender frame numbers.
+
+## Render or resume
+
+Run the following from this directory with Blender, Python, FFmpeg and
+ffprobe on the path. Frames go into a local cache. Reuse that cache after
+an interrupted render. Use a fresh cache when changing the scene.
+
+```sh
+python films.py --frames "$HOME/.cache/czesio-head-film/frames"
+```
+
+Select one film with `--film 03-Mechanism` or use `--encode-only` to encode
+existing frames. The encoder checks frame count, frame rate and Full HD
+resolution before replacing a film.
+
+## Rebuild the scene
+
+First [build the supplier detail head](../README.md#working-geometry-and-local-detail)
+and follow the [FreeCAD Python setup](../README.md#reproduce-the-checks).
+The following example uses the interpreter from that setup. The Blender
+build replaces the local project. Save a separate copy of hand edits.
+
+```sh
+mesh="$HOME/.cache/czesio-head-film/mesh"
+PYTHONPATH=/usr/lib/freecad/lib /tmp/neck-env/bin/python export_cad.py "$mesh"
+PYTHONPATH=/usr/lib/freecad/lib /tmp/neck-env/bin/python motion.py "$mesh/motion.json"
+blender --background --factory-startup --python-exit-code 1 --python studio.py -- "$mesh" Czesio.blend
+```
+
+The packed lighting environment is Blender's CC0 `studio.exr` by Greg Zaal.
+The [hardware notice](../../../NOTICE.md) covers the original hardware
+and markings. The scene reproduces the [camera finishes](../../../components/README.md#oak-4-d-wide)
+with representative lens reflections and an example LED state.
