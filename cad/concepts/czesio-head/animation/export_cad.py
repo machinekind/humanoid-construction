@@ -95,7 +95,10 @@ class Export:
                 "a7aaac" if obj.Name.startswith(("Eye", "Nut", "Washer")) else "33363b"
             )
             colour = palette.get(obj.Name, backup)
-            if obj.TypeId == "App::Link":
+            # A local instance (for example a lifting eye) may link a part
+            # already placed in this same document. FreeCAD resolves whether
+            # to compose or replace that placement on the link's own shape.
+            if obj.TypeId == "App::Link" and obj.LinkedObject.Document != doc:
                 ref = obj.LinkedObject
                 pose = pose * obj.Placement
                 shape = ref.Shape
