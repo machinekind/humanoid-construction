@@ -58,6 +58,16 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [RB000177_02 — Hip clamping plate](parts/cnc/RB000177_02.FCStd) · [Drawing](drawings/RB000177_02-drawing.FCStd) | 2 |
 | [RB000179_01 — Arm link 5](parts/cnc/RB000179_01.FCStd) · [Drawing](drawings/RB000179_01-drawing.FCStd) | 2 |
 
+### Head
+
+| Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
+| --- | ---: |
+| [Neck-Bridge — Chest bridge · 125 mm pitch](parts/head/Neck-Bridge.FCStd) | 0 |
+| [Neck-Bumper — Yaw stop post](parts/head/Neck-Bumper.FCStd) | 0 |
+| [Neck-Deck — Yaw platform](parts/head/Neck-Deck.FCStd) | 0 |
+| [Neck-Dog — Yaw stop pin](parts/head/Neck-Dog.FCStd) | 0 |
+| [Neck-Seat — Recessed yaw drive carrier](parts/head/Neck-Seat.FCStd) | 0 |
+
 ### Printed
 
 | Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
