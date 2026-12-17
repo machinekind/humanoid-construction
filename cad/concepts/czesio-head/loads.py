@@ -396,6 +396,8 @@ if __name__ == "__main__":
                 ("Fork", head.LeftFork),
                 ("Saddle", head.LeftSaddle),
                 ("Bridge", head.BridgePlate),
+                ("MotorPlate", head.FaceMount),
+                ("Ring", head.Ring),
             ):
                 part = link.LinkedObject
                 part.Shape.exportBrep(str(args.solids / f"Neck-{name}.brep"))

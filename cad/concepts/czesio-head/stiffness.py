@@ -17,6 +17,10 @@ def run(folder, name, h):
     gmsh.clear()
     model = gmsh.model
     model.occ.importShapes(str(folder / f"Neck-{name}.brep"))
+    if name == "MotorPlate":
+        # Split the flat lower face at the inner bore of the installed ring.
+        edge = model.occ.addCircle(0, 0, 0, 30)
+        model.occ.fragment(model.occ.getEntities(3), [(1, edge)])
     model.occ.synchronize()
     gmsh.option.setNumber("Mesh.MeshSizeMax", h)
     gmsh.option.setNumber("Mesh.MeshSizeMin", h * 0.47)
@@ -53,6 +57,7 @@ def run(folder, name, h):
 
     f = {}
     pts = {}
+    probe = None
     if name.startswith("Fork"):
         block = on(abs(z) < 0.00001)
         # radial and axial resultants equally distributed on seat band, with retained bearing assumed
@@ -62,6 +67,47 @@ def run(folder, name, h):
             q[j::3] = w * F
             f[k] = q
         pts["eye"] = w
+    elif name in ("MotorPlate", "Ring"):
+        # Restrain the eight bolt bores. Apply pressure on the race land only.
+        inner = name == "MotorPlate"
+        pitch, bore, start = (27, 1.5, 22.5) if inner else (41, 1.7, 0)
+        angles = np.radians(start + 45 * np.arange(8))
+        holes = [
+            on(
+                abs(np.hypot(x - pitch * np.cos(t), y - pitch * np.sin(t)) - bore)
+                < 1e-5
+            )
+            for t in angles
+        ]
+        assert all(len(h) for h in holes)
+        block = np.concatenate(holes)
+        rmin, rmax = (30, 31.65) if inner else (35.4, 38)
+        land = on((abs(z) < 1e-5) & (np.hypot(x, y) >= rmin - 1e-5))
+        fb = fe.FacetBasis(m, b.elem, facets=land, intorder=4)
+        np.testing.assert_allclose(fb.dx.sum(), np.pi * (rmax**2 - rmin**2), rtol=0.01)
+        probe = b.get_dofs(facets=land).all("u^3")
+
+        @fe.LinearForm
+        def pressure(v, w):
+            return v[2] * (1 if w.axis == 2 else w.x[w.axis])
+
+        # Solve for the three coefficients of a linear pressure distribution.
+        # Enforce the resultants even on a slightly asymmetric mesh.
+        weights = np.stack(
+            [fe.asm(pressure, fb, axis=j)[2::3] for j in (2, 0, 1)], axis=1
+        )
+        resultants = np.vstack((np.ones(len(weights)), b.doflocs[:2, 2::3]))
+        for tag, force, moment, angle in [
+            ("unit-clamp", 800, 0, 0),
+            ("tilt-0", 35, 1500, 0),
+            ("tilt-22.5", 35, 1500, np.pi / 8),
+            ("tilt-45", 35, 1500, np.pi / 4),
+        ]:
+            target = [force, moment * np.cos(angle), moment * np.sin(angle)]
+            q = np.zeros(b.N)
+            q[2::3] = weights @ np.linalg.solve(resultants @ weights, target)
+            np.testing.assert_allclose(resultants @ q[2::3], target, atol=1e-8)
+            f[tag] = q
     elif name == "Bridge":
         # Fix the four M4 bores. Distribute load over the eight clamp holes.
         block = on(abs(np.hypot(abs(x) - 62.5, abs(y) - 20) - 2.2) < 1e-5)
@@ -132,11 +178,14 @@ def run(folder, name, h):
         vm = np.sqrt(np.maximum(0, (3 * np.sum(S**2, axis=(0, 1)) - tr**2) / 2))
         peak = np.unravel_index(vm.argmax(), vm.shape)
         displacement = np.linalg.norm(v.reshape(-1, 3), axis=1)
-        uprobe = next(iter(pts.values())) @ v.reshape(-1, 3)
+        if probe is None:
+            uprobe = next(iter(pts.values())) @ v.reshape(-1, 3)
+            loaded = np.linalg.norm(uprobe, axis=-1).max()
+        else:
+            loaded = np.abs(v[probe]).max()
         print(
             k,
-            "um norm max %.3f loaded %.3f"
-            % (displacement.max() * 1000, np.linalg.norm(uprobe, axis=-1).max() * 1000),
+            "um norm max %.3f loaded %.3f" % (displacement.max() * 1000, loaded * 1000),
             "stress MPa max %.3f p99.9 %.3f" % (vm.max(), np.quantile(vm, 0.999)),
             "location",
             np.round(np.asarray(b.global_coordinates())[:, peak[0], peak[1]], 2),
@@ -154,7 +203,7 @@ if __name__ == "__main__":
         gmsh.option.setNumber("General.Verbosity", 1)
         gmsh.option.setNumber("General.NumThreads", 2)
         for h in args.sizes:
-            for name in ("Fork", "Saddle", "Bridge"):
+            for name in ("Fork", "Saddle", "Bridge", "MotorPlate", "Ring"):
                 run(args.folder, name, h)
     finally:
         gmsh.finalize()
