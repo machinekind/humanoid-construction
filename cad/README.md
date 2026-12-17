@@ -92,6 +92,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Camera-Bracket — Camera mount, saved faceted geometry](parts/printed/Camera-Bracket.FCStd) | 0 |
 | [Camera-Support — Camera support bracket](parts/printed/Camera-Support.FCStd) | 0 |
 | [Chest-Bracket-V3 — Chest bracket v3](parts/printed/Chest-Bracket-V3.FCStd) | 0 |
+| [Controller-Tray — Removable RBE and Pi carrier](parts/printed/Controller-Tray.FCStd) | 0 |
 | [Head-Lower — Lower head cover](parts/printed/Head-Lower.FCStd) | 1 |
 | [Head-Upper — Upper head cover](parts/printed/Head-Upper.FCStd) | 1 |
 | [PCB-Adapter-V4 — PCB adapter v4](parts/printed/PCB-Adapter-V4.FCStd) | 0 |
