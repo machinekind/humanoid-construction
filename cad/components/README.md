@@ -38,14 +38,15 @@ Allow for tolerances and wire terminals when adapting this fit.
 ## Fasteners
 
 The [fastener catalog](../README.md#fasteners) lists installed quantities.
-The `SHCS` bodies are solid copies of ISO 4762 screws from
+The `SHCS` bodies use ISO 4762 geometry from
 [FreeCAD Fasteners 0.6.04](https://github.com/shaise/FreeCAD_FastenersWB/tree/101c030a2d86cd9481f981e7efb92a7313135356).
+The M3×25 extends the plain shank of the M3×20 by 5 mm.
 They open without the workbench. To change length, select the link and
 set **Linked Object** to the `Body` of the other size. The head stays
 seated. To generate another size, turn **Thread** off and keep the
 under-head plane at Z = 0.
 
-Some holes have a sharp edge at the screw seat. The M3×20, M4×6, M4×8, M4×10,
+Some holes have a sharp edge at the screw seat. The M3×20, M3×25, M4×6, M4×8, M4×10,
 M5×8, M5×10, M5×12, M5×16 and [M6×10](fasteners/SHCS-M6x10.FCStd) bodies end in a
 groove that omits the under-head radius. When designing a new seat, set
 the body tip to the first feature to check the full profile. Allow R0.1
@@ -57,6 +58,14 @@ The same workbench supplies the ISO 7380-1 M4×8 button head
 groove for the ankle rod seats. Each pin starts at Z = 0 and points up.
 The `LowHead` screws retain their Ø8 × 1.2 mm mounting envelope.
 A DIN 7984 M4 head is 2.8 mm high and would change the available clearance.
+
+The [ISO 7379 shoulder screw](fasteners/Shoulder-5x16-M4.FCStd) uses the
+under-head datum. The 16 mm shoulder precedes 8 mm of M4 thread. The
+[M3 washer](fasteners/Washer-M3.FCStd) and [4 × 12 pin](fasteners/Pin-4x12.FCStd)
+extend along +Z from their seating faces. The [M3 stud](fasteners/Stud-M3x30.FCStd)
+uses the two assembled ball centres as inspection datums. Its actual ends
+lie 11.5 mm inside those centres at nominal adjustment. These are plain
+envelopes. Use the manufacturer drawings for chamfers, fits and runout.
 
 ## Bearings
 
