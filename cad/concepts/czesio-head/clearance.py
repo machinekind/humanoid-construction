@@ -94,6 +94,96 @@ def check_pins(doc):
         ).LinkedObject.Document.OppositeFrame.Placement.Base
         np.testing.assert_allclose(centre[:], [0, 0, ROD], atol=1e-6)
 
+        stud = doc.getObject(side + "Link").Shape.optimalBoundingBox(False)
+        lower = doc.getObject(side + "LowerSocket").Shape.optimalBoundingBox(False)
+        upper = doc.getObject(side + "UpperSocket").Shape.optimalBoundingBox(False)
+        np.testing.assert_allclose(
+            [lower.ZMax - stud.ZMin, stud.ZMax - upper.ZMin], [7, 7], atol=1e-5
+        )
+
+
+def installed(group, part):
+    """Locate a catalogue number in the torso frame, including group placement."""
+    return [
+        transformed(o.Shape, group.Placement)
+        for o in group.Group
+        if o.TypeId == "App::Link" and getattr(o.LinkedObject, "PartNumber", "") == part
+    ]
+
+
+def check_stack(doc):
+    """Probe the actual steps and axial clearances in the neutral assembly."""
+    import Part
+
+    def section(link, radius, angle=0):
+        a = np.radians(angle)
+        point = V(radius * np.cos(a), radius * np.sin(a), 0)
+        axis = Part.makeLine(point, point + V(0, 0, 36))
+        body = transformed(link.Shape, link.getParentGeoFeatureGroup().Placement)
+        return body.common(axis).optimalBoundingBox(False)
+
+    for lower, upper, race, flange, angle in (
+        (doc.Seat, doc.FaceMount, 31, 26, 0),
+        (doc.Rim, doc.Ring, 36.5, 40.5, 22.5),
+    ):
+        bearing = section(doc.YawBearing, race)
+        np.testing.assert_allclose(
+            [
+                section(lower, race).ZMax - bearing.ZMin,
+                section(upper, race).ZMin - bearing.ZMax,
+                section(upper, flange, angle).ZMin - section(lower, flange, angle).ZMax,
+            ],
+            [0, 0, 0.50],
+            atol=1e-5,
+        )
+
+    for group, shaft, seats in (
+        (doc.Cross, doc.CrossBlock, [doc.LeftPitchBearing, doc.RightPitchBearing]),
+        (doc.Face, doc.RollShaft, [doc.Spine]),
+    ):
+        washers = installed(group, "Washer-M3")
+        assert len(washers) == 2
+        journal = transformed(shaft.Shape, group.Placement)
+        for washer in washers:
+            gap = min(
+                washer.distToShape(
+                    transformed(seat.Shape, seat.getParentGeoFeatureGroup().Placement)
+                )[0]
+                for seat in seats
+            )
+            np.testing.assert_allclose(
+                [washer.distToShape(journal)[0], gap], [0, 0.05], atol=1e-5
+            )
+
+    pins = installed(doc.Deck, "Pin-4x12")
+    bushes = installed(doc.Deck, "Neck-Coupler")
+    assert len(pins) == len(bushes) == 2
+    for pin in pins:
+        bounds = pin.optimalBoundingBox(False)
+        x, y = bounds.Center.x, bounds.Center.y
+        axis = Part.makeLine(V(x, y, 20), V(x, y, 36))
+        (cap,) = (b.common(axis) for b in bushes if b.BoundBox.intersect(axis.BoundBox))
+        np.testing.assert_allclose(
+            [
+                bounds.ZMin,
+                bounds.ZMax - doc.Deck.Placement.Base.z,
+                cap.BoundBox.ZMin - bounds.ZMax,
+            ],
+            [20.5, 4, 1],
+            atol=1e-5,
+        )
+
+    (moving,) = installed(doc.Deck, "Neck-StopSleeve")
+    fixed = installed(doc.Bridge, "Neck-StopSleeve")
+    assert len(fixed) == 2
+    angle = 76.25 - 2 * np.degrees(np.arcsin(10 / 102))
+    for sign, delta in product((-1, 1), (-0.05, 0.05)):
+        stop = moving.copy()
+        stop.rotate(V(), V(0, 0, 1), float(sign * (angle + delta)))
+        hits = sum(penetration(stop, post) > 0.001 for post in fixed)
+        assert hits == int(delta > 0), (sign, delta, hits)
+    print(f"Yaw contact ±{angle:.3f} deg, race gaps 0.50 mm, end clearances 0.05 mm")
+
 
 def mechanism(doc):
     for pose in product(*[(lo, 0, hi) for lo, hi in LIMITS]):
@@ -115,6 +205,7 @@ def mechanism(doc):
     position(doc)
     check_layout(doc)
     check_pins(doc)
+    check_stack(doc)
 
 
 def neutral(doc):
@@ -275,7 +366,7 @@ def torso(doc):
             for o in doc.Bridge.Group
             if o.TypeId == "App::Link"
             and o.Shape.BoundBox.ZMin < -0.01
-            and not o.LinkedObject.PartNumber.startswith("LowHead-")
+            and o.LinkedObject.PartNumber != "SHCS-M4x10"
         ]
         assert under
         for name, obj in [("RBE", board), ("Stock RBE", reference)]:
@@ -312,6 +403,8 @@ def torso(doc):
         for src in [chest.Component001, chest.Component009]:
             rail = relative(src)
             assert penetration(rail, tray) < 0.001
+            for body in under:
+                assert penetration(rail, body) < 0.001
         # The RBE assembly contains unrelated fine PCB detail. Work per solid.
         check = [
             o
@@ -427,6 +520,8 @@ def sweep(doc):
             if name == "Bridge":
                 if n == "THK-RAU6008":
                     continue
+                if link.Name == "FaceMount":
+                    add("MotorPlate", name, link.Shape)
                 key = "Fixed"
             if name == "Deck":
                 if n == "NMB-L-1260ZZ":
@@ -438,7 +533,7 @@ def sweep(doc):
                 elif "Saddle" in seat or n == "Neck-Saddle":
                     key = "Saddle"
                 elif n in ("Neck-Hub", "Pin-3x7", "Pin-4x12") or "YawHub" in seat:
-                    continue
+                    key = "Coupling"
                 else:
                     key = "Platform"
             if name == "Face":
@@ -510,7 +605,8 @@ def sweep(doc):
                 compare(a, "Fixed", q)
     for y in range(-60, 61):
         q = y, 0, 0
-        place(q, ["Platform", "Drives", "Saddle"])
+        place(q, ["Platform", "Drives", "Saddle", "Coupling"])
+        compare("Coupling", "MotorPlate", q)
         compare("Platform", "Fixed", q)
         for a in ("Platform", "Drives", "Saddle"):
             compare(a, "Torso", q)
@@ -519,6 +615,12 @@ def sweep(doc):
         {str(key): round(gap, 3) for key, (gap, _) in minima.items() if gap < 6},
     )
     assert min(gap for gap, _ in minima.values()) > 0.3
+    # Follow the moving sleeve almost to contact. Check the entire platform
+    # here so a screw head cannot hit the foundation before the sleeve.
+    for sign, y in product((-1, 1), (61, 62, 63, 64, 64.9)):
+        extended = frames(sign * y, 0, 0, limits=((-65, 65), *LIMITS[1:]))
+        transform(models["Platform"], extended["Deck"])
+        assert fcl.distance(models["Platform"], models["Fixed"]) > 0
     # Check unintended contacts beyond the software stops, including an
     # allowance for fully compressed pads. Omit only the actual stop pairs.
     for p, r in product((-17.5, 0, 43), (-17.9, 0, 17.9)):

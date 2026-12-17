@@ -364,6 +364,7 @@ def check(parts):
     for k, v in results.items():
         i = np.unravel_index(v.argmax(), v.shape)
         print(f"{k:20} neutral {v[60, 60]:.4f} max {v[i]:.4f} at {p[i]:g}, {r[i]:g}")
+    assert results["rod_N"].max() < 20  # Stay within the saddle working load screen.
     assert results["steady"].max() < 0.4
     for k in ("yaw", "crank", "vertical", "lateral_crank", "both"):
         assert results[k].max() < 0.8, k
