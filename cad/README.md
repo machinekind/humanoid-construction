@@ -132,6 +132,8 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Bearing-130x165x18 — Waist deep-groove bearing](components/bearings/Bearing-130x165x18.FCStd) | 1 |
 | [Bearing-G8 — Spherical bearing, outer ring](components/bearings/Bearing-G8.FCStd) | 8 |
 | [Cross-16x40 — 16 x 40 cross bearing](components/bearings/Cross-16x40.FCStd) | 2 |
+| [NMB-L-1260ZZ — Shielded radial bearing · 6 × 12 × 4](components/bearings/NMB-L-1260ZZ.FCStd) | 0 |
+| [THK-RAU6008 — Crossed roller ring · 60 × 76 × 8](components/bearings/THK-RAU6008.FCStd) | 0 |
 
 ### Electronics
 
