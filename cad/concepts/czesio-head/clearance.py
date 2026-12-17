@@ -5,7 +5,7 @@ from itertools import combinations, product
 import fcl
 import numpy as np
 from loads import CAD, App
-from neck import LIMITS, PIVOT, SHAFT
+from neck import LIMITS, PIVOT, ROD, SHAFT
 from placement import V, frames, position
 
 
@@ -57,32 +57,45 @@ def check_layout(doc):
     ]
     width = max(b.YMax for b in bounds) - min(b.YMin for b in bounds)
     gap = doc.LeftCase.Shape.BoundBox.YMin - doc.RightCase.Shape.BoundBox.YMax
+    assert width <= 116.01 and gap >= 10
     print(f"Neck width {width:.2f} mm, rear cover gap {gap:.2f} mm")
 
 
 def check_pins(doc):
-    """The lower pin must pass through the full web outboard of each ball."""
+    """Check all four swivel centres, their grips and the threaded turnbuckle."""
     for side in ("Left", "Right"):
-        crank = doc.getObject(side + "Crank")
-        (stud,) = (
-            link
-            for link in doc.getObject(side + "Drive").Group
-            if link.TypeId == "App::Link"
-            and getattr(link.LinkedObject, "PartNumber", "") == "Neck-Stud"
-        )
-        shape = stud.Shape.copy()
-        shape.Placement = crank.Placement.inverse() * shape.Placement
-        pin = shape.optimalBoundingBox(False)
-        centre = crank.LinkedObject.Document.CrankPinFrame.Placement.Base
-        np.testing.assert_allclose(
-            [pin.Center.x, pin.Center.y], [centre.x, centre.y], atol=1e-5
-        )
-        if pin.ZMin > 1e-5 or pin.ZMax < max(4, centre.z) - 1e-5:
-            raise ValueError(f"{side} pin does not span the ball and crank web")
+        for member, joint, sign in [("Drive", "Lower", -1), ("Face", "Upper", 1)]:
+            group = doc.Face if member == "Face" else doc.getObject(side + member)
+            rod = doc.getObject(side + "Rod")
+            socket = doc.getObject(side + joint + "Socket")
+            target = (rod.Placement * socket.Placement).Base
+            balls = []
+            screws = []
+            for link in group.Group:
+                if link.TypeId != "App::Link":
+                    continue
+                part = getattr(link.LinkedObject, "PartNumber", "")
+                pose = group.Placement * link.Placement
+                if part == "igubal-Ball" and pose.Base.isEqual(target, 1e-5):
+                    balls.append(link)
+                if part == "SHCS-M3x12":
+                    grip = 4 if sign > 0 else 3
+                    if pose.multVec(V(0, 0, -grip)).isEqual(target, 1e-5):
+                        screws.append(link)
+            if len(balls) != 1 or len(screws) != 1:
+                raise ValueError(f"{side} {joint} ball centre or grip changed")
+            if sign < 0:
+                arm = doc.getObject(side + "Crank")
+                local = arm.Placement.inverse() * screws[0].Placement
+                if abs(local.multVec(V(0, 0, -12)).z) > 1e-5:
+                    raise ValueError("Lower screw misses the full crank thickness")
+        centre = doc.getObject(
+            side + "Link"
+        ).LinkedObject.Document.OppositeFrame.Placement.Base
+        np.testing.assert_allclose(centre[:], [0, 0, ROD], atol=1e-6)
 
 
 def mechanism(doc):
-    check_pins(doc)
     for pose in product(*[(lo, 0, hi) for lo, hi in LIMITS]):
         doc.Pose.YawAngle, doc.Pose.PitchAngle, doc.Pose.RollAngle = pose
         position(doc)
@@ -101,6 +114,7 @@ def mechanism(doc):
     doc.Pose.YawAngle = doc.Pose.PitchAngle = doc.Pose.RollAngle = 0
     position(doc)
     check_layout(doc)
+    check_pins(doc)
 
 
 def neutral(doc):
@@ -118,13 +132,14 @@ def neutral(doc):
         shape = item.Shape.copy()
         shape.Placement = doc.Wiring.Placement * shape.Placement
         solids[item.Name] = shape
-    entry = solids["TorsoEntry"]
-    if entry.distToShape(solids["EthernetLoop"])[0] > 1e-5:
-        raise ValueError("The fixed Ethernet bend is detached from the service loop")
-    gap = entry.distToShape(solids["BridgePlate"])[0]
-    print(f"Ethernet entry to bridge {gap:.2f} mm")
-    if gap <= 1e-5:
-        raise ValueError("The Ethernet entry touches the bridge")
+    loop = solids["EthernetLoop"]
+    if loop.distToShape(solids["Relief"])[0] > 1e-5:
+        raise ValueError("Ethernet loop is detached from the strain relief")
+    for name in ("Platform", "RightSaddle"):
+        gap = loop.distToShape(solids[name])[0]
+        print(f"Ethernet loop to {name} {gap:.2f} mm")
+        if gap <= 1e-5:
+            raise ValueError(f"Ethernet loop touches {name}")
     for a, b in combinations(solids, 2):
         s, t = solids[a], solids[b]
         if not s.BoundBox.intersect(t.BoundBox):
@@ -138,124 +153,149 @@ def neutral(doc):
         volume = sum(abs(k.Volume) for k in s.common(t).Solids)
         if volume > 0.001:
             raise ValueError(f"{a} intersects {b} by {volume:g} mm³")
-    print(f"Neutral solid check on {links} links and {len(solids) - links} wiring solids")
-
-
-def torso(doc):
-    chest = App.openDocument(str(CAD / "assemblies/czesio/Chest.FCStd"))
-    try:
-        # The eight low heads engage the rail threads and are excluded here.
-        below = [
-            o.Shape
-            for o in doc.Bridge.Group
-            if o.TypeId == "App::Link"
-            and o.Shape.BoundBox.ZMin < -0.01
-            and not o.LinkedObject.PartNumber.startswith("LowHead-")
-        ]
-        for component in (
-            chest.Component001,
-            chest.Component009,
-            chest.Component007,
-            chest.Component008,
-            chest.Controls,
-            chest.Component015,
-        ):
-            ref = component.Shape.copy()
-            ref.translate(V(0, 0, -237.17586101649))
-            gap = min(ref.distToShape(s)[0] for s in below)
-            print(f"Recess to {component.Label} {gap:.2f} mm")
-            assert gap > 2
-    finally:
-        App.closeDocument(chest.Name)
+    print(f"Neutral solid check on {links} links and the Ethernet lead")
 
 
 def sweep(doc):
-    # Each mesh stays in its rigid group's coordinates. Exclude intended mating
-    # surfaces at the cranks, rods and cross from their respective pair checks.
-    groups = {}
-    for name in frames(0, 0, 0):
-        for o in doc.getObject(name).Group:
-            if o.TypeId != "App::Link":
-                continue
-            key = name
-            number = getattr(o.LinkedObject, "PartNumber", "")
-            if o.LinkedObject.Name == "Rotor":
-                continue  # The actuator internal clearances belong to the manufacturer.
-            if name.endswith("Drive") and number not in ("Neck-Ball", "Neck-Stud"):
-                groups.setdefault((name, name + "Web"), []).append(o.Shape)
-            if name == "Deck":
-                if number == "Neck-Fork":
-                    key = "Forks"
-                elif number == "DM-J3507-2EC":
-                    key = "Drives"
-                else:
-                    key = "Platform"
-            elif name == "Face":
-                if o.Name == "Oak":
-                    key = "Camera"
-                elif number.startswith("Neck-"):
-                    if number not in {
-                        "Neck-Yoke",
-                        "Neck-Ball",
-                        "Neck-Shaft",
-                        "Neck-LugPin",
-                    }:
-                        key = "Shell"
-                elif number.startswith("SHCS-") and "Yoke" not in str(
-                    o.ExpressionEngine
-                ):
-                    key = "Shell"
-            groups.setdefault((name, key), []).append(o.Shape)
-    objects = {key: (name, mesh(shapes)) for (name, key), shapes in groups.items()}
-    minima = {}
-
-    def compare(first, second, pose):
-        distance = fcl.distance(objects[first][1], objects[second][1])
-        if distance <= 0:
-            raise ValueError(f"Contact between {first} and {second} at {pose}")
-        pair = first, second
-        if pair not in minima or distance < minima[pair][0]:
-            minima[pair] = distance, pose
-
-    def place(pose):
-        transforms = frames(*pose)
-        for group, obj in objects.values():
-            transform(obj, transforms[group])
-
-    rods = ["LeftRod", "RightRod"]
-    cranks = ["LeftDrive", "RightDrive"]
-    for p, r in product(range(-15, 41, 5), range(-15, 16, 5)):
-        pose = (0, p, r)
-        place(pose)
-        for group in ("Shell", "Camera", "Face"):
-            for other in ["Drives", "Forks", "Platform", *cranks, *rods]:
-                if group == "Face" and other in rods:
-                    continue
-                compare(group, other, pose)
-        for group in [*rods, *cranks]:
-            compare(group, "Forks", pose)
-            compare(group, "Platform", pose)
-        for side in ("Left", "Right"):
-            compare(side + "Rod", side + "DriveWeb", pose)
-            compare(side + "Rod", "Drives", pose)
-            compare(side + "Drive", "Drives", pose)
+    """Internal motion is yaw-invariant. Test the full face against fixed obstacles too."""
     import Part
 
-    # Conservative boxes around the four lifting eyes, washers and nuts.
-    eyes = [
-        Part.makeBox(27, 13, 37, V(x, y, 0))
-        for x, y in product((-38.8, 11.8), (-119, 106))
-    ]
-    objects["Eyes"] = "Bridge", mesh(eyes)
-    for yaw in range(-60, 61):
-        pose = (yaw, 0, 0)
-        place(pose)
-        compare("Bridge", "Platform", pose)
-        compare("Eyes", "Platform", pose)
-        compare("Eyes", "Drives", pose)
-    for pair, (gap, pose) in sorted(minima.items(), key=lambda item: item[1][0]):
-        if gap < 15 or pair[0] == "Eyes":
-            print(f"{pair} {gap:.2f} mm at {pose}")
+    objects = {}
+    members = {}
+
+    def add(key, group, shape):
+        members.setdefault(key, []).append(shape)
+        objects[key] = group
+
+    for name in frames(0, 0, 0):
+        for link in doc.getObject(name).Group:
+            if link.TypeId != "App::Link":
+                continue
+            n = (
+                link.LinkedObject.PartNumber
+                if hasattr(link.LinkedObject, "PartNumber")
+                else "Output"
+            )
+            if n == "Output":
+                continue
+            key = name
+            seat = str(link.ExpressionEngine)
+            if name == "Bridge":
+                if n == "THK-RAU6008":
+                    continue
+                key = "Fixed"
+            if name == "Deck":
+                if n == "NMB-L-1260ZZ":
+                    continue
+                if n == "DM-J3507-2EC":
+                    key = "Drives"
+                elif n in ("Neck-Brace", "Neck-Fork") or "Brace" in seat:
+                    key = "Fork"
+                elif "Saddle" in seat or n in ("Neck-Saddle", "Neck-Shim"):
+                    key = "Saddle"
+                elif n in ("Neck-Hub", "Pin-3x7") or "YawHub" in seat:
+                    continue
+                else:
+                    key = "Platform"
+            if name == "Face":
+                if n == "OAK-4-D-Wide":
+                    key = "Camera"
+                elif n == "igubal-Ball":
+                    continue
+                elif (
+                    n
+                    in ("Neck-Jaw", "Neck-Crown", "Neck-LeftTemple", "Neck-RightTemple")
+                    or "Temple" in seat
+                    or "Jaw" in seat
+                ):
+                    key = "Shell"
+            if name.endswith("Drive"):
+                if n not in ("igubal-Ball", "SHCS-M3x12"):
+                    add(name + "Web", name, link.Shape)
+            if name == "Cross" and link.Name == "CrossBlock":
+                add("Follower", name, link.Shape)
+            if link.Name == "Brace" or n == "Neck-PitchPad":
+                add("PitchStops", name, link.Shape)
+            if link.Name in ("Spine", "RollPad"):
+                add("RollStop", name, link.Shape)
+            add(key, name, link.Shape)
+    for x, y in product((-38.8, 11.8), (-119, 106)):
+        add("Torso", "Bridge", Part.makeBox(27, 13, 37, V(x, y, 0)))
+    # Bounds of shoulder caps, handle and stop button from the installed torso.
+    for y in [-125, 95]:
+        add("Torso", "Bridge", Part.makeBox(131, 30, 66, V(-65.5, y, -60)))
+    add("Torso", "Bridge", Part.makeBox(38, 120, 19, V(-103.5, -60, -39.5)))
+    add("Torso", "Bridge", Part.makeBox(83, 47, 40, V(-96, -65, -85.5)))
+    models = {k: mesh(v) for k, v in members.items()}
+    minima = {}
+
+    def compare(a, b, q):
+        gap = fcl.distance(models[a], models[b])
+        if gap <= 0:
+            raise ValueError(f"{a} and {b} touch at {q}")
+        minima[a, b] = min(minima.get((a, b), (1e6, q)), (gap, q))
+
+    def place(q, keys=None):
+        transforms = frames(*q)
+        for k in keys or models:
+            transform(models[k], transforms[objects[k]])
+
+    rods = ["LeftRod", "RightRod"]
+    arms = ["LeftDrive", "RightDrive"]
+    face = ["Camera", "Shell", "Face"]
+    for p, r in product(range(-15, 41, 5), range(-15, 16, 5)):
+        q = 0, p, r
+        place(q)
+        for a, b in product(
+            face, ["Drives", "Saddle", "Fork", "Platform", *arms, *rods]
+        ):
+            compare(a, b, q)
+        for a, b in product(arms + rods, ["Fork", "Saddle", "Platform"]):
+            compare(a, b, q)
+        for rod, arm in zip(rods, arms):
+            compare(rod, arm + "Web", q)
+            compare(rod, "Drives", q)
+        compare("Follower", "PitchStops", q)
+        compare("Follower", "RollStop", q)
+        # Check the combined extremes against the fixed torso throughout yaw.
+        for y in range(-60, 61, 10):
+            q = y, p, r
+            place(q, face)
+            for a in face:
+                compare(a, "Torso", q)
+                compare(a, "Fixed", q)
+    for y in range(-60, 61):
+        q = y, 0, 0
+        place(q, ["Platform", "Drives", "Saddle"])
+        compare("Platform", "Fixed", q)
+        for a in ("Platform", "Drives", "Saddle"):
+            compare(a, "Torso", q)
+    print(
+        "Working gaps (mm)",
+        {str(key): round(gap, 3) for key, (gap, _) in minima.items() if gap < 6},
+    )
+    assert min(gap for gap, _ in minima.values()) > 0.3
+    # Check unintended contacts beyond the software stops, including an
+    # allowance for fully compressed pads. Omit only the actual stop pairs.
+    for p, r in product((-17.5, 0, 43), (-17.9, 0, 17.9)):
+        q = (0, p, r)
+        limits = ((-65, 65), (-17.5, 43), (-17.9, 17.9))
+        beyond = frames(*q, limits=limits)
+        for key in models:
+            transform(models[key], beyond[objects[key]])
+        for a, b in product(
+            face, ["Drives", "Saddle", "Fork", "Platform", *arms, *rods]
+        ):
+            compare(a, b, q)
+        for a, b in product(arms + rods, ["Fork", "Saddle", "Platform"]):
+            compare(a, b, q)
+        for rod, arm in zip(rods, arms):
+            compare(rod, arm + "Web", q)
+            compare(rod, "Drives", q)
+    print("Including pad compression")
+    for pair, (gap, q) in sorted(minima.items(), key=lambda i: i[1]):
+        if gap < 6 or "Torso" in pair:
+            print(f"{pair} {gap:.3f} mm at {q}")
 
 
 if __name__ == "__main__":
@@ -263,7 +303,6 @@ if __name__ == "__main__":
     try:
         mechanism(head)
         neutral(head)
-        torso(head)
         sweep(head)
     finally:
         App.closeDocument(head.Name)
