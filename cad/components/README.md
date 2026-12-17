@@ -146,10 +146,19 @@ separately as a reference.
 
 The [camera](electronics/OAK-4-D-Wide.FCStd) uses the midpoint of the
 two bottom M4 holes as its origin. X points forward, Y left, Z up.
-The front lip is 47.95 mm forward of the origin. Link the working
-`Body` or the matching `Enclosure` in the local supplier file with
-the same placement. The latter uses the common Luxonis enclosure STEP
-for mechanical checks. Use the Wide sensor specification for optics.
+The front lip is 47.95 mm forward of the origin. Link `Body` in either
+the working model or the local supplier file with the same placement.
+Use `Enclosure` alone in the supplier file for mechanical checks.
+The common STEP contains two superimposed front windows and adhesive
+layers. The non-IR assembly uses the three-aperture window. The spare
+pair is hidden under `AlternateWindow`, outside the installed body.
+
+The [product photo](https://shop.luxonis.com/products/oak-4-d?variant=46428694479071)
+and [Luxonis diagram](https://oak-files.fra1.cdn.digitaloceanspaces.com/OAK4-D/OAK-4-D_product-diag.webp)
+guide the silver finish, tinted glass and cyan example state of the RGB
+light. The AP203 file contains no colour data. In the local supplier file,
+hide `Optics` to remove the illustrative mask, lenses and light. Use the
+Wide sensor specification for optics.
 
 ## Local supplier models
 
