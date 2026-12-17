@@ -2,9 +2,11 @@
 
 Open [Czesio-Head.FCStd](Czesio-Head.FCStd) in FreeCAD 1.1.4 with the
 [repository models](../../../README.md#getting-started) available. The file
-links the Czesio torso. Hide **Crown, temples and chin** to inspect the
-camera and hide **OAK 4 D Wide and M12** to see the cross. Hide **Czesio ·
-torso reference** to see the underside of the bridge.
+links [Czesio](../../assemblies/Czesio.FCStd) and the separate working
+[Head](../../assemblies/Head.FCStd). It opens at the shoulders. Use **Fit all**
+for the standing robot. The head follows the upright build at 1060 mm.
+This inspection scene fixes the two assembly origins relative to each other.
+Reposition the head if the torso moves at the waist.
 
 | Neutral | 20° right, 5° down, 8° roll |
 | --- | --- |
@@ -12,99 +14,71 @@ torso reference** to see the underside of the bridge.
 
 The two outer stereo lenses form the eyes. A shallow crown, removable
 temples and a separate vented jaw wrap around the camera. The open throat
-lets the chin swing down in front of the neck. The shell is about 178 mm
-wide, 165 mm deep and 159 mm high. The chin ends 46 mm below the pivot.
-The crown reaches about 1298 mm above the floor in neutral. The body views
-show the standing robot with simplified finishes.
+lets the chin swing down in front of the neck. The cheek cutouts follow
+the open plates on Czesio's arms. The shell spans about 166 × 139 × 132 mm
+across, fore and aft, and vertically, excluding screw heads. The chin ends
+31 mm below the pivot. The crown reaches about 1286 mm above the floor
+in neutral. The body views show the standing robot with simplified finishes.
 
-**Status — digital proof of concept for a fixed bench.** The solid model
-resolves the packaging, motion geometry and routing space. The next physical
-test is a passive fixture with a camera mass dummy, real cables and a chin
-template. Load-bearing parts, retention, guards, stops and cable life need
-physical validation before powered use.
+**Status — digital proof of concept for a fixed bench.** The next physical
+test is a passive fixture with a camera mass dummy and a chin template.
+The yaw output has to carry combined axial, radial and bending loads.
+Obtain a load rating or provide separate support before loading the drive.
 
-## Operating target
+## Move the head
 
-| Axis | Source goal | Assembled bench target | Limiting feature |
+1. Open [Head.FCStd](../../assemblies/Head.FCStd). The bridge is grounded.
+   The motor cases move with their mounting plates. Their flanges move
+   with the yaw platform or the two cranks. Each screw follows its host.
+2. Select **Joint angles** and set **Yaw Angle**, **Pitch Angle** and
+   **Roll Angle**. Use **Use Angles** and **Solve Assembly** as in
+   [the legs](../../assemblies/README.md#move-a-joint). Hide **Head wiring**
+   for motion. Turn off **Use Angles** to drag the assembly.
+3. To inspect the mechanism hide **Camera yoke and face** or toggle
+   individual links within that group. Use **MountFrame** and
+   **OppositeFrame** on each rod to inspect its two joints.
+
+| Axis | Source goal | Assembled bench target | Positive direction |
 | --- | --- | --- | --- |
-| Yaw | ±85° | ±60° | External Ethernet loop, drive-lead twist and fixed stops at about ±64.8° |
-| Pitch | 25° up to 60° down | 15° up to 40° down | Loop curvature looking up, chin approaching the front shield looking down |
-| Roll | ±20° | ±15° | Combined jaw sweep and transverse movement of upper rod ends |
+| Yaw | ±85° | ±60° | Look left about +Z |
+| Pitch | 25° up to 60° down | 15° up to 40° down | Look down about +Y |
+| Roll | ±20° | ±15° | Lower the right ear about +X |
 
-The model uses three 48 V DM-J3507-2EC drives. A 3:1 belt turns the deck
-on a cross-roller ring. Two rear cranks and rigid pushrods tilt the camera,
-jaw and crown together. The heaviest moving item is the 674 g camera.
-The [mechanics and drive calculations](mechanics.md) give the mounting
-coordinates, inverse kinematics, alternatives, motor loads and braking
-allowance. The [camera and wiring guide](camera-and-wiring.md) gives
-the clamp positions, cable selection criteria, PoE+ and CAN connections,
-field of view and thermal checks.
-
-| Drives with the face removed | Rear view at 60° left, 15° up, −15° roll |
+| Rear drives with the face removed | Side view at 40° down and 15° roll |
 | --- | --- |
-| ![Rear cranks, rods and central fork](views/Drives.png) | ![Ethernet loop and actuator leads with shell removed](views/Harness.png) |
+| ![Recessed yaw and two forward cranks](views/Drives.png) | ![Lower edge of the chin passing the fork](views/Nod.png) |
 
-The blue lead is continuous from the rear M12 socket to the torso.
-Use a 30 W active PoE+ injector with its data input connected to the
-onboard computer. Reserve **370 mm of free lead** and at least **230 mm
-behind the yaw axis** for the bench sweep. The external loop needs
-protection against snagging. The paired drives use the Ø20 centre bore.
+All three drives use the [48 V J3507 variant](mechanics.md#48-v-supply).
+The lower output carries the platform directly. The side housings sit
+between the saddles, 58 mm behind the yaw axis. The [outboard cranks](mechanics.md#outboard-cranks)
+and 60 mm pushrods bring the neck width to 116 mm including screw heads.
+The [camera guide](camera-and-wiring.md) gives the mount,
+field of view and connection to the onboard computer.
 
-## Parts for a first build
+## Working geometry and local detail
 
-| Qty | Item | First article |
-| ---: | --- | --- |
-| 1 | Head and load dummy | 144.8 × 42.5 × 67.3 mm camera block, weighted to 674 g. Add the shell, spine and rail masses. Match the measured centre of mass before dynamic tests. |
-| 1 | Bridge | 6 mm aluminium, 125 mm row spacing, 10 mm hole pitch. Gauge all mounting faces with a template first. |
-| 1 | Yaw set | RU42, two registered shoulders, 24T pinion, hollow 72T wheel, 200 × 6 mm belt at 2 mm pitch. Provide adjustment and a belt guard. |
-| 3 | Drives | DM-J3507-2EC (48 V) with matched connectors, encoder feedback and CAN. Use Ø46 × 37.9 dummies for the passive fixture. |
-| 1 | Upper assembly | Deck, two saddles, two pitch uprights, cross, Ø6 pins and shaft, four 6 × 12 × 4 bearings, camera cradle and front shield. Use aluminium for the structural plates and steel for the shafts. |
-| 2 | Crank and rod sets | 40 mm cranks, 51 mm adjustable rods, four high-misalignment ball ends in total. Check the actual joint housings against the Ø9 envelopes. |
-| 1 | Face set | Removable crown, two temples, visor returns and vented chin. Prototype in printed polymer. Start with the 2 mm crown and thin chin profiles in the model. |
-| 1 | Vision and network | OAK-4-D-W, two bottom M4 fasteners, short M12 X to RJ45 lead, two split strain reliefs, 802.3at injector and onboard Ethernet link. |
-| 1 | Drive installation | Protected [48 V motor branch](mechanics.md#48-v-supply), wiring and CAN interface, independent shutdown, gravity catch, output references and guarded travel stops. |
+| Working assembly in profile | FreeCAD with the manufacturer's enclosure and drives |
+| --- | --- |
+| ![Crown, temple and chin in profile](views/Profile.png) | ![Local supplier solids with the opaque window](views/Supplier.png) |
 
-The file contains envelopes for purchased parts, joint centres, clamp and
-plug space, and nominal mating surfaces. Select fastener lengths after
-gauging thread depth. Detail tapped mounting feet, axial bearing retention,
-shell tabs, removable cable clamps, belt adjustment and physical pitch/roll
-stops on the measured hardware. The front shield alone leaves pinch points
-exposed. The torso port block is a space claim for a compact jack. The
-computer, converter and injector body are to be located in the torso.
-
-## What was checked
-
-[clearance.py](clearance.py) measures installed torso solids in FreeCAD,
-then compares selected tessellated surfaces at 0.12 mm deflection. It
-samples 84 pitch/roll pairs for the moving linkage and 468 combined poses
-for the fixed structure and the Ethernet lead. The latter uses 40 capsules
-per pose. The lifting-eye boxes include washers and nuts. The numerical
-values below indicate where to put gauges. They do not include tolerance
-stacks, moving shoulders, suspended lifting lines, fastener heads missing
-from the model, flex under load or cable springback.
-
-| Closest features | Sampled gap |
-| --- | ---: |
-| Yaw carrier ring to front plate / left shoulder drive | 2.94 / 4.74 mm |
-| Fixed Ethernet turn to rear plate | 6.19 mm |
-| Jack budget to battery | 4.68 mm |
-| Crank boss to case beside the mating register | 1.00 mm |
-| Rod end to crank web / upper clevis | 2.50 / 3.50 mm |
-| Head shell to rotating mechanism including shield | 3.99 mm |
-| Moving jacket to cable stay / shell | 2.79 / 6.33 mm |
-
-At 15° roll, contact first appears at 43° down in a 1° sweep. At zero
-roll it appears at 45°. This is why the 60° linkage result cannot be
-used as an assembled limit. Removing the chin would defeat the face
-design. A later geometry change would require new motion and wiring checks.
+The portable assembly uses the shared [camera](../../components/electronics/OAK-4-D-Wide.FCStd)
+and [actuator](../../components/actuators/DM-J3507-2EC.FCStd) at their mounting
+datums. The coloured illustrations use representative lenses and finishes.
+For the original geometry, [import both supplier models](../../components/README.md#local-supplier-models)
+and run [build_head_detail.FCMacro](../../../tools/build_head_detail.FCMacro).
+Open `cad/supplier/Head-detail.FCStd`. This local assembly links the
+45-solid Luxonis enclosure and three Damiao housings and output flanges.
+The common enclosure has an opaque front window in FreeCAD. It defines
+the mounting geometry only. Keep the local files together and move any
+edited detail copy aside before regenerating it.
 
 ## Bench sequence
 
 1. **Fit without power.** Clamp the bridge to a rigid fixture. Check
-   the rail taps, yaw carrier, belt plane, plugs and battery removal.
+   the rail taps, yaw carrier, flange runout, plugs and battery removal.
    Fit the dummy, rods and chin. Provide a mechanical catch for loss of
    torque. Move slowly through neutral, each limit and every combined
-   corner. Check ball cups, crank screws and the front shield with gauges.
+   corner. Check ball cups, crank screws and the uprights with gauges.
 2. **Measure balance and drag.** Weigh the assembled moving head and
    measure its centre in two orientations. Recompute the loads with the
    actual values. Pull at a known lever arm with and without cables.
@@ -116,7 +90,8 @@ design. A later geometry change would require new motion and wiring checks.
    local kinks or a radius below the cable supplier's limit. Verify
    computer connectivity and edge coverage with the real camera stationary.
 4. **Commission behind a barrier.** Resolve retention, hard stops, cable
-   ratings, electrical protection and fall arrest first. Verify emergency
+   ratings, [bus voltage limits](mechanics.md#48-v-supply), electrical
+   protection and fall arrest first. Verify emergency
    stop, watchdog and safe restart with the load supported. Start with
    yaw locked and a restrained dummy. Use low torque and speed over
    ±5°, check mirrored signs and enable both cranks as a pair. With
@@ -130,43 +105,7 @@ design. A later geometry change would require new motion and wiring checks.
    Check the screws and backlash again. This screens the prototype.
    Establish duty-cycle life and whole-body dynamics before walking.
 
-## Reproduce the checks or build a pose
-
-Run from this directory. [neck.py](neck.py) needs NumPy.
-[harness.py](harness.py) also needs SciPy. The clearance check additionally
-needs python-fcl and FreeCAD's Python modules in the same interpreter.
-For example, on Arch with FreeCAD 1.1.4 and a matching Python ABI, use
-an isolated environment outside the checkout.
-
-```sh
-uv venv --python /usr/bin/python --system-site-packages /tmp/neck-env
-uv pip install --python /tmp/neck-env/bin/python numpy scipy python-fcl
-/tmp/neck-env/bin/python neck.py
-/tmp/neck-env/bin/python harness.py
-PYTHONPATH=/usr/lib/freecad/lib /tmp/neck-env/bin/python clearance.py
-```
-
-[geometry.py](geometry.py) constructs the solids. The saved model is a
-snapshot. **Pose at build time** records read-only head and crank angles.
-Run [build_head.FCMacro](build_head.FCMacro) to build another neutral
-document with stock FreeCAD. To build a different snapshot, specify yaw,
-pitch and roll in degrees. The example produces the side view in the
-wiring guide.
-
-```sh
-/tmp/neck-env/bin/python harness.py --pose 0 40 15 > /tmp/neck-pose.json
-CZESIO_HEAD_POSE=/tmp/neck-pose.json \
-CZESIO_HEAD_OUTPUT=/tmp/Head-Nod.FCStd \
-freecad "$PWD/build_head.FCMacro"
-```
-
-The macro writes a new file, defaulting to `Czesio-Head-Preview.FCStd`
-beside the macro. Use a fresh output name and keep the link to the torso
-resolvable. Run in a new FreeCAD session after editing the Python sources.
-The analysis scripts are offline tools. They send no motor commands.
-
 The Czesio reference and markings are documented in the
-[hardware notice](../../NOTICE.md). The camera, bearing and drive envelopes
-were constructed from the cited interface dimensions.
+[hardware notice](../../NOTICE.md).
 
 [safety]: https://www.osha.gov/otm/section-4-safety-hazards/chapter-4
