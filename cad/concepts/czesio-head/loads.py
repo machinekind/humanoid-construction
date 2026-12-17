@@ -11,7 +11,7 @@ from check_parts import App, freecad_module
 
 freecad_module("AssemblyApp")
 freecad_module("JointObject")
-from neck import MOTOR, PIVOT, ROD, poses, rotation, solve
+from neck import MOTOR, PIVOT, ROD, SHAFT, poses, rotation, solve
 from placement import V, frames
 
 G = 9.81
@@ -84,8 +84,7 @@ def first_moment(parts, pitch, roll):
             ),
             axis=-1,
         )
-        shaft = MOTOR[i] + [0, (1 - 2 * i) * 18, 0]
-        moment += m * (pivot + shaft + crank)
+        moment += m * (pivot + SHAFT[i] + crank)
         m, centre = parts[side + "Rod"]
         np.testing.assert_allclose(centre, [0, 0, ROD / 2], atol=1e-5)
         moment += m * (pivot + 0.5 * (sol.tips[..., i, :] + sol.lugs[..., i, :]))

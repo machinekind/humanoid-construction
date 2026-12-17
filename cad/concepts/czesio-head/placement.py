@@ -2,7 +2,7 @@
 
 import FreeCAD as App
 import numpy as np
-from neck import LIMITS, MOTOR, PIVOT, ROD, SIDE, solve
+from neck import LIMITS, PIVOT, ROD, SHAFT, solve
 
 V = App.Vector
 P = App.Placement
@@ -24,7 +24,7 @@ def frames(yaw, pitch, roll):
         "Face": cross * P(V(), R(X, roll)),
     }
     for i, side in enumerate(("Left", "Right")):
-        shaft = MOTOR[i] + PIVOT + [0, 18 * SIDE[i], 0]
+        shaft = SHAFT[i] + PIVOT
         result[side + "Drive"] = turning * P(V(*shaft), R(Y, -sol.angles[i]))
         z = V(*(sol.lugs[i] - sol.tips[i])).normalize()
         # A rod with two spherical joints can spin. Keep the cup axes transverse.

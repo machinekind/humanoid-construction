@@ -10,9 +10,13 @@ PIVOT = np.array([0.0, 0.0, 125.0])
 EYES = np.array([64.0, 0.0, 44.0])  # Front lip, mid-width, lens height
 LIMITS = ((-60, 60), (-15, 40), (-15, 15))
 SIDE = np.array([1.0, -1.0])  # Left, right
-CRANK, ROD = 38.0, 57.0
-MOTOR = np.array([[-58.0, 28.0, -53.0], [-58.0, -28.0, -53.0]])
-LUG = np.array([[-36.0, 30.0, 0.0], [-36.0, -30.0, 0.0]])
+CRANK, ROD = 38.0, 60.0
+# Flanges point outboard. Rod centres are 2 mm outboard of the flanges.
+FLANGE_Y = 43.0 * SIDE
+MOTOR = np.array([[-58.0, 45.0, -53.0], [-58.0, -45.0, -53.0]])
+LUG = np.array([[-31.0, 45.0, 0.0], [-31.0, -45.0, 0.0]])
+SHAFT = MOTOR.copy()
+SHAFT[:, 1] = FLANGE_Y
 
 
 def rotation(yaw, pitch, roll):

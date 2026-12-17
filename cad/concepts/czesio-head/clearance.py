@@ -5,7 +5,7 @@ from itertools import combinations, product
 import fcl
 import numpy as np
 from loads import CAD, App
-from neck import LIMITS
+from neck import LIMITS, PIVOT, SHAFT
 from placement import V, frames, position
 
 
@@ -27,6 +27,39 @@ def transform(obj, pose):
     obj.setTransform(fcl.Transform(matrix[:3, :3], matrix[:3, 3]))
 
 
+def check_layout(doc):
+    """Measure the neutral neck including screw heads, in the yaw frame."""
+    for drive in (doc.YawCase, doc.LeftCase, doc.RightCase):
+        body = drive.LinkedObject
+        if (
+            body.RatedVoltage != "48 V"
+            or drive.OrderCode != f"{body.PartNumber} (48 V)"
+        ):
+            raise ValueError(f"{drive.Name} has a different supply or order code")
+    for i, side in enumerate(("Left", "Right")):
+        case = doc.getObject(side + "Case")
+        flange = doc.getObject(side + "Flange")
+        output = doc.getObject(side + "Drive").Placement * flange.Placement
+        housing = doc.Deck.Placement * case.Placement
+        for mount in (housing, output):
+            np.testing.assert_allclose(mount.Base[:], SHAFT[i] + PIVOT, atol=1e-5)
+            if mount.Rotation.multVec(V(0, 0, 1)).y * (1 - 2 * i) < 0.99999:
+                raise ValueError(f"{side} drive must face outwards")
+    bounds = [
+        group.Shape.optimalBoundingBox(False)
+        for group in (
+            doc.Deck,
+            doc.LeftDrive,
+            doc.RightDrive,
+            doc.LeftRod,
+            doc.RightRod,
+        )
+    ]
+    width = max(b.YMax for b in bounds) - min(b.YMin for b in bounds)
+    gap = doc.LeftCase.Shape.BoundBox.YMin - doc.RightCase.Shape.BoundBox.YMax
+    print(f"Neck width {width:.2f} mm, rear cover gap {gap:.2f} mm")
+
+
 def check_pins(doc):
     """The lower pin must pass through the full web outboard of each ball."""
     for side in ("Left", "Right"):
@@ -44,7 +77,7 @@ def check_pins(doc):
         np.testing.assert_allclose(
             [pin.Center.x, pin.Center.y], [centre.x, centre.y], atol=1e-5
         )
-        if pin.ZMin > centre.z or pin.ZMax < 4 - 1e-5:
+        if pin.ZMin > 1e-5 or pin.ZMax < max(4, centre.z) - 1e-5:
             raise ValueError(f"{side} pin does not span the ball and crank web")
 
 
@@ -67,6 +100,7 @@ def mechanism(doc):
                     raise ValueError(f"{side} rod misses {datum} at {pose}")
     doc.Pose.YawAngle = doc.Pose.PitchAngle = doc.Pose.RollAngle = 0
     position(doc)
+    check_layout(doc)
 
 
 def neutral(doc):
@@ -191,6 +225,8 @@ def sweep(doc):
             compare(group, "Platform", pose)
         for side in ("Left", "Right"):
             compare(side + "Rod", side + "DriveWeb", pose)
+            compare(side + "Rod", "Drives", pose)
+            compare(side + "Drive", "Drives", pose)
     import Part
 
     # Conservative boxes around the four lifting eyes, washers and nuts.
@@ -206,7 +242,7 @@ def sweep(doc):
         compare("Eyes", "Platform", pose)
         compare("Eyes", "Drives", pose)
     for pair, (gap, pose) in sorted(minima.items(), key=lambda item: item[1][0]):
-        if gap < 15:
+        if gap < 15 or pair[0] == "Eyes":
             print(f"{pair} {gap:.2f} mm at {pose}")
 
 
