@@ -58,7 +58,9 @@ All three drives use the [48 V J3507 variant](mechanics.md#48-v-supply).
 The lower output carries the platform directly. The side housings sit
 between the saddles, 58 mm behind the yaw axis. The [outboard cranks](mechanics.md#outboard-cranks)
 and 60 mm pushrods bring the neck width to 116 mm including screw heads.
-The [camera guide](camera-and-wiring.md) gives the mount,
+The [mechanics and drive calculations](mechanics.md) compare the
+balance, bearing loads, belt option and control of the two pushrods
+with the ankles. The [camera guide](camera-and-wiring.md) gives the mount,
 field of view and connection to the onboard computer.
 
 ## Working geometry and local detail

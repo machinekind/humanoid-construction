@@ -1,17 +1,9 @@
 """Check the native head, selected moving clearances and the recessed yaw installation."""
 
-import sys
 from itertools import combinations, product
-from pathlib import Path
 
 import numpy as np
-
-CAD = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(CAD.parent / "tools"))
-from check_parts import App, freecad_module
-
-freecad_module("AssemblyApp")
-freecad_module("JointObject")
+from loads import CAD, App
 from neck import LIMITS, PIVOT, SHAFT
 from placement import V, frames, position
 
