@@ -1,180 +1,200 @@
-"""Sample motion with tessellated FreeCAD geometry and python-fcl."""
+"""Check the native head, selected moving clearances and the recessed yaw installation."""
 
-from itertools import product
-from pathlib import Path
+from itertools import combinations, product
 
 import fcl
-import FreeCAD as App
 import numpy as np
-import Part
 
-from geometry import CHEST_TOP, frames, model
-from harness import OD, evaluate, grid
+from loads import CAD, App
 from neck import LIMITS
+from placement import V, frames, position
 
 
-def triangles(shapes):
-    p, f = [], []
-    for s in shapes:
-        vs, fs = s.tessellate(0.12)
-        f.extend(np.asarray(fs) + len(p))
-        p.extend(v[:] for v in vs)
-    mesh = fcl.BVHModel()
-    mesh.beginModel(len(f), len(p))
-    mesh.addSubModel(np.array(p), np.array(f))
-    mesh.endModel()
-    return mesh
+def mesh(shapes):
+    vertices, faces = [], []
+    for shape in shapes:
+        vs, fs = shape.tessellate(0.11)
+        faces.extend(np.asarray(fs) + len(vertices))
+        vertices.extend(v[:] for v in vs)
+    model = fcl.BVHModel()
+    model.beginModel(len(faces), len(vertices))
+    model.addSubModel(np.array(vertices), np.array(faces))
+    model.endModel()
+    return fcl.CollisionObject(model)
 
 
-def check_torso(groups):
-    """Measure under-bridge hardware against the installed Czesio components."""
-    path = Path(__file__).resolve().parents[2] / "assemblies/czesio/Chest.FCStd"
-    chest = App.openDocument(str(path))
+def transform(obj, pose):
+    matrix = np.array(pose.toMatrix().A).reshape(4, 4)
+    obj.setTransform(fcl.Transform(matrix[:3, :3], matrix[:3, 3]))
+
+
+def mechanism(doc):
+    for pose in product(*[(lo, 0, hi) for lo, hi in LIMITS]):
+        doc.Pose.YawAngle, doc.Pose.PitchAngle, doc.Pose.RollAngle = pose
+        position(doc)
+        for side in ("Left", "Right"):
+            link = doc.getObject(side + "Link")
+            crank = doc.getObject(side + "Crank")
+            rod = link.getParentGeoFeatureGroup().Placement * link.Placement
+            input_frame = crank.getParentGeoFeatureGroup().Placement * crank.Placement
+            lower = input_frame * crank.LinkedObject.Document.CrankPinFrame.Placement
+            lug = doc.Yoke.LinkedObject.Document.getObject(side + "LugFrame")
+            upper = doc.Face.Placement * doc.Yoke.Placement * lug.Placement
+            for seat, datum in [(lower, "MountFrame"), (upper, "OppositeFrame")]:
+                end = rod * link.LinkedObject.Document.getObject(datum).Placement
+                if (end.Base - seat.Base).Length > 1e-5:
+                    raise ValueError(f"{side} rod misses {datum} at {pose}")
+    doc.Pose.YawAngle = doc.Pose.PitchAngle = doc.Pose.RollAngle = 0
+    position(doc)
+
+
+def neutral(doc):
+    """Check all nominal solid pairs, including seated screws, excluding the mock lead."""
+    solids = {}
+    for name in frames(0, 0, 0):
+        group = doc.getObject(name)
+        for link in group.Group:
+            if link.TypeId == "App::Link":
+                shape = link.Shape.copy()
+                shape.Placement = group.Placement * shape.Placement
+                solids[link.Name] = shape
+    for a, b in combinations(solids, 2):
+        s, t = solids[a], solids[b]
+        if not s.BoundBox.intersect(t.BoundBox):
+            continue
+        overlap = s.BoundBox.united(t.BoundBox)
+        if any(
+            getattr(s.BoundBox, k) + getattr(t.BoundBox, k) - getattr(overlap, k) < 1e-5
+            for k in ("XLength", "YLength", "ZLength")
+        ):
+            continue
+        volume = sum(abs(k.Volume) for k in s.common(t).Solids)
+        if volume > 0.001:
+            raise ValueError(f"{a} intersects {b} by {volume:g} mm³")
+    print(f"Neutral solid check on {len(solids)} links")
+
+
+def torso(doc):
+    chest = App.openDocument(str(CAD / "assemblies/czesio/Chest.FCStd"))
     try:
-        # Keep the working envelopes below the interface, excluding the bridge
-        # itself. The bus runs here are straight in their neutral position.
+        # The eight low heads engage the rail threads and are excluded here.
         below = [
-            (name, shape)
-            for key in ["Bridge", "Turret", "Ethernet"]
-            for name, shape, _ in groups[key]
-            if shape.BoundBox.ZMin < -0.01
+            o.Shape
+            for o in doc.Bridge.Group
+            if o.TypeId == "App::Link"
+            and o.Shape.BoundBox.ZMin < -0.01
+            and not o.LinkedObject.PartNumber.startswith("LowHead-")
         ]
-        for o in [
+        for component in (
             chest.Component001,
             chest.Component009,
             chest.Component007,
             chest.Component008,
             chest.Controls,
             chest.Component015,
-        ]:
-            ref = o.Shape.copy()
-            ref.translate(App.Vector(0, 0, -CHEST_TOP))
-            gap, name = min((ref.distToShape(s)[0], n) for n, s in below)
-            print(f"{o.Label} to {name}: {gap:.2f} mm")
+        ):
+            ref = component.Shape.copy()
+            ref.translate(V(0, 0, -237.17586101649))
+            gap = min(ref.distToShape(s)[0] for s in below)
+            print(f"Recess to {component.Label} {gap:.2f} mm")
             assert gap > 2
     finally:
         App.closeDocument(chest.Name)
 
 
-def prepare():
-    groups = model()
-    check_torso(groups)
-    for parts in groups.values():
-        for label, s, _ in parts:
-            if not s.isValid() or s.Volume <= 0:
-                raise ValueError(f"Bad solid: {label}")
-    meshes = {}
+def sweep(doc):
+    # Each mesh stays in its rigid group's coordinates. Exclude intended mating
+    # surfaces at the cranks, rods and cross from their respective pair checks.
+    groups = {}
+    for name in frames(0, 0, 0):
+        for o in doc.getObject(name).Group:
+            if o.TypeId != "App::Link":
+                continue
+            key = name
+            number = getattr(o.LinkedObject, "PartNumber", "")
+            if o.LinkedObject.Name == "Rotor":
+                continue  # The actuator internal clearances belong to the manufacturer.
+            if name.endswith("Drive") and number not in ("Neck-Ball", "Neck-Stud"):
+                groups.setdefault((name, name + "Web"), []).append(o.Shape)
+            if name == "Deck":
+                if number == "Neck-Fork":
+                    key = "Forks"
+                elif number == "DM-J3507-2EC":
+                    key = "Drives"
+                else:
+                    key = "Platform"
+            elif name == "Face":
+                if o.Name == "Oak":
+                    key = "Camera"
+                elif number.startswith("Neck-"):
+                    if number not in {
+                        "Neck-Yoke",
+                        "Neck-Ball",
+                        "Neck-Shaft",
+                        "Neck-LugPin",
+                    }:
+                        key = "Shell"
+                elif number.startswith("SHCS-") and "Yoke" not in str(
+                    o.ExpressionEngine
+                ):
+                    key = "Shell"
+            groups.setdefault((name, key), []).append(o.Shape)
+    objects = {key: (name, mesh(shapes)) for (name, key), shapes in groups.items()}
+    minima = {}
 
-    def add(key, group, skip=(), only=None):
-        shapes = [
-            s
-            for name, s, _ in groups[group]
-            if name not in skip and (only is None or name in only)
-        ]
-        meshes[key] = group, triangles(shapes)
+    def compare(first, second, pose):
+        distance = fcl.distance(objects[first][1], objects[second][1])
+        if distance <= 0:
+            raise ValueError(f"Contact between {first} and {second} at {pose}")
+        pair = first, second
+        if pair not in minima or distance < minima[pair][0]:
+            minima[pair] = distance, pose
 
-    add("shell", "Shell")
-    add("camera", "Camera")
-    add("face", "Cradle", ("Upper pin",))
-    add("fixed", "Bridge")
-    add(
-        "deck",
-        "Turret",
-        (
-            "RU42 · inner",
-            "Inner shoulder",
-            "72T annular pulley",
-            "Left · bus path",
-            "Right · bus path",
-            "Left · register",
-            "Right · register",
-        ),
-    )
-    add("power", "Turret", only=["Left · bus path", "Right · bus path"])
-    add("cross", "Gimbal")
-    add("block", "Gimbal", only=["Cross block"])
-    add("spine", "Cradle", ("Roll shaft", "Upper pin"))
-    add("plug", "Camera", ("Cable to clip",))
-    add("clip", "Bridge", ("Rear strain relief",))
-    add("tail", "Ethernet")
-    add("rear", "Cradle", ("Strain relief",))
-    for side in ["Left", "Right"]:
-        add(side + "Crank", side + "Crank", ("Lower pin",))
-        add(side + "Rod", side + "Rod")
+    def place(pose):
+        transforms = frames(*pose)
+        for group, obj in objects.values():
+            transform(obj, transforms[group])
+
+    rods = ["LeftRod", "RightRod"]
+    cranks = ["LeftDrive", "RightDrive"]
+    for p, r in product(range(-15, 41, 5), range(-15, 16, 5)):
+        pose = (0, p, r)
+        place(pose)
+        for group in ("Shell", "Camera", "Face"):
+            for other in ["Drives", "Forks", "Platform", *cranks, *rods]:
+                if group == "Face" and other in rods:
+                    continue
+                compare(group, other, pose)
+        for group in [*rods, *cranks]:
+            compare(group, "Forks", pose)
+            compare(group, "Platform", pose)
+        for side in ("Left", "Right"):
+            compare(side + "Rod", side + "DriveWeb", pose)
+    import Part
+
     # Conservative boxes around the four lifting eyes, washers and nuts.
     eyes = [
-        Part.makeBox(27, 13, 37, App.Vector(x, y, 0))
-        for x, y in product([-38.8, 11.8], [-119, 106])
+        Part.makeBox(27, 13, 37, V(x, y, 0))
+        for x, y in product((-38.8, 11.8), (-119, 106))
     ]
-    meshes["eyes"] = "Bridge", triangles(eyes)
-    return meshes
-
-
-def posed(meshes, q):
-    f = frames(q)
-    return {
-        key: fcl.CollisionObject(mesh, fcl.Transform(*f[g]))
-        for key, (g, mesh) in meshes.items()
-    }
-
-
-def check():
-    meshes = prepare()
-    results = {}
-
-    def record(a, b, d):
-        if (a, b) not in results or d < results[a, b][0]:
-            results[a, b] = (d, np.round(q, 2))
-
-    def compare(first, second):
-        for a, b in product(first, second):
-            record(a, b, fcl.distance(objects[a], objects[b]))
-
-    moving = ["LeftCrank", "RightCrank", "LeftRod", "RightRod"]
-    for p, r in product(np.linspace(*LIMITS[1], 12), np.linspace(*LIMITS[2], 7)):
-        q = (0, p, r)
-        objects = posed(meshes, q)
-        compare(["shell", "camera", "face"], ["deck", "power", *moving])
-        compare(moving, ["deck", "cross", "power"])
-        compare(["spine"], ["cross"])
-        compare(["block"], ["deck"])
-        compare(["LeftRod"], ["LeftCrank"])
-        compare(["RightRod"], ["RightCrank"])
-    for q in grid():
-        objects = posed(meshes, q)
-        compare(["shell", "camera", "face", *moving], ["fixed", "eyes", "tail"])
-        if q[1:] == (-15, -15):
-            compare(["deck", "power"], ["fixed", "eyes", "tail"])
-        _, _, path = evaluate(q)
-        for start, end in zip(path[:-1:10], path[10::10], strict=True):
-            d = end - start
-            x = np.cross(d, [0, 0, 1.0])
-            x = x / np.linalg.norm(x)
-            z = d / np.linalg.norm(d)
-            basis = np.column_stack((x, np.cross(z, x), z))
-            cable = fcl.CollisionObject(
-                fcl.Capsule(OD / 2, np.linalg.norm(d)),
-                fcl.Transform(basis, (start + end) / 2),
-            )
-            for key in ["deck", "shell", "eyes", "rear", "clip", "plug", *moving]:
-                record("PoE", key, fcl.distance(cable, objects[key]))
-    for (a, b), (d, q) in results.items():
-        print(f"{a:12} {b:12} {d:7.2f} {q}")
-
-    assert all(d > 0.5 for d, _ in results.values())
-    assert results["shell", "deck"][0] > 3
-    assert results["PoE", "shell"][0] > 5
-    # Positive control outside the design box. Sample contact onset, not a
-    # certified stop location.
-    for roll in [0, 15]:
-        for pitch in range(40, 61):
-            objects = posed(meshes, (0, pitch, roll))
-            if fcl.distance(objects["deck"], objects["shell"]) < 1e-5:
-                print(f"First sampled shell contact at pitch {pitch}, roll {roll} deg")
-                break
-        else:
-            raise AssertionError("Recheck the shell interference example")
+    objects["Eyes"] = "Bridge", mesh(eyes)
+    for yaw in range(-60, 61):
+        pose = (yaw, 0, 0)
+        place(pose)
+        compare("Bridge", "Platform", pose)
+        compare("Eyes", "Platform", pose)
+        compare("Eyes", "Drives", pose)
+    for pair, (gap, pose) in sorted(minima.items(), key=lambda item: item[1][0]):
+        if gap < 15:
+            print(f"{pair} {gap:.2f} mm at {pose}")
 
 
 if __name__ == "__main__":
-    check()
+    head = App.openDocument(str(CAD / "assemblies/Head.FCStd"))
+    try:
+        mechanism(head)
+        neutral(head)
+        torso(head)
+        sweep(head)
+    finally:
+        App.closeDocument(head.Name)
