@@ -203,8 +203,10 @@ with USB and Ethernet towards the left shoulder and USB-C towards the back.
 The [Raspberry Pi drawing](https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008347-DS-1-raspberry-pi-5-mechanical-drawing.pdf)
 is a reference. Check the plug bodies, actual cooler, thread inserts,
 air intake, storage access and the switched supply before making the tray.
-The generic cooler envelope leaves 12.68 mm to the nominal battery.
-Disconnect plugs before lifting the tray. Trial-fit the battery strap and
+The Pi mounting plane is at (21, 12, −60) mm. The cooler envelope leaves
+7.68 mm to the battery and the board clears the shoulder by 2.14 mm.
+Remove the head and disconnect plugs. Once the four screws are out, slide
+the tray 6 mm to the right (−Y) before lifting. Trial-fit the strap and
 confirm access to the emergency stop with the cover installed.
 
 ## Head bearings and rod ends
