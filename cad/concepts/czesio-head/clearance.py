@@ -1,8 +1,10 @@
 """Check the native head, selected moving clearances and the recessed yaw installation."""
 
 import sys
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
+
+import numpy as np
 
 CAD = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(CAD.parent / "tools"))
@@ -10,7 +12,84 @@ from check_parts import App, freecad_module
 
 freecad_module("AssemblyApp")
 freecad_module("JointObject")
-from placement import V, frames
+from neck import LIMITS, PIVOT, SHAFT
+from placement import V, frames, position
+
+
+def check_layout(doc):
+    """Measure the neutral neck including screw heads, in the yaw frame."""
+    for drive in (doc.YawCase, doc.LeftCase, doc.RightCase):
+        body = drive.LinkedObject
+        if (
+            body.RatedVoltage != "48 V"
+            or drive.OrderCode != f"{body.PartNumber} (48 V)"
+        ):
+            raise ValueError(f"{drive.Name} has a different supply or order code")
+    for i, side in enumerate(("Left", "Right")):
+        case = doc.getObject(side + "Case")
+        flange = doc.getObject(side + "Flange")
+        output = doc.getObject(side + "Drive").Placement * flange.Placement
+        housing = doc.Deck.Placement * case.Placement
+        for mount in (housing, output):
+            np.testing.assert_allclose(mount.Base[:], SHAFT[i] + PIVOT, atol=1e-5)
+            if mount.Rotation.multVec(V(0, 0, 1)).y * (1 - 2 * i) < 0.99999:
+                raise ValueError(f"{side} drive must face outwards")
+    bounds = [
+        group.Shape.optimalBoundingBox(False)
+        for group in (
+            doc.Deck,
+            doc.LeftDrive,
+            doc.RightDrive,
+            doc.LeftRod,
+            doc.RightRod,
+        )
+    ]
+    width = max(b.YMax for b in bounds) - min(b.YMin for b in bounds)
+    gap = doc.LeftCase.Shape.BoundBox.YMin - doc.RightCase.Shape.BoundBox.YMax
+    print(f"Neck width {width:.2f} mm, rear cover gap {gap:.2f} mm")
+
+
+def check_pins(doc):
+    """The lower pin must pass through the full web outboard of each ball."""
+    for side in ("Left", "Right"):
+        crank = doc.getObject(side + "Crank")
+        (stud,) = (
+            link
+            for link in doc.getObject(side + "Drive").Group
+            if link.TypeId == "App::Link"
+            and getattr(link.LinkedObject, "PartNumber", "") == "Neck-Stud"
+        )
+        shape = stud.Shape.copy()
+        shape.Placement = crank.Placement.inverse() * shape.Placement
+        pin = shape.optimalBoundingBox(False)
+        centre = crank.LinkedObject.Document.CrankPinFrame.Placement.Base
+        np.testing.assert_allclose(
+            [pin.Center.x, pin.Center.y], [centre.x, centre.y], atol=1e-5
+        )
+        if pin.ZMin > 1e-5 or pin.ZMax < max(4, centre.z) - 1e-5:
+            raise ValueError(f"{side} pin does not span the ball and crank web")
+
+
+def mechanism(doc):
+    check_pins(doc)
+    for pose in product(*[(lo, 0, hi) for lo, hi in LIMITS]):
+        doc.Pose.YawAngle, doc.Pose.PitchAngle, doc.Pose.RollAngle = pose
+        position(doc)
+        for side in ("Left", "Right"):
+            link = doc.getObject(side + "Link")
+            crank = doc.getObject(side + "Crank")
+            rod = link.getParentGeoFeatureGroup().Placement * link.Placement
+            input_frame = crank.getParentGeoFeatureGroup().Placement * crank.Placement
+            lower = input_frame * crank.LinkedObject.Document.CrankPinFrame.Placement
+            lug = doc.Yoke.LinkedObject.Document.getObject(side + "LugFrame")
+            upper = doc.Face.Placement * doc.Yoke.Placement * lug.Placement
+            for seat, datum in [(lower, "MountFrame"), (upper, "OppositeFrame")]:
+                end = rod * link.LinkedObject.Document.getObject(datum).Placement
+                if (end.Base - seat.Base).Length > 1e-5:
+                    raise ValueError(f"{side} rod misses {datum} at {pose}")
+    doc.Pose.YawAngle = doc.Pose.PitchAngle = doc.Pose.RollAngle = 0
+    position(doc)
+    check_layout(doc)
 
 
 def neutral(doc):
@@ -82,6 +161,7 @@ def torso(doc):
 if __name__ == "__main__":
     head = App.openDocument(str(CAD / "assemblies/Head.FCStd"))
     try:
+        mechanism(head)
         neutral(head)
         torso(head)
     finally:
