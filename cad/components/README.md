@@ -238,7 +238,8 @@ is a 6 × 12 × 4 shielded radial bearing.
 
 Each [igus KBRM-03 or KBLM-03](https://igus.partcommunity.com/3d-cad-models/FileService/CatalogFile/igus/igubal_gelenklager/gelenkkopf/kbrm_kblm_english.pdf?doctype=pdf&rev=1764658710018)
 is supplied with its spherical insert. The separate igubal-Ball body is
-the moving insert of that purchase. Order two right-hand lower and two
-left-hand upper female ends. The 3 mm pin, socket sweep and 13 mm head
-are mounting envelopes. Check the actual swivel travel with the installed
-washer and screw. Match the upper M3 jam nut to the left-hand thread.
+the moving insert of that purchase. R3 uses four right-hand KBRM-03 ends
+and four right-hand locknuts on two fully threaded M3×30 studs. The
+3 mm pin, socket sweep and 13 mm head are mounting envelopes. Check
+actual swivel travel with both upper spacers and the retaining screw.
+The left-hand KBLM-03 and its nut belong to R2.
