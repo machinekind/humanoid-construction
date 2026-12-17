@@ -391,8 +391,12 @@ if __name__ == "__main__":
             sensitivity(parts)
         if args.solids:
             args.solids.mkdir(parents=True, exist_ok=True)
-            for name in ("Fork", "Saddle"):
-                part = head.getObject("Left" + name).LinkedObject
+            for name, link in (
+                ("Fork", head.LeftFork),
+                ("Saddle", head.LeftSaddle),
+                ("Bridge", head.BridgePlate),
+            ):
+                part = link.LinkedObject
                 part.Shape.exportBrep(str(args.solids / f"Neck-{name}.brep"))
         if args.mjcf:
             args.mjcf.write_text(articulated(parts), encoding="utf-8")
