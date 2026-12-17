@@ -1,0 +1,4 @@
+# The self-contained scene embeds local supplier meshes.
+/*.blend
+/*.blend[0-9]*
+/frames/

@@ -1,5 +1,6 @@
 """Sample the three camera moves and the FreeCAD linkage in millimetres."""
 
+import itertools
 import json
 import math
 import sys
@@ -9,7 +10,6 @@ import numpy as np
 
 HEAD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HEAD))
-import itertools
 
 from loads import CAD, App
 from neck import LIMITS, ROD, solve
@@ -34,7 +34,7 @@ SHOTS = [
             (184, (12, 0, 0)),
         ],
         (-34, 5, 2700, -6, 647, 63),
-        (12, 2, 383, 5, 1172, 80),
+        (12, 2, 394, 5, 1176, 80),
     ),
     (
         "02-Motion",
@@ -61,8 +61,8 @@ SHOTS = [
             (63, (0, 40, 0)),
             (90, NEUTRAL),
         ],
-        (-57, 4, 465, 0, 1159, 87),
-        (-76, 4, 464, 0, 1159, 87),
+        (-57, 4, 491, 0, 1169, 87),
+        (-76, 4, 497, 0, 1169, 87),
     ),
     (
         "02-Motion",
@@ -83,8 +83,8 @@ SHOTS = [
         "Combined",
         84,
         [(0, NEUTRAL), (25, (25, 16, 10)), (57, (-24, -6, -9)), (79, NEUTRAL)],
-        (-12, 10, 509, 0, 1155, 72),
-        (-34, 5, 480, 0, 1155, 72),
+        (-12, 10, 515, 0, 1162, 72),
+        (-34, 5, 490, 0, 1162, 72),
     ),
     (
         "03-Mechanism",
@@ -107,8 +107,8 @@ SHOTS = [
         "Differential cranks",
         96,
         [(0, NEUTRAL), (24, (0, 0, -15)), (62, (0, 0, 15)), (85, NEUTRAL)],
-        (180, 5, 248, -46, 1146, 93),
-        (180, 6, 265, -46, 1146, 93),
+        (180, 5, 317, -46, 1150, 93),
+        (180, 5, 317, -46, 1150, 93),
     ),
 ]
 
