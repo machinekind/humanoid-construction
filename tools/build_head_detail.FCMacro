@@ -23,7 +23,7 @@ def build(path):
     camera = App.openDocument(str(SUPPLIER / "OAK-4-D-Wide-detail.FCStd"), True)
     motor = App.openDocument(str(SUPPLIER / "DM-J3507-2EC-detail.FCStd"), True)
     replacements = {
-        ("OAK-4-D-Wide", "Body"): camera.Enclosure,
+        ("OAK-4-D-Wide", "Body"): camera.Body,
         ("DM-J3507-2EC", "Body"): motor.CaseSolids,
         ("DM-J3507-2EC", "Rotor"): motor.FlangeSolids,
     }
