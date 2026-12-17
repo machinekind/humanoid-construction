@@ -206,3 +206,19 @@ air intake, storage access and the switched supply before making the tray.
 The generic cooler envelope leaves 12.68 mm to the nominal battery.
 Disconnect plugs before lifting the tray. Trial-fit the battery strap and
 confirm access to the emergency stop with the cover installed.
+
+## Head bearings and rod ends
+
+For the neck prototype, use the [THK RAU6008](https://tech.thk.com/en/products/pdfs/en_a18_032.pdf)
+60 × 76 × 8 ring. The stationary pilot locates the inner ring and the
+rotating cup carries the outer ring. The solid model represents the shared
+installation space of both rings. Use the vendor data for preload and fits.
+The [NMB L-1260ZZ](https://product.minebeamitsumi.com/en/product/category/bearing/miniature_small/parts/L1260ZZ.html)
+is a 6 × 12 × 4 shielded radial bearing.
+
+Each [igus KBRM-03 or KBLM-03](https://igus.partcommunity.com/3d-cad-models/FileService/CatalogFile/igus/igubal_gelenklager/gelenkkopf/kbrm_kblm_english.pdf?doctype=pdf&rev=1764658710018)
+is supplied with its spherical insert. The separate igubal-Ball body is
+the moving insert of that purchase. Order two right-hand lower and two
+left-hand upper female ends. The 3 mm pin, socket sweep and 13 mm head
+are mounting envelopes. Check the actual swivel travel with the installed
+washer and screw. Match the upper M3 jam nut to the left-hand thread.
