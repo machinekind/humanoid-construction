@@ -40,8 +40,9 @@ the frame. The casters, pump handle and raised boom extend beyond it.
 The [editable decal sheet](Meec-013933.svg) uses `photo_2026-12-16_18-01-54.jpg`,
 `photo_2026-12-16_18-01-56.jpg` and `photo_2026-12-16_18-01-58.jpg` as visual
 references. The Blender scene and glTF model embed PNG exports of the
-`Rating-plate`, `Cylinder-label` and `Cylinder-warning` groups. The simplified
-warnings are for the visualization only.
+`Rating-plate`, `Cylinder-label` and `Cylinder-warning` groups. The 146 × 60 mm
+plate size and wrap positions are estimates. Fine strokes stand in for the
+paragraphs of small print. The simplified warnings are for the visualization only.
 
 The suspension follows `video_2026-12-16_18-02-00.mp4`. The section sizes,
 pivot positions, cord lengths, knots and fittings are visual estimates.
