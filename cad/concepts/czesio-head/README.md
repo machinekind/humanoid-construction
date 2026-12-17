@@ -99,25 +99,30 @@ The separate PoE injector and its fasteners still need a measured envelope.
 
 ## Working geometry and local detail
 
-| Working assembly in profile | Manufacturer's enclosure and three drives |
+| Head in profile | Manufacturer's enclosure and three drives |
 | --- | --- |
-| ![Crown, temple and chin in profile](views/Profile.png) | ![Local supplier solids with the opaque window](views/Supplier.png) |
+| ![Crown, temple and chin in profile](views/Profile.png) | ![Local supplier solids with the tinted front glass](views/Supplier.png) |
 
 The individual parts use the library's grey **Flat Lines** view. In the
 assemblies, the PA12 shell and tray take their face colour from Czesio's
 front plate (`RB000171_01`). The anodised neck parts match the shoulder
 brackets (`RB000160_02`). The renders show a matte finish on the PA12.
 
+| OAK 4 D Wide front glass | Rear heat sink and connectors |
+| --- | --- |
+| ![Three lens openings and RGB light in the silver frame](views/Camera.png) | ![Cooling fins, M12, M8 and USB-C connectors](views/Camera-Rear.png) |
+
 The portable assembly uses the shared [camera](../../components/electronics/OAK-4-D-Wide.FCStd)
 and [actuator](../../components/actuators/DM-J3507-2EC.FCStd) at their mounting
-datums. The coloured illustrations use representative lenses and finishes.
+datums. The renders use the Luxonis enclosure. The [camera finishes](../../components/README.md#oak-4-d-wide)
+follow the product photographs. The lenses and cyan RGB light are illustrative.
 For the original geometry, [import both supplier models](../../components/README.md#local-supplier-models)
 and run [build_head_detail.FCMacro](../../../tools/build_head_detail.FCMacro).
-Open `cad/supplier/Head-detail.FCStd`. This local assembly links the
-45-solid Luxonis enclosure and three Damiao housings and output flanges.
-The common enclosure has an opaque front window in FreeCAD. It defines
-the mounting geometry only. Keep the local files together and move any
-edited detail copy aside before regenerating it.
+Open `cad/supplier/Head-detail.FCStd`. This local assembly links the 43
+installed Luxonis solids and three Damiao housings and output flanges.
+The alternate glass and adhesive stay outside the installed camera body.
+Keep the local files together and move any edited detail copy aside before
+regenerating it.
 
 ## Fit checks
 
