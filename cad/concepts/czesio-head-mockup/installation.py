@@ -8,6 +8,8 @@ from mockup import (
     CORNERS,
     CROWN,
     EYE,
+    M2_POCKET,
+    M3_POCKET,
     NECK,
     PCB,
     SEAT,
@@ -76,8 +78,8 @@ def hexagon(width, length):
     return Part.Face(wire(corners)).extrude(Z * length)
 
 
-def joint(d, length, grip, seat, axis, washer=0):
-    """Metric socket head, optional washer and through nut. Axis points to head."""
+def joint(d, length, stack, seat, axis, rotate_nut=False):
+    """Seat is on the part. Stack excludes the washer and includes the nut pocket."""
     head, key, across, height = {
         2: (3.8, 1.5, 4, 1.6),
         3: (5.5, 2.5, 5.5, 2.4),
@@ -88,32 +90,35 @@ def joint(d, length, grip, seat, axis, washer=0):
     )
     socket = hexagon(key, d)
     socket.translate(Z * (d * 0.5))
-    stack = [screw.cut(socket)]
-    if washer:
-        ring = cylinder(4.5 if d == 2 else 9, (0, 0, -washer), Z, washer)
-        stack.append(ring.cut(cylinder(d + 0.2, (0, 0, -washer), Z, washer)))
-    if grip:
+    outer, bore, washer = {2: (4.5, 2.2, 0.5), 3: (7, 3.2, 0.5), 4: (9, 4.3, 0.8)}[d]
+    ring = cylinder(outer, (0, 0, -washer), Z, washer)
+    parts = [screw.cut(socket), ring.cut(cylinder(bore, (0, 0, -washer), Z, washer))]
+    if stack:
+        grip = stack + washer - (M2_POCKET if d == 2 else M3_POCKET)[1]
+        assert length - grip - height >= {2: 0.8, 3: 1.0}[d]
         nut = hexagon(across, height).cut(cylinder(d + 0.2, (0, 0, 0), Z, height))
+        if rotate_nut:
+            nut.rotate(V(), Z, 30)
         nut.translate(-Z * (grip + height))
-        stack.append(nut)
-    group = Part.makeCompound(stack)
-    group.Placement = App.Placement(V(*seat), App.Rotation(Z, axis))
+        parts.append(nut)
+    group = Part.makeCompound(parts)
+    group.Placement = App.Placement(V(*seat) + axis * washer, App.Rotation(Z, axis))
     return group
 
 
 def fasteners():
     return {
-        "RailFixings": [joint(4, 12, 0, (x, y, 6.8), Z, 0.8) for x, y in CHEST],
-        "CarrierFixings": [joint(3, 16, 12, (38, y, z), X) for y, z in NECK],
-        "BoardFixings": [
-            joint(2, 25, PCB + 0.5 - 32, (PCB + 0.5, y, z), X, 0.5) for y, z in CORNERS
-        ],
+        "RailFixings": [joint(4, 12, 0, (x, y, 6), Z) for x, y in CHEST],
+        "CarrierFixings": [joint(3, 14, 12, (38, y, z), X) for y, z in NECK],
+        "BoardFixings": [joint(2, 25, PCB - 32, (PCB, y, z), X) for y, z in CORNERS],
         "VisorFixings": [joint(3, 35, 32, (64, y, z), X) for y, z in VISOR],
         "CheekFixings": [
-            joint(3, 16, 12, (x, 81 * s, z), Y * s) for s in SIDES for x, z in CHEEK
+            joint(3, 14, 12, (x, 81 * s, z), Y * s) for s in SIDES for x, z in CHEEK
         ],
         "CrownFixings": [
-            joint(3, 16, 12, (x, 81 * s, z), Y * s) for s in SIDES for x, z in CROWN
+            joint(3, 14, 12, (x, 81 * s, z), Y * s, rotate_nut=True)
+            for s in SIDES
+            for x, z in CROWN
         ],
     }
 

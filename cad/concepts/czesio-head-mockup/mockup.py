@@ -1,6 +1,7 @@
 """Fixed Czesio head in the R3 chest frame. Millimetres, X forward, Y left, Z up."""
 
 from itertools import product
+from math import sqrt
 
 import FreeCAD as App
 import Part
@@ -22,6 +23,10 @@ USB_Z = EYE - 2.945
 M2 = 2.5
 M3 = 3.6
 M4 = 4.6
+# Across flats and depth. The DIN 934 nuts are loaded from the open face.
+M2_POCKET = (4.3, 1.4)
+M3_POCKET = (5.9, 2.2)
+LUG_OUTSIDE = 76.6
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -55,6 +60,45 @@ def rounded(solid, radius, axis):
     return solid.makeFillet(radius, edges)
 
 
+def socket(point, axis, up, profile, length):
+    """Local section through a nut seat. Axis points from the nut to the head."""
+    side = axis.cross(up)
+    loop = wire([tuple(point + side * u + up * v) for u, v in profile])
+    return Part.Face(loop).extrude(axis * length)
+
+
+def nut_profile(width, horizontal):
+    a = width / 2
+    h = a / sqrt(3)
+    # For sideways nuts replace the two 30° upper facets with a 45° roof.
+    top = [(0.8, h + a - 0.8), (-0.8, h + a - 0.8)] if horizontal else [(0, 2 * h)]
+    return [(0, -2 * h), (a, -h), (a, h), *top, (-a, h), (-a, -h)]
+
+
+def cross_hole(mouth, axis, up):
+    """M3 through a side wall, with the point of the bore facing print-up."""
+    width, depth = M3_POCKET
+    start = mouth - axis
+    seat = socket(start, axis, up, nut_profile(width, True), 1 + depth)
+    r = M3 / (2 * sqrt(2))
+    roof = [(-r, r), (r, r), (0.4, 2 * r - 0.4), (-0.4, 2 * r - 0.4)]
+    return seat.fuse(cylinder(M3, tuple(start), axis, 11)).fuse(
+        socket(start, axis, up, roof, 11)
+    )
+
+
+def rear_pocket(y, z, diameter, pocket):
+    """Bridge a bed-facing hexagon in two 0.20 mm steps, keeping the bore open."""
+    width, depth = pocket
+    shape = socket(V(31, y, z), X, Z, nut_profile(width, False), 1 + depth)
+    stop = 32 + depth
+    r = diameter / 2
+    slot = box(31, stop + 0.2, y - r, y + r, z - width, z + width)
+    bridge = shape.translated(X * 0.2).common(slot)
+    square = box(31, stop + 0.4, y - r, y + r, z - r, z + r)
+    return shape.fuse(bridge).fuse(square)
+
+
 def pedestal():
     # Keep the ends inside the tray tabs at |Y| = 25.5. The front web flares
     # only above the shoulder screws so all four can be driven from above.
@@ -79,7 +123,7 @@ def pedestal():
         section(symmetric([(12, 22), (14, 24), (14, 71), (0.8, 84.2)]), X, 25, 33)
     )
     for y, z in NECK:
-        front = front.cut(cylinder(M3, (25, y, z), X, 8))
+        front = front.cut(cross_hole(V(26, y, z), X, Z))
     rear = section(symmetric([(24, 6), (24, 49), (18, 55)]), X, -26, -21)
     rear = rear.cut(section(symmetric([(12, 17), (12, 32), (0.8, 43.2)]), X, -27, -20))
     neck = foot.fuse(front).fuse(rear)
@@ -107,7 +151,7 @@ def pedestal():
             (19, 58),
             (14, 63),
             (12.4, 63),
-            (-16, 35),
+            (-16, 34.6),
             (-16, 21),
         ]
         neck = neck.fuse(web.cut(section(window, Y, y - 1, y + 6)))
@@ -147,6 +191,7 @@ def carrier():
     for y, z in CORNERS:
         frame = frame.fuse(camera_post(y, z))
         frame = frame.cut(cylinder(M2, (31, y, z), X, 23))
+        frame = frame.cut(rear_pocket(y, z, M2, M2_POCKET))
     # Each facet recedes towards the front, so the back can sit on the bed.
     profiles = [
         (38, [(23, 93), (37, 97), (59, 117), (65, 123), (65, 127)]),
@@ -162,9 +207,10 @@ def carrier():
         frame = frame.cut(rounded(slit, 1.65, X))
     for y, z in NECK:
         frame = frame.cut(cylinder(M3, (31, y, z), X, 27))
-        frame = frame.cut(cylinder(8, (38, y, z), X, 20))
+        frame = frame.cut(cylinder(8.4, (38, y, z), X, 20))
     for y, z in VISOR:
         frame = frame.cut(cylinder(M3, (31, y, z), X, 8))
+        frame = frame.cut(rear_pocket(y, z, M3, M3_POCKET))
     for side in SIDES:
         for x, z in CHEEK:
             lug = box(
@@ -173,10 +219,10 @@ def carrier():
                 min(69 * side, 77 * side),
                 max(69 * side, 77 * side),
                 z - 6,
-                z + 5,
+                min(z + 6, 179),
             )
             frame = frame.fuse(lug)
-            frame = frame.cut(cylinder(M3, (x, 68 * side, z), Y * side, 10))
+            frame = frame.cut(cross_hole(V(x, 69 * side, z), Y * side, X))
     return frame.removeSplitter()
 
 
@@ -209,8 +255,8 @@ def cheek(side):
         (44, 127),
         (54, 141),
         (54, 176),
-        (44, 185),
-        (-55, 185),
+        (44, 184.4),
+        (-55, 184.4),
         (-70, 174),
     ]
     # Leave a full web between the window and the first tilted vent.
@@ -223,7 +269,11 @@ def cheek(side):
         slot.rotate(V(x, 0, 156), Y, -17)
         panel = panel.cut(slot)
     for x, z in CHEEK + CROWN:
-        panel = panel.cut(cylinder(M3, (x, 76, z), Y, 6))
+        hole = cylinder(M3, (x, 76, z), Y, 6)
+        if (x, z) == CROWN[0]:
+            # Float the rear screw along the 88 mm span to absorb shrinkage.
+            hole = rounded(box(x - 2.3, x + 2.3, 76, 82, z - 1.8, z + 1.8), 1.79, Y)
+        panel = panel.cut(hole)
     if side < 0:
         panel = panel.fuse(rounded(box(9, 24, 67.5, 77, 143, 169), 3, Y))
         for z in (USB_Z - 5.5, USB_Z + 5.5):
@@ -265,16 +315,17 @@ def crown():
             cap = cap.cut(rounded(vent, 1.75, Z))
         for x, z in CROWN:
             profile = [
-                (69, 173),
-                (77, 173),
-                (77, 185),
+                (69, 172),
+                (LUG_OUTSIDE - 1.6, 172),
+                (LUG_OUTSIDE, 174),
+                (LUG_OUTSIDE, 185),
                 (80, 185),
                 (80, 192),
                 (74, 199),
                 (69, 194),
             ]
             lug = section([(side * y, h) for y, h in profile], X, x - 7, x + 7)
-            cap = cap.fuse(lug).cut(cylinder(M3, (x, side * 68, z), side * Y, 12))
+            cap = cap.fuse(lug).cut(cross_hole(V(x, 69 * side, z), side * Y, -Z))
     return cap.removeSplitter()
 
 
