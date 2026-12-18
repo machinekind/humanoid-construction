@@ -7,7 +7,7 @@ Only software checks have been performed.
 ## Printability
 
 PrusaSlicer 2.9.6 sliced the two 3MF layouts, all six individual STLs and
-the optional gauge with the [specified PETG settings](README.md#print).
+the optional gauge with the [specified PETG settings](README.md#prusaslicer).
 The profiles used a 0.20 mm first layer, 0.20 mm subsequent layers, Arachne,
 0.20 mm elephant foot compensation and no brim, raft or supports. There
 were no support extrusions in the output.
@@ -42,6 +42,28 @@ bolts carry the clamp load. Do not pry against a post or thread the plastic.
 [verify.py](verify.py) also checks the manifold print meshes, plate spacing,
 screw lengths, washer and nut seating, nut rotation stops, driver approach,
 board and optical clearance, USB path and installation on the chest.
+
+### Bambu Lab A1
+
+Bambu Studio 2.9.2.65 reopened the [A1 project](print/Czesio-A1.3mf)
+with its [saved PETG settings](README.md#bambu-lab-a1). The six parts and
+the gauge match their STL meshes after translation. The bounding rectangles
+leave gaps of at least 9 mm on Mount and 8.3 mm on Shell. Each part clears
+the bed edges by at least 12 mm and avoids the rear right detection zone.
+
+The profile keeps 0.075 mm elephant foot compensation and zero XY contour
+and hole compensation. **Detect floating vertical shells** is off because
+the slicer reported clipping errors on Mount with that option enabled.
+Overhang speed control remains active. All three jobs sliced without
+support paths. The time estimates assume time-lapse is off.
+
+Repeating the exterior span check on the A1 toolpaths, including arcs,
+gave 4.49 mm on Mount (635 layers), 1.90 mm on Shell (185 layers) and
+4.49 mm on the gauge (80 layers). The gauge reproduces the longest
+M3 pocket bridge on layer 12. Two wall tracks cross the 0.75 mm land
+beside the lower USB-side M2 bore on each of the nine layers of the flat.
+Check the printed gauge for sag and binding before using the same spool
+and profile for the carrier.
 
 ## Static screening
 

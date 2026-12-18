@@ -1,7 +1,8 @@
 # Czesio · fixed USB camera head
 
 Print [the mount](print/01-Mount.3mf) and [the shell](print/02-Shell.3mf)
-for the **bare Luxonis OAK-D-IoT-75**. Open [Fixed-Head.FCStd](Fixed-Head.FCStd)
+for the **bare Luxonis OAK-D-IoT-75**. For the [Bambu Lab A1](#bambu-lab-a1),
+use the [combined project](print/Czesio-A1.3mf). Open [Fixed-Head.FCStd](Fixed-Head.FCStd)
 to inspect the parts, or [Czesio-Mockup.FCStd](Czesio-Mockup.FCStd) for the
 installation with the [Pi 5 tray](../../assemblies/Controllers.FCStd).
 The installed view needs the [repository models](../../../README.md#getting-started).
@@ -17,6 +18,39 @@ head is 162 mm wide. The chin sits 93 mm above the rails and the crown
 reaches 209 mm. The visor comes off independently of the camera.
 
 ## Print
+
+### Bambu Lab A1
+
+Open [Czesio-A1.3mf](print/Czesio-A1.3mf) **as a project** in Bambu Studio.
+Keep the saved positions, 100% scale and **By layer** sequence. On an untested
+printer, slice plate 03 first and check the [fastener fit](#fastener-fit).
+Print plates 01 and 02 once each. Leave time-lapse off.
+
+| Plate | Parts | PETG | Length | Estimated time |
+| --- | --- | ---: | ---: | ---: |
+| 01 · Mount | Pedestal, carrier and visor | 187.33 g | 61.33 m | 8 h 04 min |
+| 02 · Shell | Crown and both cheeks | 130.87 g | 42.84 m | 5 h 09 min |
+| **Head** | **Six parts** | **318.20 g** | **104.17 m** | **13 h 13 min** |
+| 03 · Fit gauge (optional) | M2, M3 and M4 test piece | 3.59 g | 1.17 m | 26 min |
+
+[Bambu Studio 2.9.2.65][studio] estimated **321.79 g and 13 h 39 min** with
+the gauge. Have **360 g** available for priming and a margin. Times include
+the slicer's startup estimate for each job. Calibration, cooling and manual
+plate changes can add time. These are digital [slice checks](checks.md#bambu-lab-a1).
+
+The project uses **Bambu Lab A1 0.4 nozzle**, **Textured PEI Plate** and
+**Generic PETG @BBL A1** (1.75 mm, 1.27 g/cm³, 8 mm³/s maximum flow).
+The preset uses 255 °C at the nozzle and 80 °C at the bed. Check the spool's
+temperature range and re-slice if you select a different filament profile.
+
+- Use **0.20 mm** throughout, including the first layer. Each of the two
+  steps over the nut pockets is one layer high.
+- Use **four Arachne wall loops** around the holes and posts, **five top**
+  and **four bottom layers**. **15% gyroid** keeps the broad panels light.
+- Keep **supports, brim and raft off**. Inspect the short bridges over the
+  nuts on the gauge and check adhesion under the pedestal and crown.
+
+### PrusaSlicer
 
 Open each 3MF as geometry at 100% in PrusaSlicer. Keep the supplied
 orientations and print each plate once. Select your printer and filament
@@ -177,6 +211,17 @@ python export_prints.py
 python verify.py
 ```
 
+To rebuild the A1 project from those STLs, run [export_a1.py](export_a1.py)
+with Python 3.10+ and the executable and system profiles from the same
+[Bambu Studio release][studio]. The script reopens the project, slices all
+three plates, checks the parts and supports, and reports the estimates.
+Only the editable project is saved.
+
+```sh
+python export_a1.py /path/to/bambu-studio /path/to/resources/profiles/BBL
+```
+
+[studio]: https://github.com/bambulab/BambuStudio/releases/tag/v02.09.02.65
 [printer]: https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/
 [screws]: https://www.wasishop.de/pdf_datenblatt/din912_en.pdf
 [nuts]: https://eshop.boellhoff.de/out/media/pdf/DIN_934_Stahl_8_gv___en.pdf
