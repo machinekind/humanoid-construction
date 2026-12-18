@@ -12,7 +12,7 @@ sys.path.insert(0, str(HERE.parents[2] / "tools"))
 from check_parts import App, Mesh, Part, freecad_module
 from parts_index import assembly_dependencies
 
-from export_prints import LAYOUT
+from export_prints import LAYOUT, fit_gauge
 from installation import route
 from mockup import CHEST, CORNERS, EYE, NECK, PCB, SEAT, V, X, Z, cylinder, prints
 
@@ -65,6 +65,52 @@ def check_plates(model):
             bounds.append(b)
         print(plate, " ".join(o.get("name") for o in objects))
     assert not source
+    test = Mesh.Mesh(str(HERE / "Fit-Gauge.stl"))
+    assert test.isSolid() and test.countComponents() == 1
+    assert not test.hasSelfIntersections() and not test.hasNonManifolds()
+    expected = fit_gauge()
+    assert test.CountFacets == expected.CountFacets
+    assert abs(test.Volume / expected.Volume - 1) < 0.0001
+
+
+def check_fasteners(model):
+    """Require each washer and nut to bear on the part and each pocket to lock."""
+    for group, head_side, nut_side, length in [
+        (model.RailFixings, model.Pedestal, None, 12),
+        (model.CarrierFixings, model.Carrier, model.Pedestal, 14),
+        (model.BoardFixings, model.Board, model.Carrier, 25),
+        (model.VisorFixings, model.Visor, model.Carrier, 35),
+        (model.CheekFixings, None, model.Carrier, 14),
+        (model.CrownFixings, None, model.Crown, 14),
+    ]:
+        joints = group.Shape.childShapes()
+        assert len(joints) == 4, group.Name
+        for joint in joints:
+            axis = joint.Placement.Rotation.multVec(Z)
+            seat = joint.Placement.Base
+            panel = head_side or (model.LeftCheek if axis.y > 0 else model.RightCheek)
+            screw, washer, *nuts = joint.Solids
+            assert washer.distToShape(panel.Shape)[0] < 0.001, group.Name
+            assert screw.distToShape(washer)[0] < 0.001, group.Name
+            tip = max((seat - v.Point).dot(axis) for v in screw.Vertexes)
+            assert abs(tip - length) < 0.001, group.Name
+            if nut_side is None:
+                assert not nuts and abs(tip - seat.z - 5.2) < 0.001
+                continue
+            (nut,) = nuts
+            assert nut.distToShape(nut_side.Shape)[0] < 0.001, group.Name
+            reach = max((seat - v.Point).dot(axis) for v in nut.Vertexes)
+            assert tip - reach > 0.99, group.Name
+            # A nut that could turn through 30° could also spin in place.
+            turned = nut.copy()
+            turned.rotate(seat, axis, 30)
+            assert turned.common(nut_side.Shape).Volume > 0.05, group.Name
+            driver = cylinder(4, tuple(seat + axis * 2), axis, 45)
+            for part in model.Printed.Group:
+                # The board is screwed down before installing the removable mask.
+                if group == model.BoardFixings and part == model.Visor:
+                    continue
+                separate(driver, part.Shape, (group.Name, part.Name, "hex key"))
 
 
 def check_head(model):
@@ -96,6 +142,11 @@ def check_head(model):
         assert field.distToShape(model.Visor.Shape)[0] > 0.5
     assert model.CameraPlug.Shape.distToShape(model.USBC.Shape)[0] < 0.001
     assert model.CameraPlug.Shape.distToShape(model.MicroUSB.Shape)[0] > 0.6
+    assert model.CameraPlug.Shape.distToShape(model.Carrier.Shape)[0] > 0.8
+    for panel in [model.LeftCheek, model.RightCheek]:
+        outside = max(panel.Shape.Faces, key=lambda f: f.Area)
+        assert min(a.distToShape(b)[0] for a, b in combinations(outside.Wires, 2)) > 3
+        assert abs(185 - panel.Shape.optimalBoundingBox(False).ZMax - 0.6) < 0.001
     print(f"Jacket between mouldings {route().Length:.1f} mm")
 
 
@@ -164,6 +215,7 @@ def main():
     scene = App.openDocument(str(path))
     model = scene.MockupModel.LinkedObject.Document
     check_plates(model)
+    check_fasteners(model)
     check_head(model)
     check_installation(scene, model)
 
