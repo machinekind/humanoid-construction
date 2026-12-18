@@ -90,7 +90,8 @@ def joint(d, length, stack, seat, axis, rotate_nut=False):
     )
     socket = hexagon(key, d)
     socket.translate(Z * (d * 0.5))
-    outer, bore, washer = {2: (4.5, 2.2, 0.5), 3: (7, 3.2, 0.5), 4: (9, 4.3, 0.8)}[d]
+    # Small-series PA DIN 433 at the PCB, standard DIN 125 A on PETG.
+    outer, bore, washer = {2: (4.5, 2.2, 0.3), 3: (7, 3.2, 0.5), 4: (9, 4.3, 0.8)}[d]
     ring = cylinder(outer, (0, 0, -washer), Z, washer)
     parts = [screw.cut(socket), ring.cut(cylinder(bore, (0, 0, -washer), Z, washer))]
     if stack:
