@@ -187,7 +187,10 @@ def carrier():
     frame = frame.cut(rounded(box(31, 39, -39, 36, 128, 172), 5, X))
     # Relief for the right-angle USB-C overmould and cable. Open to the edge
     # so the cable can be installed before fitting the right cheek.
-    frame = frame.cut(rounded(box(31, 39, -82, -54, 145, 167), 3, X))
+    frame = frame.cut(rounded(box(31, 39, -84, -56, 149, 163.6), 5, X))
+    # Stiffen the two sides of the PCB opening without closing the air path.
+    for edge in (-51, 36):
+        frame = frame.fuse(rounded(box(38, 40.6, edge, edge + 12, 125, 181), 3, X))
     for y, z in CORNERS:
         frame = frame.fuse(camera_post(y, z))
         frame = frame.cut(cylinder(M2, (31, y, z), X, 23))
@@ -281,6 +284,9 @@ def cheek(side):
         panel = panel.mirror(V(), Y)
     else:
         panel = panel.fuse(rounded(box(-48, -30, 67.5, 77, 128, 139), 2, Y))
+        # Carry cable loads from the rear tie along the bottom of the window.
+        rail = [(-31, 77), (30, 77), (25, 71.5), (-31, 71.5)]
+        panel = panel.fuse(section(rail, Z, 129, 133))
         for x in (-44.5, -33.5):
             panel = panel.cut(rounded(box(x - 1.3, x + 1.3, 66, 83, 131, 136), 1, Y))
     return panel.removeSplitter()
@@ -314,10 +320,16 @@ def crown():
             vent = box(-44, 21, side * y - 1.8, side * y + 1.8, 205, 210)
             cap = cap.cut(rounded(vent, 1.75, Z))
         for x, z in CROWN:
+            # A tapered lead-in and relieved sides slide past the cheeks.
+            # Only the flat screw lands touch, so tightening cannot bow the panels.
             profile = [
                 (69, 172),
                 (LUG_OUTSIDE - 1.6, 172),
                 (LUG_OUTSIDE, 174),
+                (LUG_OUTSIDE, 174.6),
+                (77, 175.2),
+                (77, 182.8),
+                (LUG_OUTSIDE, 183.4),
                 (LUG_OUTSIDE, 185),
                 (80, 185),
                 (80, 192),
