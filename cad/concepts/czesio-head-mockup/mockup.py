@@ -19,7 +19,9 @@ VISOR = tuple(product((-59.5, 59.5), (134, 174)))
 CHEEK = ((43, 134), (43, 174))
 CROWN = ((-45, 179), (13, 179))
 USB_Z = EYE - 2.945
+M2 = 2.5
 M3 = 3.6
+M4 = 4.6
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -60,7 +62,7 @@ def pedestal():
     outline = symmetric(side) + [(x, -y) for x, y in reversed(symmetric(side))]
     foot = rounded(section(outline, Z, 0, 6), 2, Z)
     for x, y in CHEST:
-        foot = foot.cut(cylinder(4.6, (x, y, -1), Z, 8))
+        foot = foot.cut(cylinder(M4, (x, y, -1), Z, 8))
     # Through the base and up the front, with the window roofs at 45 degrees.
     foot = foot.cut(rounded(box(-17, 20, -15, 15, -1, 7), 5, Z))
     for x in (-47, 47):
@@ -74,16 +76,26 @@ def pedestal():
         32,
     )
     front = front.cut(
-        section(symmetric([(12, 22), (14, 24), (14, 71), (2, 83)]), X, 25, 33)
+        section(symmetric([(12, 22), (14, 24), (14, 71), (0.8, 84.2)]), X, 25, 33)
     )
     for y, z in NECK:
         front = front.cut(cylinder(M3, (25, y, z), X, 8))
     rear = section(symmetric([(24, 6), (24, 49), (18, 55)]), X, -26, -21)
-    rear = rear.cut(section(symmetric([(12, 17), (12, 32), (2, 42)]), X, -27, -20))
+    rear = rear.cut(section(symmetric([(12, 17), (12, 32), (0.8, 43.2)]), X, -27, -20))
     neck = foot.fuse(front).fuse(rear)
     for y in (-24, 19):
+        # Carry the diagonal into the flange, well above the window apex.
         web = section(
-            [(-39, 6), (43, 6), (32, 23), (32, 85), (12, 85), (-26, 54), (-26, 22)],
+            [
+                (-39, 6),
+                (43, 6),
+                (32, 23),
+                (32, 116),
+                (26, 116),
+                (12, 87),
+                (-26, 54),
+                (-26, 22),
+            ],
             Y,
             y,
             y + 5,
@@ -93,13 +105,32 @@ def pedestal():
             (14, 19),
             (19, 24),
             (19, 58),
-            (15, 62),
-            (11, 62),
+            (14, 63),
+            (12.4, 63),
             (-16, 35),
             (-16, 21),
         ]
         neck = neck.fuse(web.cut(section(window, Y, y - 1, y + 6)))
     return neck.removeSplitter()
+
+
+def camera_post(y, z):
+    """Keep the contact land narrow for the last 2 mm next to the PCB."""
+    root = Part.makeCone(4.8, 3.8, 3, V(38, y, z), X)
+    post = root.fuse(cylinder(7.6, (41, y, z), X, 7.8))
+    post = post.fuse(Part.makeCone(3.8, 2.25, 2, V(48.8, y, z), X))
+    post = post.fuse(cylinder(4.5, (50.8, y, z), X, SEAT - 50.8))
+    if y < 0:
+        # The DC jack and USB-C socket project back beside the two right posts.
+        if z < EYE:
+            post = post.cut(box(40.9, 54, y - 5, y + 5, z + 2.55, z + 6))
+            post = post.cut(box(51, 54, y + 2, y + 5, z - 6, z + 6))
+        else:
+            post = post.cut(box(48.8, 54, y - 5, y + 5, z - 6, z - 2.55))
+            # Flat facing the corner of the right-angle plug.
+            bevel = [(y - 6, z - 6), (y - 6, z + 2.4), (y + 2.4, z - 6)]
+            post = post.cut(section(bevel, X, 46.5, 54))
+    return post
 
 
 def carrier():
@@ -114,10 +145,8 @@ def carrier():
     # so the cable can be installed before fitting the right cheek.
     frame = frame.cut(rounded(box(31, 39, -82, -54, 145, 167), 3, X))
     for y, z in CORNERS:
-        foot = Part.makeCone(4.5, 2.25, 4, V(38, y, z), X)
-        pad = cylinder(4.5, (42, y, z), X, SEAT - 42)
-        frame = frame.fuse(foot).fuse(pad)
-        frame = frame.cut(cylinder(2.6, (31, y, z), X, 23))
+        frame = frame.fuse(camera_post(y, z))
+        frame = frame.cut(cylinder(M2, (31, y, z), X, 23))
     # Each facet recedes towards the front, so the back can sit on the bed.
     profiles = [
         (38, [(23, 93), (37, 97), (59, 117), (65, 123), (65, 127)]),
@@ -164,6 +193,7 @@ def visor():
         mask = mask.cut(Part.makeCone(5.5, 10, 4.8, V(59.2, y, EYE), X))
     for y, z in VISOR:
         boss = cylinder(9.6, (38, y, z), X, 22.4)
+        boss = boss.fuse(Part.makeCone(4.8, 6.6, 2, V(58.4, y, z), X))
         mask = mask.fuse(boss).cut(cylinder(M3, (37, y, z), X, 28))
     # Short returns shade the gap beside the lenses without closing the vents.
     for y in (-75, 72):
@@ -183,7 +213,8 @@ def cheek(side):
         (-55, 185),
         (-70, 174),
     ]
-    window = [(-63, 163), (-40, 144), (-20, 140), (-14, 144), (-24, 170), (-63, 175)]
+    # Leave a full web between the window and the first tilted vent.
+    window = [(-63, 163), (-40, 144), (-23, 140), (-17, 144), (-27, 170), (-63, 175)]
     panel = rounded(section(outer, Y, 77, 81), 3, Y)
     panel = panel.cut(rounded(section(window, Y, 76, 82), 4, Y))
     for x in (-15, -7, 1):
