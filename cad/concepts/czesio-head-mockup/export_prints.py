@@ -3,7 +3,23 @@
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from mockup import App, V, X, Y, Z, prints
+from mockup import (
+    M2,
+    M2_POCKET,
+    M3,
+    M3_POCKET,
+    M4,
+    App,
+    V,
+    X,
+    Y,
+    Z,
+    box,
+    cross_hole,
+    cylinder,
+    prints,
+    rear_pocket,
+)
 
 HERE = Path(__file__).resolve().parent
 R = App.Rotation
@@ -81,6 +97,18 @@ def write_plate(path, parts):
         )
 
 
+def fit_gauge():
+    """Optional test of the actual rear pockets, transverse seat and rail bore."""
+    strip = box(32, 38, -22, 22, -6, 6)
+    for y, bore, pocket in [(-17, M2, M2_POCKET), (-7, M3, M3_POCKET)]:
+        strip = strip.cut(rear_pocket(y, 0, bore, pocket))
+        strip = strip.cut(cylinder(bore, (31, y, 0), X, 8))
+    strip = strip.cut(cylinder(M4, (31, 4, 0), X, 8))
+    strip = strip.fuse(box(38, 48, 14, 22, -6, 6))
+    strip = strip.cut(cross_hole(V(42, 22, 0), -Y, X))
+    return on_bed(strip.removeSplitter(), R(Z, X, Y, "XYZ"), 125, 105)
+
+
 def export(folder):
     folder.mkdir(exist_ok=True, parents=True)
     shapes = prints()
@@ -95,3 +123,4 @@ def export(folder):
 
 if __name__ == "__main__":
     export(HERE / "print")
+    fit_gauge().write(str(HERE / "Fit-Gauge.stl"))
