@@ -45,6 +45,27 @@ def seats(items):
                 poses["Camera"].multVec(objects["YawCase"].shape.Placement.Base), 1e-7
             )
         )
+    # Check axial abutments on the actual solids as well as both inner spacers.
+    import Part
+
+    for side, sign in zip(SIDES, (1, -1), strict=True):
+        suffix = "Plus" if sign > 0 else "Minus"
+        for joint, host in [("Pitch", side + "Post"), ("Roll", "Gimbal")]:
+            name = joint + suffix
+            seat = objects[name + "Bearing"].shape
+            point = seat.Placement.multVec(V(5.5, 0, 0))
+            normal = seat.Placement.Rotation.multVec(Z)
+            axis = Part.makeLine(point - normal * 2, point + normal * 2)
+            face = objects[host].shape.common(axis)
+            assert (
+                abs(face.Length - 1) < 1e-5
+                and face.distToShape(Part.Vertex(point))[0] < 1e-6
+            ), name
+            for index in ("0", "1"):
+                spacer = objects[name + "Shim" + index].shape
+                if joint == "Pitch":
+                    spacer = moved(spacer, P(V(*PIVOT), R()))
+                assert abs(spacer.distToShape(seat)[0] - 0.05) < 1e-6, name
     for name in ("Race0", "Race1"):
         for member in ("Journal", "Housing"):
             assert objects[member].shape.distToShape(objects[name].shape)[0] < 1e-6
