@@ -14,6 +14,10 @@ import effort
 import model
 import motion
 
+RATED = 0.8
+CRANK_GOAL = 0.5
+ROD_GOAL = 16.0
+
 
 def payload(parts, grams, offset=0):
     body = parts["Camera"]
@@ -149,7 +153,7 @@ def report(name, parts, k):
         for b, v, w in effort.matrices({**parts, "Camera": dummy}, grid, k.frames)
         if b is dummy
     )
-    pull = 0.5 * np.linalg.norm(effort.mapping(sol) @ j, axis=-1)
+    arm = np.linalg.norm(effort.mapping(sol) @ j, axis=-1)
     for grams, dx in ((0, 0), (50, 0), (100, 0), (50, -5), (50, 5)):
         head = payload(parts, grams, dx)
         values = effort.dynamics_with_rates(head, grid, k.frames, k.solve)
@@ -160,9 +164,23 @@ def report(name, parts, k):
         if not grams:
             print(name)
             effort.supports(parts, peak, k.solve, k.CRANK, k.ROD)
-            assert max(peak["loaded"]) < 0.8
+            assert max(peak["loaded"]) < RATED
+        if grams == 50 and dx == 0:
+            # Maximum extra pull for every direction, pose and both lower drives.
+            # A zero budget means the unloaded tether already misses a goal.
+            demand = values["loaded"][..., 1:]
+            for label, budget in (
+                ("crank", CRANK_GOAL),
+                ("rod", ROD_GOAL / sol.force_per_nm),
+            ):
+                margin = (budget - demand) / arm[..., 1:]
+                limit = max(0.0, margin.min())
+                write(f"Extra pull at {label} goal 50g", "N", limit)
+                if limit:
+                    ratio = (demand + limit * arm[..., 1:]) / budget
+                    np.testing.assert_allclose(ratio.max(), 1)
         if grams == 50:
-            tension = values["loaded"] + pull
+            tension = values["loaded"] + 0.5 * arm
             motors(case + " + tether", tension.reshape(-1, 3).max(axis=0))
             write(
                 "Rod " + case + " + tether",
@@ -172,6 +190,15 @@ def report(name, parts, k):
     maximum, rms, reactions = time_series(payload(parts, 50), k)
     motors("scan peak 50g", maximum)
     motors("scan RMS 50g", rms)
+    # Copper loss proxy with a constant torque/current ratio and resistance.
+    # Seconds with equivalent I²t at rated torque over 30 minutes.
+    for label, torque in (("hold 0g", bounds["hold"]), ("scan 50g", rms)):
+        for axis, value in zip(("Yaw", "Left", "Right"), torque, strict=True):
+            write(
+                f"{axis} rated loss equivalent {label}",
+                "s",
+                1800 * (value / RATED) ** 2,
+            )
     for key, u in zip(
         ["left lower", "left upper", "right lower", "right upper"],
         reactions,
