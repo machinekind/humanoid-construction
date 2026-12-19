@@ -37,21 +37,21 @@ class Solution:
     misalignment: np.ndarray
 
 
-def solve(pitch, roll, length=ROD):
+def solve(pitch, roll, length=ROD, *, lugs_at_zero=LUG, motor=MOTOR, radius=CRANK):
     """Close each sphere against its crank circle on the tips-forward branch."""
     ry, rx = rotation(pitch, 1), rotation(roll, 0)
     tilt = ry @ rx
-    lugs = LUG @ tilt.swapaxes(-1, -2)
-    x, y, z = np.moveaxis(lugs - MOTOR, -1, 0)
-    ratio = (x * x + y * y + z * z + CRANK**2 - length**2) / (
-        2 * CRANK * np.hypot(x, z)
+    lugs = lugs_at_zero @ tilt.swapaxes(-1, -2)
+    x, y, z = np.moveaxis(lugs - motor, -1, 0)
+    ratio = (x * x + y * y + z * z + radius**2 - length**2) / (
+        2 * radius * np.hypot(x, z)
     )
     if not np.all(abs(ratio) < 1):
         raise ValueError("Unreachable rod or crank toggle")
     a = np.arctan2(z, x) - np.arccos(ratio)
-    tips = MOTOR + CRANK * np.stack([np.cos(a), np.zeros_like(a), np.sin(a)], axis=-1)
+    tips = motor + radius * np.stack([np.cos(a), np.zeros_like(a), np.sin(a)], axis=-1)
     rod = lugs - tips
-    arm = CRANK * (rod[..., 2] * np.cos(a) - rod[..., 0] * np.sin(a))
+    arm = radius * (rod[..., 2] * np.cos(a) - rod[..., 0] * np.sin(a))
     if np.any(arm <= 0):
         raise ValueError("Crank left its forward branch")
     # The upper pins lie below the cross, so both the X and Z offsets matter.
@@ -72,30 +72,30 @@ def solve(pitch, roll, length=ROD):
     )
 
 
-def frames(yaw, pitch, roll):
+def frames(yaw, pitch, roll, *, solve=solve, pivot=PIVOT, shaft=SHAFT, rod=ROD):
     """World rotations and translations of the eight independent rigid groups."""
     ry = rotation(pitch, 1)
     tilt = ry @ rotation(roll, 0)
     sol = solve(pitch, roll)
     result = {
         "Base": (np.eye(3), np.zeros(3)),
-        "Pitch": (ry, PIVOT),
-        "Tilt": (tilt, PIVOT),
-        "Camera": (tilt @ rotation(yaw, 2), PIVOT),
+        "Pitch": (ry, pivot),
+        "Tilt": (tilt, pivot),
+        "Camera": (tilt @ rotation(yaw, 2), pivot),
     }
     for i, side in enumerate(SIDES):
-        result[side + "Drive"] = (rotation(-sol.angles[..., i], 1), PIVOT + SHAFT[i])
-        z = (sol.lugs[..., i, :] - sol.tips[..., i, :]) / ROD
+        result[side + "Drive"] = (rotation(-sol.angles[..., i], 1), pivot + shaft[i])
+        z = (sol.lugs[..., i, :] - sol.tips[..., i, :]) / rod
         x = np.cross([0, 1, 0], z)
         x /= np.linalg.norm(x, axis=-1, keepdims=True)
         result[side + "Rod"] = (
             np.stack([x, np.cross(z, x), z], axis=-1),
-            PIVOT + sol.tips[..., i, :],
+            pivot + sol.tips[..., i, :],
         )
     return result
 
 
-def forward(angles):
+def forward(angles, solve=solve):
     """Recover the tilt in the tested command box from calibrated crank angles."""
     target = np.asarray(angles, dtype=float)
     q = np.zeros_like(target)
@@ -109,16 +109,18 @@ def forward(angles):
     raise ValueError("No matching pose in the command box")
 
 
-def check():
+def check(solve=solve, rod=ROD):
     p, r = np.mgrid[-15:40.01:0.25, -15:15.01:0.25]
     s = solve(p, r)
-    np.testing.assert_allclose(forward(s.angles), np.stack([p, r], axis=-1), atol=1e-7)
+    np.testing.assert_allclose(
+        forward(s.angles, solve), np.stack([p, r], axis=-1), atol=1e-7
+    )
     for i, (dp, dr) in enumerate([(1e-4, 0), (0, 1e-4)]):
         numeric = (solve(p + dp, r + dr).angles - solve(p - dp, r - dr).angles) / 2e-4
         np.testing.assert_allclose(s.jacobian[..., i], numeric, atol=2e-9)
     drift = condition = tilt = force = 0.0
     for error in product((-0.125, 0.125), repeat=2):
-        lengths = ROD + np.array(error)
+        lengths = rod + np.array(error)
         e = solve(p, r, lengths)
         np.testing.assert_allclose(
             np.linalg.norm(e.lugs - e.tips, axis=-1) - lengths, 0, atol=1e-9
