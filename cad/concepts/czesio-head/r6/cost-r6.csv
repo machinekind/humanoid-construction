@@ -1,0 +1,42 @@
+part,quantity,ordered,pack,hours,stock_net_pln,low_pln,base_pln,high_pln,reference,installed_g
+6710,2,2,1,,,150.00,300.00,600.00,https://www.smbbearings.com/firebrick/ckeditor/plugins/upload/Uploads/Documents/bearingpdfs/6710-thin-section-bearing-50x62x6mm.pdf,68.000
+DM-J3507-2EC (48 V),3,3,1,,,1611.29,1611.29,2608.60,https://store.foxtech.com/dm-j3507-2ec-24v-mit-driven-brushless-servo-joint-motor/,450.000
+KBRM-03,4,4,1,,,102.92,102.92,102.92,https://www.ebmia.pl/gwint-wewnetrzny/211466-glowica-przegubowa-kbrm-03.html,5.306
+NMB-L-1260ZZ,4,4,1,,,37.77,43.44,141.74,https://www.monotaro.com/p/3511/1587/,10.586
+Neck-Coupler,2,2,,,,105.00,150.00,240.00,,0.518
+Neck-Crown,1,1,,,,186.24,295.72,416.20,https://3d-druck.in-circuit.de/,62.374
+Neck-Hub,1,1,,0.9,12,162.36,247.23,408.48,https://anbi-tech.com/pl/obrobka-cnc/,6.708
+Neck-LeftTemple,1,1,,,,109.48,218.96,273.70,https://3d-druck.in-circuit.de/,22.235
+Neck-RightTemple,1,1,,,,109.48,218.96,273.70,https://3d-druck.in-circuit.de/,22.235
+Neck-Spacer,4,4,,0.95,5,163.84,251.54,418.45,https://anbi-tech.com/pl/obrobka-cnc/,0.247
+Nut-M3,4,10,10,,,3.40,4.00,5.60,,1.420
+OAK-4-D-Wide,1,1,1,,,5024.99,5024.99,6244.71,https://www.mouser.pl/ProductDetail/Luxonis/OAK-4-D-W?qs=CoAU%2FpHVZXxRdGdbY8rkqw%3D%3D,674.000
+Pin-3x7,6,10,10,,,29.75,35.00,49.00,https://github.com/dmBots/DM-J3507-2EC/blob/d768163b0c63dd1ce7eb58085edf89a1d2be0efd/drawings/2d/DM-3507-2EC-2D-20261130.PDF,2.316
+Pin-4x12,2,2,1,,,3.72,3.72,5.20,https://air-com.pl/p/kolek-walcowy-din-6325iso-8734-4x12-mm-stal-hartowana-i-szlifowana%2C63355%2C2000149,2.352
+R4-Gimbal,1,1,,2.10,42,392.62,594.09,976.37,,63.080
+R4-Journal,1,1,,1.60,28,295.20,447.72,737.26,,30.079
+R4-Keeper,1,1,,.25,5,46.74,70.73,116.24,,3.642
+R4-Sleeve,8,8,,.75,0,125.46,193.73,323.80,,1.677
+R5-Crank,2,2,,2.20,26,393.60,600.24,992.98,,50.069
+R5-Housing,1,1,,3.75,58,684.37,1039.97,1715.30,,70.403
+R5-Reaction,1,1,,1.00,22,188.93,285.36,468.26,,41.001
+R6-Bar,1,1,,1.25,26,234.68,354.86,582.84,,43.376
+R6-Bridge,1,1,,1.45,78,319.31,470.48,755.53,,113.950
+R6-Chin,1,1,,,,109.48,218.96,273.70,https://3d-druck.in-circuit.de/,19.184
+R6-Post,2,2,,1.35,48,273.06,407.75,662.54,,40.866
+R6-Saddle,2,2,,1.10,40,223.37,333.33,541.32,,41.963
+SHCS-M3x10,18,20,10,,,12.00,12.00,12.00,https://www.mojenarzedzia.pl/sruba-imbusowa-m3x10-mm-din-912-kl129-10-szt-p-14311.html,18.462
+SHCS-M3x12,6,10,10,,,5.95,7.00,9.80,https://www.mojenarzedzia.pl/sruba-imbusowa-m3x10-mm-din-912-kl129-10-szt-p-14311.html,6.816
+SHCS-M3x16,14,20,10,,,11.90,14.00,19.60,https://www.mojenarzedzia.pl/sruba-imbusowa-m3x10-mm-din-912-kl129-10-szt-p-14311.html,18.991
+SHCS-M3x20,1,10,10,,,6.80,8.00,11.20,https://www.mojenarzedzia.pl/sruba-imbusowa-m3x10-mm-din-912-kl129-10-szt-p-14311.html,1.577
+SHCS-M3x8,24,30,10,,,15.30,18.00,25.20,https://www.mojenarzedzia.pl/sruba-imbusowa-m3x10-mm-din-912-kl129-10-szt-p-14311.html,21.970
+SHCS-M4x10,4,10,10,,,6.80,8.00,11.20,,8.041
+SHCS-M4x5,2,10,10,,,6.80,8.00,11.20,,3.055
+SHCS-M4x8,2,10,10,,,6.80,8.00,11.20,https://www.mojenarzedzia.pl/sruba-imbusowa-m3x10-mm-din-912-kl129-10-szt-p-14311.html,3.628
+Shoulder-6x8-M5,4,4,1,,,60.00,100.00,180.00,https://www.vital-parts.co.uk/socket-shoulder-bolts-iso-7379/38778-sho7379-60-m5-8-129,23.904
+Spacer-3.2x7x2,4,4,,,,8.00,16.00,32.00,,0.658
+Spacer-3.5x5x17,1,1,,,,7.00,14.00,30.00,,0.460
+Stud-M3x30,2,5,5,,,9.89,9.89,13.85,https://www.rc-race-shop.de/en/revtec/gf-0160-002-revtec-threaded-rod-m3x30-galvanised-5-pcs,3.308
+R153002 sleeve blanks,,12,4,,,61.96,61.96,86.75,https://www.lmi-racing.com/Ersatzteile_24,
+Laser lots,,3,,,,205.05,205.05,287.07,https://cnc.co.pl/cennik/,
+Anodising lot,,1,,,,246.00,442.80,762.60,,

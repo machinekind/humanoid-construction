@@ -104,7 +104,7 @@ def time_series(parts, k):
     )
 
 
-def report(name, parts, k):
+def report(name, parts, k, *, port=None):
     data = {}
 
     def write(label, unit, v):
@@ -146,7 +146,8 @@ def report(name, parts, k):
     grid = np.mgrid[-60:61:10, -15:40.1:2.5, -15:15.1:2.5]
     sol = k.solve(*grid[1:])
     # Optional 0.5 N extra tether pull at the nominal M12 socket, any direction.
-    port = np.array([-28.89, 18.38, 52.81 - (g.BAR_DROP if k is g else 0)])
+    if port is None:
+        port = np.array([-28.89, 18.38, 52.81 - (g.BAR_DROP if k is g else 0)])
     dummy = parts["Camera"]._replace(centre=port)
     j = next(
         v

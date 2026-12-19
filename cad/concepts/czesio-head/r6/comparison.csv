@@ -1,0 +1,71 @@
+metric,unit,R5,R6,difference
+Unwired mass,kg,1.881287,1.958456,0.077169
+Neutral COM height,mm,108.290580,82.609708,-25.680872
+Moving mass,kg,1.335811,1.430984,0.095173
+Payload Z,kg,0.990873,1.086046,0.095173
+Payload X,kg,1.174995,1.270169,0.095174
+Payload Y,kg,1.256159,1.351332,0.095173
+Neutral inertia Z,kg m^2,0.001821,0.002624,0.000803
+Neutral inertia Y,kg m^2,0.002990,0.003943,0.000953
+Neutral inertia X,kg m^2,0.004041,0.004917,0.000876
+Peak crank speed,rpm,36.035454,36.035454,0.000000
+Yaw hold,Nm,0.014345,0.084138,0.069793
+Left hold,Nm,0.137030,0.237034,0.100004
+Right hold,Nm,0.137027,0.237030,0.100003
+Yaw move,Nm,0.149017,0.228632,0.079615
+Left move,Nm,0.245156,0.353746,0.108590
+Right move,Nm,0.245152,0.353742,0.108590
+Yaw both,Nm,0.164446,0.319129,0.154683
+Left both,Nm,0.478945,0.650865,0.171920
+Right both,Nm,0.478929,0.650849,0.171920
+Rod estimate both,N,13.492817,16.375652,2.882835
+Yaw rates 0g offset 0mm,Nm,0.166219,0.321400,0.155181
+Left rates 0g offset 0mm,Nm,0.481109,0.654709,0.173600
+Right rates 0g offset 0mm,Nm,0.481093,0.654694,0.173601
+Rod rates 0g offset 0mm,N,13.661203,16.472372,2.811169
+Yaw rates 50g offset 0mm,Nm,0.140543,0.287928,0.147385
+Left rates 50g offset 0mm,Nm,0.497828,0.657606,0.159778
+Right rates 50g offset 0mm,Nm,0.497812,0.657590,0.159778
+Rod rates 50g offset 0mm,N,14.536616,16.545253,2.008637
+Extra pull at crank goal 50g,N,0.042635,0.000000,-0.042635
+Extra pull at rod goal 50g,N,1.007385,0.000000,-1.007385
+Yaw rates 50g offset 0mm + tether,Nm,0.157663,0.299153,0.141490
+Left rates 50g offset 0mm + tether,Nm,0.522819,0.677288,0.154469
+Right rates 50g offset 0mm + tether,Nm,0.523473,0.681299,0.157826
+Rod rates 50g offset 0mm + tether,N,15.257451,17.141379,1.883928
+Yaw rates 100g offset 0mm,Nm,0.174149,0.254457,0.080308
+Left rates 100g offset 0mm,Nm,0.535833,0.660787,0.124954
+Right rates 100g offset 0mm,Nm,0.535817,0.660771,0.124954
+Rod rates 100g offset 0mm,N,15.940882,16.835477,0.894595
+Yaw rates 50g offset -5mm,Nm,0.205800,0.212831,0.007031
+Left rates 50g offset -5mm,Nm,0.517538,0.601093,0.083555
+Right rates 50g offset -5mm,Nm,0.517522,0.601077,0.083555
+Rod rates 50g offset -5mm,N,15.883351,16.114723,0.231372
+Yaw rates 50g offset -5mm + tether,Nm,0.222921,0.224056,0.001135
+Left rates 50g offset -5mm + tether,Nm,0.542088,0.620394,0.078306
+Right rates 50g offset -5mm + tether,Nm,0.543183,0.624786,0.081603
+Rod rates 50g offset -5mm + tether,N,16.599028,16.779704,0.180676
+Yaw rates 50g offset 5mm,Nm,0.200813,0.363462,0.162649
+Left rates 50g offset 5mm,Nm,0.535219,0.716065,0.180846
+Right rates 50g offset 5mm,Nm,0.535203,0.716050,0.180847
+Rod rates 50g offset 5mm,N,14.392907,18.016089,3.623182
+Yaw rates 50g offset 5mm + tether,Nm,0.217934,0.374687,0.156753
+Left rates 50g offset 5mm + tether,Nm,0.557129,0.735814,0.178685
+Right rates 50g offset 5mm + tether,Nm,0.561758,0.739624,0.177866
+Rod rates 50g offset 5mm + tether,N,15.106659,18.608829,3.502170
+Yaw scan peak 50g,Nm,0.126633,0.197236,0.070603
+Left scan peak 50g,Nm,0.236796,0.346813,0.110017
+Right scan peak 50g,Nm,0.290569,0.380124,0.089555
+Yaw scan RMS 50g,Nm,0.120055,0.125062,0.005007
+Left scan RMS 50g,Nm,0.076746,0.117150,0.040404
+Right scan RMS 50g,Nm,0.121104,0.153906,0.032802
+Yaw rated loss equivalent hold 0g,s,0.578728,19.910250,19.331522
+Left rated loss equivalent hold 0g,s,52.810901,158.020333,105.209432
+Right rated loss equivalent hold 0g,s,52.808794,158.015475,105.206681
+Yaw rated loss equivalent scan 50g,s,40.537471,43.989169,3.451698
+Left rated loss equivalent scan 50g,s,16.565447,38.599228,22.033781
+Right rated loss equivalent scan 50g,s,41.248846,66.619450,25.370604
+Ball left lower scan 50g,N,6.073354,9.094629,3.021275
+Ball left upper scan 50g,N,6.129370,9.150644,3.021274
+Ball right lower scan 50g,N,7.460617,9.618318,2.157701
+Ball right upper scan 50g,N,7.521102,9.682622,2.161520
