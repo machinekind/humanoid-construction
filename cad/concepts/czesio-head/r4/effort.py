@@ -318,7 +318,7 @@ def orientations(old, new):
     return int(matched.sum()), int(reached.sum()), table.getvalue()
 
 
-def supports(parts, rates):
+def supports(parts, rates, solve=solve, radius=38.0, rod_length=53.0):
     """Upper bound screen. Treat a single torque pin as an unbalanced side load."""
     head = parts["Camera"]
     offset = np.linalg.norm(head.centre[:2]) / 1000
@@ -350,13 +350,13 @@ def supports(parts, rates):
     print("Pin pressure MPa", pin / 16)
     p, r = loads.poses()
     sol = solve(p, r)
-    side = abs(sol.lugs[..., 1] - sol.tips[..., 1]).max() / 53
+    side = abs(sol.lugs[..., 1] - sol.tips[..., 1]).max() / rod_length
     force = rates["loaded_rod_N"].max()
     print(
         "Crank rod contribution: radial N, axial N, overturning Nm",
         force,
         force * side,
-        force * (0.003 + 0.038 * side),
+        force * (0.003 + radius / 1000 * side),
     )
     print(
         "Single pin stall force N",
