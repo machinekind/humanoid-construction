@@ -23,6 +23,7 @@ where the full R3 orientation range is essential.
 - [Gaze table](gaze.csv) pairs camera directions and motor loads, including inaccessible views.
 - [Installed quantities, masses and order prices](cost-r4.csv) include pack rounding and fabrication hours.
 - [Load and build notes](engineering.md) give the equations, interfaces and remaining tests.
+- [R5 prototype](../r5/README.md) compares the lighter mechanism and both fabrication routes.
 
 ## Where the mass went
 
