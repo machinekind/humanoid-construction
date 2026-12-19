@@ -207,6 +207,7 @@ def orientations(old, new):
     )
     actual = frames(60, 40, 0)["Camera"][0][:, 0]
     print("Same commands, R4 depression", np.degrees(-np.arcsin(actual[2])))
+    level = q[:, r == 0].T
     q = q[:, matched]
     np.testing.assert_allclose(frames(*q)["Camera"][0], target[matched], atol=1e-9)
     _, g, m = loads.dynamics(old, p[matched], r[matched])
@@ -221,6 +222,8 @@ def orientations(old, new):
         np.sin(free) * np.sin(yaw), np.cos(yaw)
     )
     angles = np.degrees(np.stack(np.broadcast_arrays(yaw, pitch, free), axis=-1))
+    # Also admit the exact zero-bank solution between sampled rolls.
+    angles = np.concatenate((level[None, :, :], angles))
     feasible = ((angles >= lo - 1e-9) & (angles <= hi + 1e-9)).all(axis=-1)
     reached = feasible.any(axis=0)
     print(
@@ -231,11 +234,65 @@ def orientations(old, new):
         "missing yaw and pitch",
         np.stack([y[r == 0], p[r == 0]], axis=-1)[~reached],
     )
-    selected = angles[feasible.argmax(axis=0), np.arange(len(rays))][reached]
+    y4, p4, r4 = np.moveaxis(angles, -1, 0)
+    attitude = rotation(p4, 1) @ rotation(r4, 0) @ rotation(y4, 2)
+    bank = np.degrees(np.arctan2(attitude[..., 2, 1], attitude[..., 2, 2]))
+    best = np.where(feasible, abs(bank), np.inf).argmin(axis=0)
+    index = best, np.arange(len(rays))
+    selected = angles[index]
     np.testing.assert_allclose(
-        frames(*selected.T)["Camera"][0][..., 0], rays[reached], atol=1e-9
+        frames(*selected[reached].T)["Camera"][0][..., 0], rays[reached], atol=1e-9
     )
-    return int(matched.sum()), int(reached.sum())
+    a, e = y[r == 0], p[r == 0]
+    _, g, m = loads.dynamics(old, e, e * 0)
+    previous = efforts(g, m, loads.solve(e, e * 0))
+    poses = selected[reached].T
+    current = efforts(*dynamics(new, poses), solve(*poses[1:]))
+    table = io.StringIO()
+    out = csv.writer(table, lineterminator="\n")
+    labels = [
+        f"{v}_{case}_{axis}_Nm"
+        for v in ("R3", "R4")
+        for case in ("hold", "both")
+        for axis in ("Z", "left", "right")
+    ]
+    out.writerow(
+        [
+            "azimuth_deg",
+            "down_deg",
+            "R4_status",
+            "R4_yaw_deg",
+            "R4_pitch_deg",
+            "R4_roll_deg",
+            "image_roll_deg",
+            *labels,
+        ]
+    )
+
+    def fields(values, i):
+        return [f"{v:.5f}" for case in ("hold", "both") for v in values[case][i]]
+
+    j = 0
+    for i, ok in enumerate(reached):
+        if ok:
+            roll = bank[index][i]
+            status = "level" if abs(roll) < 1e-7 else "banked"
+            out.writerow(
+                [
+                    a[i],
+                    e[i],
+                    status,
+                    *[f"{v:.5f}" for v in (*selected[i], roll)],
+                    *fields(previous, i),
+                    *fields(current, j),
+                ]
+            )
+            j += 1
+        else:
+            out.writerow(
+                [a[i], e[i], "outside", *([""] * 4), *fields(previous, i), *([""] * 6)]
+            )
+    return int(matched.sum()), int(reached.sum()), table.getvalue()
 
 
 def supports(parts, rates):
@@ -292,7 +349,7 @@ def comparison():
     old, previous = reference()
     new = bodies(build())
     current, rates = report(new)
-    matched, gazes = orientations(old, new)
+    matched, gazes, gaze_table = orientations(old, new)
     supports(new, rates)
     data = io.StringIO()
     out = csv.writer(data, lineterminator="\n")
@@ -348,16 +405,16 @@ def comparison():
         [loads.located(new[k], placement(t)) for k, t in frames(0, 0, 0).items()]
     )
     print("Neutral centre", body.centre)
-    return data.getvalue()
+    return {"comparison.csv": data.getvalue(), "gaze.csv": gaze_table}
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--write", action="store_true")
     args = cli.parse_args()
-    path = HERE / "comparison.csv"
-    table = comparison()
-    if args.write:
-        path.write_text(table, encoding="utf-8")
-    else:
-        assert path.read_text(encoding="utf-8") == table, "Regenerate comparison.csv"
+    for name, table in comparison().items():
+        path = HERE / name
+        if args.write:
+            path.write_text(table, encoding="utf-8")
+        else:
+            assert path.read_text(encoding="utf-8") == table, f"Regenerate {name}"
