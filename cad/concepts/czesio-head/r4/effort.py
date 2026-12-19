@@ -100,6 +100,28 @@ def peak(results):
     return {k: np.max(v.reshape(-1, v.shape[-1]), axis=0) for k, v in results.items()}
 
 
+def rate_peaks(parts):
+    grid = np.mgrid[-60:61:10, -15:40.1:2.5, -15:15.1:2.5]
+    return peak(dynamics_with_rates(parts, grid))
+
+
+def sensitivity(parts):
+    """Vary the rotating group without changing the order or the nominal joint loads."""
+    head = parts["Camera"]
+    variants = {}
+    for grams in (50, 100):
+        extra = loads.Body(grams / 1000, np.array([-50.0, 0.0, 60.0]), np.zeros((3, 3)))
+        variants[f"{grams} g aft"] = loads.combine([head, extra])
+    for shift in (-5, 5):
+        variants[f"centre X {shift:+d} mm"] = head._replace(
+            centre=head.centre + [shift, 0, 0]
+        )
+    for name, body in variants.items():
+        case = rate_peaks({**parts, "Camera": body})
+        force = case["loaded_rod_N"].max()
+        print(name, "Z, left, right Nm", case["loaded"], "rod N", force)
+
+
 def report(parts):
     p, r = loads.poses()
     sol = solve(p, r)
@@ -114,9 +136,7 @@ def report(parts):
         print(k, v)
     for k, v in efforts(*dynamics(parts, (0, 0, 0)), solve(0, 0)).items():
         print("neutral", k, v)
-    rates = peak(
-        dynamics_with_rates(parts, np.mgrid[-60:61:10, -15:40.1:2.5, -15:15.1:2.5])
-    )
+    rates = rate_peaks(parts)
     assert rates["loaded"].max() < 0.8 and rates["loaded_rod_N"].max() < 20
     for k, v in rates.items():
         print(k, v)
@@ -351,6 +371,7 @@ def comparison():
     current, rates = report(new)
     matched, gazes, gaze_table = orientations(old, new)
     supports(new, rates)
+    sensitivity(new)
     data = io.StringIO()
     out = csv.writer(data, lineterminator="\n")
     out.writerow(["measure", "unit", "R3", "R4", "R4_minus_R3"])
