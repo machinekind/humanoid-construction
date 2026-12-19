@@ -114,7 +114,9 @@ def post():
         (-9, -5),
         (-18, -height + 13),
     ]
-    u = profile(section, -3, 6).fuse(disk(9, -3, 3)).cut(disk(6, -4, 4))
+    u = profile(section, -3, 6).fuse(disk(9, -3, 3))
+    # In the profile frame -Z is outboard. Seat the outer ring against 1 mm of stock.
+    u = u.cut(disk(6, -4, 2)).cut(disk(5, 1, 4))
     u = u.cut(
         disk(8, -4, 4, 0, -height + 24)
         .fuse(disk(5, -4, 4, 0, -19))
@@ -139,7 +141,8 @@ def hoop():
         a = a.fuse(
             box(41, 47, -9, 9, -7.5, 7.5) if s == 1 else box(-47, -41, -9, 9, -7.5, 7.5)
         )
-        a = a.cut(radial(6, 39, 49, X * s)).cut(radial(2.5, 39.8, 51, Y * s))
+        a = a.cut(radial(6, 42, 49, X * s)).cut(radial(5, 39, 43, X * s))
+        a = a.cut(radial(2.5, 39.8, 51, Y * s))
     return a.removeSplitter()
 
 
@@ -285,7 +288,11 @@ def parts(r3):
                     reuse(host, link)
     for s, side in zip((1, -1), SIDES):
         add(
-            "Base", side + "Post", "R4-Post", post(), pose(POST_X, s * POST_Y, PIVOT[2])
+            "Base",
+            side + "Post",
+            "R4-Post",
+            post(),
+            pose(POST_X, s * POST_Y, PIVOT[2], R(Z, 0 if s == 1 else 180)),
         )
         for i, x in enumerate((POST_X - 12, POST_X + 12)):
             screw("Base", side + f"Foot{i}", r3.Link51, x, s * POST_Y, 3.2, DOWN)
