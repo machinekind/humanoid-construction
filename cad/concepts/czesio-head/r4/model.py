@@ -6,6 +6,7 @@ from itertools import product
 from pathlib import Path
 
 import numpy as np
+
 from motion import LUG, PIVOT, SHAFT, SIDES, frames
 
 HERE = Path(__file__).resolve().parent
@@ -22,6 +23,8 @@ SADDLE_X = (PIVOT + SHAFT[0])[0]
 POST_Y = 54.0
 POST_X = PIVOT[0]
 LEG = 23.8
+IDENTITY = P()
+NO_ROTATION = R()
 
 
 def pose(x=0, y=0, z=0, rot=None):
@@ -142,19 +145,19 @@ def hoop():
 
 def carrier():
     """The two outer races seat from opposite sides, leaving a central web."""
-    a = tube(29.5, 34, -10, 15)
+    a = tube(29.5, 34, -13.8, 15)
     for s in (-1, 1):
         a = a.fuse(box(32, 40, -6, 6, -7, 7) if s == 1 else box(-40, -32, -6, 6, -7, 7))
         a = a.cut(radial(2.5, 30, 41, X * s))
     for x, y in product((-LEG, LEG), repeat=2):
         a = a.fuse(disk(3.6, -20, 3, x, y)).cut(disk(1.5, -21, -11, x, y))
-    a = a.cut(disk(31, -11, -4)).cut(disk(31, 9, 16))
+    a = a.cut(disk(31, -14, -7.8)).cut(disk(31, 9, 16))
     return a.removeSplitter()
 
 
 def cup():
     """Hollow journal, inner-race shoulder and front face of the inverted case."""
-    a = disk(25, -15, 15).fuse(disk(26.4, 15, 17.2))
+    a = disk(25, -14, 15).fuse(disk(26.4, 15, 17.2))
     a = a.cut(disk(23.3, -11, 19)).cut(disk(16, -16, 0))
     d = 20.5 / np.sqrt(2)
     for x, y in product((-d, d), repeat=2):
@@ -241,13 +244,13 @@ def parts(r3):
     """Return individual solids, their installed order codes and their inertias."""
     items = []
 
-    def add(group, name, number, shape, p=P(), density=2.7, body=None):
+    def add(group, name, number, shape, p=IDENTITY, density=2.7, body=None):
         shape = moved(shape, p)
         if body is None:
             body = solid_body(shape, density)
         items.append(Item(name, number, group, shape, body))
 
-    def reuse(group, link, p=P(), name=None):
+    def reuse(group, link, p=IDENTITY, name=None):
         o = link.LinkedObject
         code = getattr(o, "PartNumber", "Output")
         if code == "DM-J3507-2EC":
@@ -259,7 +262,7 @@ def parts(r3):
             body = loads.located(loads.component(o), p * link.Placement)
         add(group, name or link.Name, code, link.Shape, p, body=body)
 
-    def screw(group, name, source, x, y, z, rot=R()):
+    def screw(group, name, source, x, y, z, rot=NO_ROTATION):
         reuse(group, source, pose(x, y, z, rot) * source.Placement.inverse(), name)
 
     add("Base", "Bridge", "R4-Bridge", base())
@@ -346,7 +349,13 @@ def parts(r3):
         pose(z=YAW_FACE, rot=DOWN) * r3.YawCase.Placement.inverse(),
     )
     add("Camera", "Journal", "R4-Journal", cup())
-    for i, z in enumerate((-10, 9)):
+    # The front case screws capture a flat reverse-load keeper below the journal.
+    keeper = tube(16, 26.4, -15, -14)
+    d = 20.5 / np.sqrt(2)
+    for x, y in product((-d, d), repeat=2):
+        keeper = keeper.cut(disk(1.7, -16, -13, x, y))
+    add("Camera", "Keeper", "R4-Keeper", keeper)
+    for i, z in enumerate((-13.8, 9)):
         shape = tube(25, 31, z, z + 6)
         add("Tilt", f"Race{i}", "6710", shape, density=34000 / shape.Volume)
     d = 20.5 / np.sqrt(2)
@@ -374,7 +383,7 @@ def parts(r3):
         ),
     ):
         reuse("Camera", r3.getObject(name), shift)
-    assert len(set(i.name for i in items)) == len(items)
+    assert len({i.name for i in items}) == len(items)
     return items
 
 

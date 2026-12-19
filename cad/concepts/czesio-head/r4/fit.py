@@ -1,12 +1,15 @@
 """Measure R4 seats with OpenCascade and screen moving pairs with FCL."""
 
-from itertools import product, combinations
+from itertools import combinations, product
 
-import numpy as np
-from motion import frames, solve, PIVOT, SHAFT, ROD, SIDES, LIMITS
-from model import App, P, R, V, Y, Z, build, moved, placement, loads, box
 import fcl
-from clearance import mesh, transform, penetration
+import numpy as np
+
+from model import App, P, R, V, Y, Z, box, build, loads, moved, placement
+from motion import LIMITS, PIVOT, ROD, SHAFT, SIDES, frames, solve
+
+# model adds the directory with the R3 mesh helpers to the import path.
+from clearance import mesh, penetration, transform
 
 
 def world(items, q):
@@ -44,7 +47,11 @@ def seats(items):
     for name in ("Race0", "Race1"):
         for member in ("Journal", "Housing"):
             assert objects[member].shape.distToShape(objects[name].shape)[0] < 1e-6
-    print("Rod ends and drive axes seated at 27 poses")
+    lower = objects["Race0"].shape
+    np.testing.assert_allclose(
+        objects["Keeper"].shape.distToShape(lower)[0], 0.2, atol=1e-6
+    )
+    print("Rod ends and drive axes seated at 27 poses, reverse keeper gap 0.20 mm")
 
 
 def neutral(items):
@@ -183,7 +190,7 @@ def sweep(items):
                     continue
                 if (
                     "Pitch" in (groups[a], groups[b])
-                    and set((groups[a], groups[b])) & {"Tilt", "Camera"}
+                    and {groups[a], groups[b]} & {"Tilt", "Camera"}
                     and p != -15
                 ):
                     continue
