@@ -16,6 +16,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 try:
     from cad_frames import fit_model
+    from oak4 import populate as populate_oak4
 finally:
     sys.path.pop(0)
 
@@ -151,10 +152,7 @@ def oak4(body, shape):
     # Origin midway between the two bottom M4 holes. X looks out of the window.
     rotation = App.Rotation(V(0, 1, 0), V(0, 0, 1), V(1, 0, 0), "ZXY")
     shape.Placement = App.Placement(V(17.05, 0, 21.25), rotation) * shape.Placement
-    if len(shape.Solids) != 45:
-        raise ValueError("Check the OAK enclosure revision")
-    feature(body, "Enclosure", "OAK 4 D · common enclosure",
-            [checked_solid(s) for s in shape.Solids], (0.13, 0.15, 0.18))
+    populate_oak4(body, [checked_solid(s) for s in shape.Solids])
     datum(body, "MountFrame", 0)
 
 

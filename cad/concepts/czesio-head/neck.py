@@ -6,15 +6,16 @@ import numpy as np
 from numpy import cos, sin
 
 # Coordinates relative to the centre of the two rows on top of the torso.
-PIVOT = np.array([0.0, 0.0, 125.0])
-EYES = np.array([64.0, 0.0, 44.0])  # Front lip, mid-width, lens height
+DECK = 28.5
+PIVOT = np.array([8.0, 0.0, 115.0])
+EYES = np.array([54.0, 0.0, 44.0])  # Front lip at the housing centre
 LIMITS = ((-60, 60), (-15, 40), (-15, 15))
 SIDE = np.array([1.0, -1.0])  # Left, right
-CRANK, ROD = 38.0, 60.0
-# Flanges point outboard. Rod centres are 2 mm outboard of the flanges.
+CRANK, ROD = 38.0, 53.0
+# Flanges point outboard. Rod centres are 3 mm outboard of the flanges.
 FLANGE_Y = 43.0 * SIDE
-MOTOR = np.array([[-58.0, 45.0, -53.0], [-58.0, -45.0, -53.0]])
-LUG = np.array([[-31.0, 45.0, 0.0], [-31.0, -45.0, 0.0]])
+MOTOR = np.array([[-63.0, 46.0, -43.0], [-63.0, -46.0, -43.0]])
+LUG = np.array([[-32.0, 46.0, 0.0], [-32.0, -46.0, 0.0]])
 SHAFT = MOTOR.copy()
 SHAFT[:, 1] = FLANGE_Y
 
@@ -60,7 +61,10 @@ def solve(pitch, roll):
     lever = CRANK * (-dx * sin(a) + dz * cos(a))
     if np.any(lever < 1e-6):
         raise ValueError("Crank axis at dead centre")
+    # Housing Y is the projection of the lower pin axis onto the plane
+    # normal to the rod. Include clocking error relative to the upper pin.
     lateral = dx * sin(p) * sin(r) + dy * cos(r) + dz * cos(p) * sin(r)
+    cosine = (cos(r) - dy * lateral / ROD**2) / np.sqrt(1 - (dy / ROD) ** 2)
     jp = (dx * az - dz * ax) / lever
     jr = ly * (dx * cos(r) * sin(p) - dy * sin(r) + dz * cos(p) * cos(r)) / lever
     return Solution(
@@ -69,7 +73,7 @@ def solve(pitch, roll):
         tips,
         lugs,
         1000 * ROD / lever,
-        np.degrees(np.arcsin(lateral / ROD)),
+        np.degrees(np.arccos(np.clip(cosine, -1, 1))),
     )
 
 
@@ -84,6 +88,8 @@ def forward(angles, seed=(0.0, 0.0)):
         raise ValueError("Expected two finite angles per sample")
     q = np.broadcast_to(np.asarray(seed, dtype=float), a.shape).copy()
     bounds = np.array(LIMITS[1:]).T
+    if not np.isfinite(q).all() or (q < bounds[0]).any() or (q > bounds[1]).any():
+        raise ValueError("Invalid pose seed")
     for _ in range(15):
         s = solve(q[..., 0], q[..., 1])
         residual = a - s.angles
@@ -127,6 +133,53 @@ def joint_pd(angles, rates, desired, kp, kd, hold, torque_limit, seed=(0.0, 0.0)
     return q, dq, pair
 
 
+@dataclass
+class PairGuard:
+    """Offline, fail-together check. Recreate only after a deliberate reset."""
+
+    max_age: float
+    max_skew: float
+    torque_limit: float
+    force_limit: float
+    fault: str = ""
+
+    def __post_init__(self):
+        if not all(
+            np.isfinite(v) and v > 0
+            for v in (self.max_age, self.max_skew, self.torque_limit, self.force_limit)
+        ):
+            raise ValueError("Expected finite positive pair limits")
+
+    def evaluate(self, now, timestamps, healthy, *args, seed=(0.0, 0.0)):
+        """Use a common monotonic clock in seconds. Return a complete pair or raise."""
+        if self.fault:
+            raise ValueError(self.fault)
+        try:
+            status = np.asarray(healthy)
+            ages = float(now) - np.asarray(timestamps, dtype=float)
+            if (
+                status.shape != (2,)
+                or status.dtype != np.dtype(bool)
+                or not status.all()
+            ):
+                raise ValueError("Missing or faulted crank")
+            if (
+                ages.shape != (2,)
+                or not np.isfinite(ages).all()
+                or ages.min() < 0
+                or ages.max() > self.max_age
+                or np.ptp(ages) > self.max_skew
+            ):
+                raise ValueError("Stale or unsynchronised crank feedback")
+            q, dq, effort = joint_pd(*args, torque_limit=self.torque_limit, seed=seed)
+            if np.any(abs(effort) * solve(*q).force_per_nm > self.force_limit):
+                raise ValueError("Rod force bound exceeded")
+            return q, dq, effort
+        except (ValueError, TypeError, np.linalg.LinAlgError) as error:
+            self.fault = str(error) or "Invalid crank pair"
+            raise ValueError(self.fault) from error
+
+
 def check():
     pitch, roll = poses()
     s = solve(pitch, roll)
@@ -163,6 +216,21 @@ def check():
     np.testing.assert_raises(ValueError, joint_pd, *args, 0.001)
     np.testing.assert_raises(ValueError, forward, [80, -50])
     np.testing.assert_raises(ValueError, forward, [np.nan, 1])
+    np.testing.assert_raises(ValueError, forward, solve(41, 0).angles, (41, 0))
+    valid = (1.0, [0.998, 0.999], [True, True])
+    for times, health in [
+        ([0.98, 0.999], [True, True]),
+        ([0.996, 0.999], [True, True]),
+        ([0.999, 0.999], [True, False]),
+        ([1.001, 1.0], [True, True]),
+    ]:
+        guard = PairGuard(0.008, 0.002, 0.8, 20)
+        np.testing.assert_allclose(guard.evaluate(*valid, *args)[2], pair)
+        np.testing.assert_raises(ValueError, guard.evaluate, 1.0, times, health, *args)
+        np.testing.assert_raises(ValueError, guard.evaluate, *valid, *args)
+    limited = PairGuard(0.008, 0.002, 0.8, 0.01)
+    np.testing.assert_raises(ValueError, limited.evaluate, *valid, *args)
+    assert limited.fault == "Rod force bound exceeded"
 
 
 if __name__ == "__main__":

@@ -146,10 +146,19 @@ separately as a reference.
 
 The [camera](electronics/OAK-4-D-Wide.FCStd) uses the midpoint of the
 two bottom M4 holes as its origin. X points forward, Y left, Z up.
-The front lip is 47.95 mm forward of the origin. Link the working
-`Body` or the matching `Enclosure` in the local supplier file with
-the same placement. The latter uses the common Luxonis enclosure STEP
-for mechanical checks. Use the Wide sensor specification for optics.
+The front lip is 47.95 mm forward of the origin. Link `Body` in either
+the working model or the local supplier file with the same placement.
+Use `Enclosure` alone in the supplier file for mechanical checks.
+The common STEP contains two superimposed front windows and adhesive
+layers. The non-IR assembly uses the three-aperture window. The spare
+pair is hidden under `AlternateWindow`, outside the installed body.
+
+The [product photo](https://shop.luxonis.com/products/oak-4-d?variant=46428694479071)
+and [Luxonis diagram](https://oak-files.fra1.cdn.digitaloceanspaces.com/OAK4-D/OAK-4-D_product-diag.webp)
+guide the silver finish, tinted glass and cyan example state of the RGB
+light. The AP203 file contains no colour data. In the local supplier file,
+hide `Optics` to remove the illustrative mask, lenses and light. Use the
+Wide sensor specification for optics.
 
 ## Local supplier models
 
@@ -185,3 +194,42 @@ splits the STEP at the flange seat for external clearance checks. The split
 does not describe internal bearings. The J10010L open shells are visual
 references only. For the [kit flange](#actuators) fit, keep `KitRotor`
 visible and omit the supplier `Output`.
+
+## Raspberry Pi 5 and RBE on Czesio
+
+Open [Controllers](../assemblies/Controllers.FCStd) for the removable,
+two-sided [tray](../parts/printed/Controller-Tray.FCStd). The origin is at
+the top of the torso halfway between the rails. Four M4 screws at
+(±62.5, ±30) suspend the tray independently of the head. The RBE V2.0
+assembly fits above it, on four M3 bosses with insulating washers.
+Its mounting pattern centre moves to (2, 5, −35) mm. Do not install the
+original controller carrier as well.
+
+The [Pi 5](electronics/Raspberry-Pi-5.FCStd) uses the centre of its
+58 × 49 mm hole pattern on the underside as the mounting datum. Four
+M2.5 × 8 screws enter the bosses below the tray. The board faces down,
+with USB and Ethernet towards the left shoulder and USB-C towards the back.
+The [Raspberry Pi drawing](https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008347-DS-1-raspberry-pi-5-mechanical-drawing.pdf)
+is a reference. Check the plug bodies, actual cooler, thread inserts,
+air intake, storage access and the switched supply before making the tray.
+The Pi mounting plane is at (21, 12, −60) mm. The cooler envelope leaves
+7.68 mm to the battery and the board clears the shoulder by 2.14 mm.
+Remove the head and disconnect plugs. Once the four screws are out, slide
+the tray 6 mm to the right (−Y) before lifting. Trial-fit the strap and
+confirm access to the emergency stop with the cover installed.
+
+## Head bearings and rod ends
+
+For the neck prototype, use the [THK RAU6008](https://tech.thk.com/en/products/pdfs/en_a18_032.pdf)
+60 × 76 × 8 ring. The stationary pilot locates the inner ring and the
+rotating cup carries the outer ring. The solid model represents the shared
+installation space of both rings. Use the vendor data for preload and fits.
+The [NMB L-1260ZZ](https://product.minebeamitsumi.com/en/product/category/bearing/miniature_small/parts/L1260ZZ.html)
+is a 6 × 12 × 4 shielded radial bearing.
+
+Each [igus KBRM-03 or KBLM-03](https://igus.partcommunity.com/3d-cad-models/FileService/CatalogFile/igus/igubal_gelenklager/gelenkkopf/kbrm_kblm_english.pdf?doctype=pdf&rev=1764658710018)
+is supplied with its spherical insert. The separate igubal-Ball body is
+the moving insert of that purchase. Order two right-hand lower and two
+left-hand upper female ends. The 3 mm pin, socket sweep and 13 mm head
+are mounting envelopes. Check the actual swivel travel with the installed
+washer and screw. Match the upper M3 jam nut to the left-hand thread.
