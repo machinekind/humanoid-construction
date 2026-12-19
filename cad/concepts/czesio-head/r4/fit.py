@@ -4,6 +4,7 @@ from itertools import combinations, product
 
 import fcl
 import numpy as np
+
 from model import App, P, R, V, Y, Z, box, build, loads, moved, placement
 from motion import LIMITS, PIVOT, ROD, SHAFT, SIDES, frames, solve
 
@@ -301,7 +302,15 @@ def sweep(items, frames=frames, extra=None):
 
 
 def sockets(
-    items, solve=solve, frames=frames, pivot=PIVOT, shaft=SHAFT, rod_length=ROD
+    items,
+    solve=solve,
+    frames=frames,
+    pivot=PIVOT,
+    shaft=SHAFT,
+    rod_length=ROD,
+    *,
+    extra=None,
+    spins=(-5, 0, 5),
 ):
     """Check spin and stud error at the two pins, spacers, saddle and locknuts."""
 
@@ -313,8 +322,6 @@ def sockets(
         {
             "R4-Reaction",
             "R5-Reaction",
-            "R5-Spacer",
-            "SHCS-M3x18",
             "Neck-Spacer",
             "SHCS-M3x16",
         },
@@ -334,7 +341,7 @@ def sockets(
     arms = {
         s: subset(
             s + "Drive",
-            {"Neck-Crank", "R5-Crank", "R5-Shim", "SHCS-M3x14", "SHCS-M3x12"},
+            {"Neck-Crank", "R5-Crank", "SHCS-M3x12"},
         )
         for s in SIDES
     }
@@ -345,16 +352,18 @@ def sockets(
                 for i in items
                 if i.group == s + "Rod"
                 and (i.shape.CenterOfGravity.z > rod_length / 2) == upper
-                and i.part not in ("Stud-M3x30", "Stud-M3x35", "Stud-M3x40")
+                and not i.part.startswith("Stud-")
             ]
         )
         for s in SIDES
         for upper in (True, False)
     }
     minima = {}
-    for p, r, error in product(
-        range(-15, 41, 5), range(-15, 16, 5), (-0.125, 0, 0.125)
-    ):
+    pitch, roll = list(range(-15, 41, 5)), list(range(-15, 16, 5))
+    if extra is not None:
+        pitch.extend(extra[0])
+        roll.extend(extra[1])
+    for p, r, error in product(pitch, roll, (-0.125, 0, 0.125)):
         sol = solve(p, r, rod_length + error)
         transform(top, placement(frames(0, p, r)["Tilt"]))
         for index, side in enumerate(SIDES):
@@ -364,7 +373,7 @@ def sockets(
             z = V(*(sol.lugs[index] - sol.tips[index])).normalize()
             x = Y.cross(z).normalize()
             root = P(V(*(sol.tips[index] + pivot)), R(x, z.cross(x), z, "ZXY"))
-            for spin, upper in product((-5, 0, 5), (True, False)):
+            for spin, upper in product(spins, (True, False)):
                 rod = rods[side, upper]
                 transform(rod, root * P(V(0, 0, error if upper else 0), R(Z, spin)))
                 for label, other in (
