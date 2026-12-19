@@ -19,3 +19,5 @@ r5/installed/Gaze.png filter=lfs diff=lfs merge=lfs -text
 r5/installed/Profile.png filter=lfs diff=lfs merge=lfs -text
 r5/installed/R5.png filter=lfs diff=lfs merge=lfs -text
 r5/installed/Standing.png filter=lfs diff=lfs merge=lfs -text
+r5/installed/R3.png filter=lfs diff=lfs merge=lfs -text
+r5/installed/R4.png filter=lfs diff=lfs merge=lfs -text
