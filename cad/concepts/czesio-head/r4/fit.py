@@ -8,6 +8,7 @@ import numpy as np
 from model import App, P, R, V, Y, Z, box, build, loads, moved, placement
 from motion import LIMITS, PIVOT, ROD, SHAFT, SIDES, frames, solve
 
+# isort: split
 # model adds the directory with the R3 mesh helpers to the import path.
 from clearance import mesh, penetration, transform
 
@@ -82,6 +83,59 @@ def neutral(items):
         if volume > 0.001:
             raise ValueError(f"{a} and {b}: {volume:.3f} mm³ interference")
     print(f"{len(items)} nominal solids/parts plus controller tabs and mounting screws")
+
+
+def service(items):
+    """Check straight tool and screw head sweeps at each relevant build stage."""
+    import Part
+
+    geometry = world(items, (0, 0, 0))
+    screws = [i for i in items if i.part.startswith(("SHCS-", "Shoulder-"))]
+    for i in screws:
+        absent = set()
+        if i.part == "SHCS-M4x10":
+            absent = {"LeftCase", "RightCase"}
+        if i.name.startswith("Front") or i.name in {f"Link{n}" for n in range(26, 32)}:
+            absent = {"Reaction", "Link35", "Link37"}
+        if i.name.startswith("Rear"):
+            absent = {"Oak"}
+        if i.part == "SHCS-M4x8":
+            absent = {"Gimbal"}
+        shape = geometry[i.name]
+        point = shape.Placement.Base
+        axis = shape.Placement.Rotation.multVec(Z)
+        head = max((v.Point - point).dot(axis) for v in shape.Vertexes)
+        tip = min((v.Point - point).dot(axis) for v in shape.Vertexes)
+        radius = max((v.Point - point).cross(axis).Length for v in shape.Vertexes)
+        key = 1.5 if i.part.startswith("SHCS-M3") else 2.0
+        for r, length in [(radius + 0.04, head - tip + 1), (key, 45)]:
+            probe = Part.makeCylinder(r, length, point + axis * (head + 0.01), axis)
+            for name, other in geometry.items():
+                if name == i.name or name in absent:
+                    continue
+                assert penetration(probe, other) < 0.001, (i.name, name)
+    print(f"Checked {len(screws)} driver and extraction paths")
+
+    # The completed motor cartridge enters the ring from above before fitting
+    # the reaction plate, its studs, the shoulder pivots and the rods.
+    hoop = geometry["Gimbal"]
+    top = hoop.optimalBoundingBox(False).ZMax
+    inside = Part.makeCylinder(41.5, top, V(PIVOT[0], 0, 0)).common(
+        box(PIVOT[0] - 41, PIVOT[0] + 41, -38, 38, 0, top)
+    )
+    blocked = box(-180, 180, -180, 180, 0, top).cut(inside)
+    for i in items:
+        if i.group not in ("Tilt", "Camera"):
+            continue
+        if (
+            i.name.startswith(("Leg", "Roll"))
+            or i.part in ("R4-Reaction", "Neck-Coupler", "igubal-Ball", "Neck-Spacer")
+            or (i.group == "Tilt" and i.part == "SHCS-M3x16")
+        ):
+            continue
+        s = geometry[i.name]
+        assert penetration(s, blocked) < 0.001, i.name
+    print("Vertical insertion through the pitch ring")
 
 
 def sweep(items):
@@ -261,5 +315,6 @@ if __name__ == "__main__":
     items = build()
     seats(items)
     neutral(items)
+    service(items)
     sweep(items)
     sockets(items)
