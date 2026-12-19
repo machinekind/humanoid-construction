@@ -1,0 +1,13 @@
+"""Rebuild the standalone R5 document in a clean FreeCAD 1.1 session."""
+
+import sys
+from pathlib import Path
+
+original_paths = sys.path.copy()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    import document
+
+    document.create()
+finally:
+    sys.path[:] = original_paths
