@@ -242,6 +242,7 @@ python document.py
 python packaging_check.py
 python check.py
 python evaluation.py
+python bom.py /tmp/Czesio-Head-R6-BOM.csv
 python cable.py
 python components.py /tmp/czesio-r6-models --export
 ```
@@ -255,5 +256,13 @@ python components.py /tmp/czesio-r6-models
 
 The solver writes the CSV in the selected temporary directory.
 Use `python evaluation.py --write` to refresh the load and cost tables.
+
+The [BOM export](bom.py) checks the quantities and masses in the saved
+head against the purchase schedule. Its 38 component rows count 140
+installed pieces. The last three rows charge sleeve blanks, laser cutting
+and anodising once each. Keep those rows in cost totals and exclude them
+from part counts. Gross PLN, stock, hours and installed mass are line
+totals. Dimensions and volume describe one finished part, with envelope
+sides sorted by length. Keep left and right versions of handed parts.
 
 [motor]: https://www.worldrobotconference.com/profile/robot/download/2025/06/30/%E8%BE%BE%E5%A6%99%E7%A7%91%E6%8A%80DAMIAO%20-%202025%E5%B9%B4%E4%BA%A7%E5%93%81%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C_20250630192546A441.pdf#page=7
