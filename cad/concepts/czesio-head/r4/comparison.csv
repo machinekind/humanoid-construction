@@ -1,0 +1,26 @@
+measure,unit,R3,R4,R4_minus_R3
+Installed before wiring,kg,2.156110,2.000237,-0.155872
+All moving groups,kg,1.770173,1.432372,-0.337801
+Yaw payload,kg,1.770173,1.074305,-0.695868
+Roll payload,kg,0.910783,1.271989,0.361206
+Pitch payload including gimbal,kg,0.938559,1.353152,0.414593
+Yaw neutral inertia,kg m^2,0.005215,0.002379,-0.002836
+Yaw joint gravity,Nm,0.000000,0.003292,0.003292
+Pitch neutral inertia,kg m^2,0.002788,0.004342,0.001554
+Pitch joint gravity,Nm,0.330332,0.309097,-0.021235
+Roll neutral inertia,kg m^2,0.003853,0.005491,0.001638
+Roll joint gravity,Nm,0.097110,0.133864,0.036754
+Z hold,Nm,0.000000,0.003292,0.003292
+Left hold,Nm,0.241487,0.150768,-0.090719
+Right hold,Nm,0.241494,0.150811,-0.090683
+Z move,Nm,0.175018,0.141189,-0.033829
+Left move,Nm,0.359079,0.260096,-0.098982
+Right move,Nm,0.359085,0.260093,-0.098992
+Z both,Nm,0.270940,0.144569,-0.126371
+Left both,Nm,0.605954,0.532583,-0.073372
+Right both,Nm,0.605951,0.532567,-0.073384
+"Rod proxy, both",N,16.248516,17.993182,1.744665
+Crank speed,rpm,23.574475,39.850163,16.275688
+Z speed,rpm,15.000000,15.000000,0.000000
+R3 orientation sample in range,poses,1092.000000,692.000000,-400.000000
+R3 gaze sample in range,rays,156.000000,152.000000,-4.000000
