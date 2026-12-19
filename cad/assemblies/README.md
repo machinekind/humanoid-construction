@@ -22,6 +22,11 @@ omits the head, Raspberry Pi and RBE board. The [artwork](../NOTICE.md#czesio-ma
 is embedded in the models. The eye profiles, fine print and concealed
 cable runs are approximate.
 
+For the [OAK 4 D Wide head concept](../concepts/czesio-head/README.md),
+open [Czesio-Head.FCStd](../concepts/czesio-head/Czesio-Head.FCStd).
+It links the standing robot and [Head.FCStd](Head.FCStd). Open the latter
+to set yaw, pitch and roll or inspect the two crank linkages.
+
 Each eye uses a linked ISO 7093-1 M4 washer and ISO 4032 M4 nut.
 **Substitute** marks parts selected by fit where the exact model is
 unknown. The arm guides use ISO 7089 M4 washers. The cable ties link
