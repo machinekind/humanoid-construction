@@ -5,13 +5,13 @@ from itertools import product
 import fcl
 import numpy as np
 
+import face
 import layout as g
-import mount
 
 # isort: split
 import fit
 from clearance import mesh, penetration, transform
-from model import App, box, loads, moved, placement, pose
+from model import App, R, Y, box, loads, moved, placement, pose
 
 
 def envelope(shape):
@@ -201,8 +201,26 @@ def sweep(items, targets):
         )
 
 
+def bolt_corners(items, board):
+    """Thread adjustment on the nearest point to the board, including nominal overtravel."""
+    shapes = {i.name: i.shape for i in items}
+    for p, r in [(-15.0, 15.0), (-16.9, 16.0), (-17.03, 16.10)]:
+        for index, name in enumerate(("Link138", "Link148")):
+            roll = r if index else -r
+            gaps = []
+            for error in (-0.125, 0, 0.125):
+                sol = g.solve(p, roll, g.ROD + error)
+                drive = pose(*(g.PIVOT + g.SHAFT[index]), R(Y, -sol.angles[index]))
+                screw = moved(shapes[name], drive)
+                gaps.append((screw.distToShape(board)[0], error))
+            gap, error = min(gaps)
+            print(name, p, roll, "length error", error, "RBE gap", round(gap, 3), "mm")
+            assert gap > 0
+
+
 if __name__ == "__main__":
-    parts = list(mount.base(mount.donor.build()))
+    parts = face.build()
     fixed = obstacles()
     exact(parts, fixed)
+    bolt_corners(parts, fixed["RBE"])
     sweep(parts, fixed)
