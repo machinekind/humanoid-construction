@@ -27,6 +27,8 @@ Yaw rates 50g offset 0mm,Nm,0.180850,0.140543,-0.040307
 Left rates 50g offset 0mm,Nm,0.575316,0.497828,-0.077488
 Right rates 50g offset 0mm,Nm,0.575300,0.497812,-0.077488
 Rod rates 50g offset 0mm,N,19.716487,14.536616,-5.179871
+Extra pull at crank goal 50g,N,0.000000,0.042635,0.042635
+Extra pull at rod goal 50g,N,0.000000,1.007385,1.007385
 Yaw rates 50g offset 0mm + tether,Nm,0.197970,0.157663,-0.040307
 Left rates 50g offset 0mm + tether,Nm,0.600987,0.522819,-0.078168
 Right rates 50g offset 0mm + tether,Nm,0.601938,0.523473,-0.078465
@@ -57,6 +59,12 @@ Right scan peak 50g,Nm,0.323528,0.290569,-0.032958
 Yaw scan RMS 50g,Nm,0.120647,0.120055,-0.000592
 Left scan RMS 50g,Nm,0.088943,0.076746,-0.012197
 Right scan RMS 50g,Nm,0.132428,0.121104,-0.011324
+Yaw rated loss equivalent hold 0g,s,0.030488,0.578728,0.548240
+Left rated loss equivalent hold 0g,s,63.931150,52.810901,-11.120248
+Right rated loss equivalent hold 0g,s,63.967433,52.808794,-11.158638
+Yaw rated loss equivalent scan 50g,s,40.937998,40.537471,-0.400527
+Left rated loss equivalent scan 50g,s,22.249108,16.565447,-5.683661
+Right rated loss equivalent scan 50g,s,49.323430,41.248846,-8.074584
 Ball left lower scan 50g,N,7.672754,6.073354,-1.599400
 Ball left upper scan 50g,N,7.734800,6.129370,-1.605430
 Ball right lower scan 50g,N,8.724761,7.460617,-1.264144
