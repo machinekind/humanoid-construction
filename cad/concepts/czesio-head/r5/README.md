@@ -6,6 +6,10 @@ Select **Joint angles (degrees)** and edit **Yaw Deg** (±60°),
 Set all three to zero for neutral. The document includes the solids,
 inverse kinematics and travel clamps. It moves without external macros.
 
+Open [Czesio with R5](Czesio-with-R5.FCStd) to inspect the head on the
+standing robot. The [installed views](installed/README.md) include full
+height, front, side, rear and turned views and matched R3, R4 and R5 portraits.
+
 | Neutral | Drive side | Combined motion |
 | --- | --- | --- |
 | ![R5 with the ventilated hood](Head.png) | ![Base motors and linkages with the optics hidden](Drives.png) | ![R5 yaw 30°, pitch 24°, roll −12°](Tilt.png) |
