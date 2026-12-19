@@ -97,12 +97,27 @@ def jaw_clearance(items):
             assert exact > 0 and abs(exact - gap) < 0.15
 
 
+def optics(items):
+    """Bound the jaw against the lower stereo ray using the R3 glass mask as pupil."""
+    obj = {i.name: i.shape for i in items}
+    foot = obj["Oak"].Placement.Base
+    x, z = foot.x + 52.72 - 6.05, foot.z + 44.27 - 22.75
+    for name in face.PANELS:
+        assert obj[name].BoundBox.XMax < x
+    jaw = obj["Chin"].optimalBoundingBox(False)
+    gap = z - jaw.ZMax - (jaw.XMax - x) * np.tan(np.radians(79.5 / 2))
+    print("Vertical ray to jaw bounding box", round(gap, 3), "mm")
+    assert gap > 0
+
+
 def run(tasks):
     items = face.build()
     for task in tasks:
         if task == "neutral":
             fit.seats(items, g.frames, g.PIVOT, g.ROD)
             fit.neutral(items, g.frames)
+        elif task == "optics":
+            optics(items)
         elif task == "service":
             service(items)
         elif task == "sweep":
@@ -118,4 +133,4 @@ def run(tasks):
 
 
 if __name__ == "__main__":
-    run(sys.argv[1:] or ["neutral", "service", "sweep", "jaw", "sockets"])
+    run(sys.argv[1:] or ["neutral", "optics", "service", "sweep", "jaw", "sockets"])
