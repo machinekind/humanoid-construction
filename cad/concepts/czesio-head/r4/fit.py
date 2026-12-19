@@ -13,16 +13,16 @@ from motion import LIMITS, PIVOT, ROD, SHAFT, SIDES, frames, solve
 from clearance import mesh, penetration, transform
 
 
-def world(items, q):
+def world(items, q, frames=frames):
     locations = {k: placement(v) for k, v in frames(*q).items()}
     return {i.name: moved(i.shape, locations[i.group]) for i in items}
 
 
-def seats(items):
+def seats(items, frames=frames, pivot=PIVOT, rod_length=ROD):
     objects = {i.name: i for i in items}
     for i in items:
         assert i.shape.isValid() and len(i.shape.Solids) > 0, i.name
-        if i.part.startswith("R4-"):
+        if i.part.startswith(("R4-", "R5-")):
             assert len(i.shape.Solids) == 1, i.name
     for q in product(*[(lo, 0, hi) for lo, hi in LIMITS]):
         poses = {k: placement(v) for k, v in frames(*q).items()}
@@ -30,7 +30,7 @@ def seats(items):
             arm, rod = poses[side + "Drive"], poses[side + "Rod"]
             for z, name, parent in [
                 (0, ("Link137", "Link147")[i], arm),
-                (ROD, ("Link139", "Link149")[i], poses["Tilt"]),
+                (rod_length, ("Link139", "Link149")[i], poses["Tilt"]),
             ]:
                 point = parent.multVec(objects[name].shape.CenterOfGravity)
                 assert (rod.multVec(V(0, 0, z)) - point).Length < 1e-5, (q, name)
@@ -64,7 +64,7 @@ def seats(items):
             for index in ("0", "1"):
                 spacer = objects[name + "Shim" + index].shape
                 if joint == "Pitch":
-                    spacer = moved(spacer, P(V(*PIVOT), R()))
+                    spacer = moved(spacer, P(V(*pivot), R()))
                 assert abs(spacer.distToShape(seat)[0] - 0.05) < 1e-6, name
     for name in ("Race0", "Race1"):
         for member in ("Journal", "Housing"):
@@ -76,8 +76,8 @@ def seats(items):
     print("Rod ends and drive axes seated at 27 poses, reverse keeper gap 0.20 mm")
 
 
-def neutral(items):
-    solids = world(items, (0, 0, 0))
+def neutral(items, frames=frames):
+    solids = world(items, (0, 0, 0), frames)
     doc = App.openDocument(str(loads.CAD / "assemblies/Controllers.FCStd"))
     try:
         for link in doc.Controllers.Group:
@@ -106,11 +106,11 @@ def neutral(items):
     print(f"{len(items)} nominal solids/parts plus controller tabs and mounting screws")
 
 
-def service(items):
+def service(items, frames=frames, pivot=PIVOT):
     """Check straight tool and screw head sweeps at each relevant build stage."""
     import Part
 
-    geometry = world(items, (0, 0, 0))
+    geometry = world(items, (0, 0, 0), frames)
     screws = [i for i in items if i.part.startswith(("SHCS-", "Shoulder-"))]
     for i in screws:
         absent = set()
@@ -141,8 +141,8 @@ def service(items):
     # the reaction plate, its studs, the shoulder pivots and the rods.
     hoop = geometry["Gimbal"]
     top = hoop.optimalBoundingBox(False).ZMax
-    inside = Part.makeCylinder(41.5, top, V(PIVOT[0], 0, 0)).common(
-        box(PIVOT[0] - 41, PIVOT[0] + 41, -38, 38, 0, top)
+    inside = Part.makeCylinder(41.5, top, V(pivot[0], 0, 0)).common(
+        box(pivot[0] - 41, pivot[0] + 41, -38, 38, 0, top)
     )
     blocked = box(-180, 180, -180, 180, 0, top).cut(inside)
     for i in items:
@@ -150,7 +150,14 @@ def service(items):
             continue
         if (
             i.name.startswith(("Leg", "Roll"))
-            or i.part in ("R4-Reaction", "Neck-Coupler", "igubal-Ball", "Neck-Spacer")
+            or i.part
+            in (
+                "R4-Reaction",
+                "R5-Reaction",
+                "Neck-Coupler",
+                "igubal-Ball",
+                "Neck-Spacer",
+            )
             or (i.group == "Tilt" and i.part == "SHCS-M3x16")
         ):
             continue
@@ -159,7 +166,7 @@ def service(items):
     print("Vertical insertion through the pitch ring")
 
 
-def sweep(items):
+def sweep(items, frames=frames):
     # Split off contacting joints. All other moving pairs are screened.
     members = {}
     groups = {}
@@ -178,7 +185,7 @@ def sweep(items):
             key = i.name + "Rotor"
         if i.part == "igubal-Ball":
             key = i.group + "Ball"
-        if i.part == "R4-Post":
+        if i.name in ("LeftPost", "RightPost"):
             key = "Upright"
         if i.part == "DM-J3507-2EC (48 V)":
             key = i.name
@@ -188,9 +195,15 @@ def sweep(items):
             key = i.group + "Pin"
         if i.part == "R4-Sleeve":
             key = i.group + "Sleeve"
-        if i.part == "Neck-Crank":
+        if i.name in ("LeftCrank", "RightCrank"):
             key = i.group + "Arm"
-        if i.part in ("Neck-Crown", "Neck-LeftTemple", "Neck-RightTemple", "R4-Chin"):
+        if i.part in (
+            "Neck-Crown",
+            "Neck-LeftTemple",
+            "Neck-RightTemple",
+            "R4-Chin",
+            "R5-Hood",
+        ):
             key = "Shell"
         add(key, i.group, i.shape)
     for x, y in product((-38.8, 11.8), (-119, 106)):
@@ -275,28 +288,55 @@ def sweep(items):
     print(count, "configurations")
     for pair, (gap, q) in minima.items():
         print(*pair, f"{gap:.3f} mm at {q}")
+    return minima
 
 
-def sockets(items):
+def sockets(
+    items, solve=solve, frames=frames, pivot=PIVOT, shaft=SHAFT, rod_length=ROD
+):
     """Check spin and stud error at the two pins, spacers, saddle and locknuts."""
 
     def subset(group, parts):
         return mesh([i.shape for i in items if i.group == group and i.part in parts])
 
-    top = subset("Tilt", {"R4-Reaction", "Neck-Spacer", "SHCS-M3x16"})
+    top = subset(
+        "Tilt",
+        {
+            "R4-Reaction",
+            "R5-Reaction",
+            "R5-Spacer",
+            "SHCS-M3x18",
+            "Neck-Spacer",
+            "SHCS-M3x16",
+        },
+    )
     obstacle = subset(
         "Base",
-        {"Neck-Saddle", "R4-Bridge", "R4-Post", "SHCS-M3x8", "DM-J3507-2EC (48 V)"},
+        {
+            "Neck-Saddle",
+            "R5-Bridge",
+            "R5-Post",
+            "R4-Bridge",
+            "R4-Post",
+            "SHCS-M3x8",
+            "DM-J3507-2EC (48 V)",
+        },
     )
-    arms = {s: subset(s + "Drive", {"Neck-Crank", "SHCS-M3x12"}) for s in SIDES}
+    arms = {
+        s: subset(
+            s + "Drive",
+            {"Neck-Crank", "R5-Crank", "R5-Shim", "SHCS-M3x14", "SHCS-M3x12"},
+        )
+        for s in SIDES
+    }
     rods = {
         (s, upper): mesh(
             [
                 i.shape
                 for i in items
                 if i.group == s + "Rod"
-                and (i.shape.CenterOfGravity.z > ROD / 2) == upper
-                and i.part != "Stud-M3x30"
+                and (i.shape.CenterOfGravity.z > rod_length / 2) == upper
+                and i.part not in ("Stud-M3x30", "Stud-M3x35", "Stud-M3x40")
             ]
         )
         for s in SIDES
@@ -306,15 +346,15 @@ def sockets(items):
     for p, r, error in product(
         range(-15, 41, 5), range(-15, 16, 5), (-0.125, 0, 0.125)
     ):
-        sol = solve(p, r, ROD + error)
+        sol = solve(p, r, rod_length + error)
         transform(top, placement(frames(0, p, r)["Tilt"]))
         for index, side in enumerate(SIDES):
             transform(
-                arms[side], P(V(*(PIVOT + SHAFT[index])), R(Y, -sol.angles[index]))
+                arms[side], P(V(*(pivot + shaft[index])), R(Y, -sol.angles[index]))
             )
             z = V(*(sol.lugs[index] - sol.tips[index])).normalize()
             x = Y.cross(z).normalize()
-            root = P(V(*(sol.tips[index] + PIVOT)), R(x, z.cross(x), z, "ZXY"))
+            root = P(V(*(sol.tips[index] + pivot)), R(x, z.cross(x), z, "ZXY"))
             for spin, upper in product((-5, 0, 5), (True, False)):
                 rod = rods[side, upper]
                 transform(rod, root * P(V(0, 0, error if upper else 0), R(Z, spin)))
@@ -330,6 +370,7 @@ def sockets(items):
     for key, v in minima.items():
         print(key, v)
     assert min(v[0] for v in minima.values()) > 0
+    return minima
 
 
 if __name__ == "__main__":

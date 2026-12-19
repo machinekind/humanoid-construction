@@ -2,8 +2,9 @@
 
 from itertools import product
 
+import motion
 from model import HERE, App, loads, parts, placement
-from motion import CRANK, LIMITS, LUG, MOTOR, PIVOT, ROD, SHAFT, SIDES, frames
+from motion import LIMITS, SIDES, frames
 
 TARGET = HERE / "Czesio-Head-R4.FCStd"
 LABELS = {
@@ -22,7 +23,10 @@ def vector(v):
     return "vector(" + "; ".join(map(str, v)) + ")"
 
 
-def controls(doc):
+def controls(doc, kinematics=motion):
+    CRANK, ROD = kinematics.CRANK, kinematics.ROD
+    MOTOR, LUG = kinematics.MOTOR, kinematics.LUG
+    PIVOT, SHAFT = kinematics.PIVOT, kinematics.SHAFT
     pose = doc.addObject("App::VarSet", "Pose")
     pose.Label = "Joint angles (degrees)"
     rotations = []
@@ -89,7 +93,7 @@ def controls(doc):
     doc.recompute()
 
 
-def check_pose(doc):
+def check_pose(doc, frames=frames):
     for q in product(*[(lo, 0, hi) for lo, hi in LIMITS]):
         doc.Pose.YawDeg, doc.Pose.PitchDeg, doc.Pose.RollDeg = q
         doc.recompute()
@@ -124,28 +128,32 @@ def colour(item):
     return "a4abb2"
 
 
-def create():
+def create(
+    target=TARGET,
+    kinematics=motion,
+    make_parts=parts,
+    document_name="CzesioR4",
+    paint=colour,
+):
     """Run from FreeCAD with the GUI active, to persist colours and lens transparency."""
     import FreeCADGui as Gui
     from oak4 import rgb
 
-    from model import CAMERA_FOOT
-
     source_path = str(loads.CAD / "assemblies/Head.FCStd")
     if any(d.FileName == source_path for d in App.listDocuments().values()):
         raise RuntimeError("Close the R3 assembly before regenerating")
-    if TARGET.exists():
-        raise FileExistsError(f"Move {TARGET.name} aside before regenerating")
+    if target.exists():
+        raise FileExistsError(f"Move {target.name} aside before regenerating")
     source = App.openDocument(source_path)
     try:
-        model = parts(source)
-        doc = App.newDocument("CzesioR4")
-        controls(doc)
+        model = make_parts(source)
+        doc = App.newDocument(document_name)
+        controls(doc, kinematics)
         for i in model:
             host = doc.getObject(i.group)
             if i.name == "Oak":
                 feature = host.newObject("App::Part", "Oak")
-                feature.Placement = App.Placement(CAMERA_FOOT, App.Rotation())
+                feature.Placement = i.shape.Placement
                 for optical in source.Oak.LinkedObject.Group:
                     if not hasattr(optical, "Shape") or optical.Shape.isNull():
                         continue
@@ -159,7 +167,7 @@ def create():
                 feature = host.newObject("Part::Feature", i.name)
                 feature.Shape = i.shape.copy()
                 feature.ViewObject.DisplayMode = "Shaded"
-                feature.ViewObject.ShapeColor = rgb(colour(i))
+                feature.ViewObject.ShapeColor = rgb(paint(i))
                 feature.ViewObject.LineWidth = 1.0
             feature.Label = f"{i.part}  ·  {i.name}"
             feature.addProperty("App::PropertyString", "OrderCode", "Parts")
@@ -167,7 +175,7 @@ def create():
             feature.addProperty("App::PropertyFloat", "EstimatedGrams", "Parts")
             feature.EstimatedGrams = i.body.mass * 1000
         doc.recompute()
-        check_pose(doc)
+        check_pose(doc, kinematics.frames)
         view = Gui.getDocument(doc.Name).activeView()
         view.setCameraOrientation(
             App.Rotation(
@@ -179,18 +187,19 @@ def create():
         )
         view.fitAll()
         Gui.updateGui()
-        doc.saveAs(str(TARGET))
+        doc.saveAs(str(target))
     finally:
         App.closeDocument(source.Name)
 
 
-def verify():
-    from model import build
+def verify(target=TARGET, kinematics=motion, model=None):
+    if model is None:
+        from model import build
 
-    model = build()
-    doc = App.openDocument(str(TARGET))
+        model = build()
+    doc = App.openDocument(str(target))
     try:
-        check_pose(doc)
+        check_pose(doc, kinematics.frames)
         for i in model:
             obj = doc.getObject(i.name)
             assert (
