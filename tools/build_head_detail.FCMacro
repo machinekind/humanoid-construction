@@ -23,7 +23,7 @@ def build(path):
     camera = App.openDocument(str(SUPPLIER / "OAK-4-D-Wide-detail.FCStd"), True)
     motor = App.openDocument(str(SUPPLIER / "DM-J3507-2EC-detail.FCStd"), True)
     replacements = {
-        ("OAK-4-D-Wide", "Body"): camera.Enclosure,
+        ("OAK-4-D-Wide", "Body"): camera.Body,
         ("DM-J3507-2EC", "Body"): motor.CaseSolids,
         ("DM-J3507-2EC", "Rotor"): motor.FlangeSolids,
     }
@@ -33,7 +33,16 @@ def build(path):
         key = Path(original.Document.FileName).stem, original.Name
         if key in replacements:
             before = link.Placement
-            link.LinkedObject = replacements[key]
+            target = replacements[key]
+            # The supplier case and flange have different face indices from the working drive.
+            if key[0] == "DM-J3507-2EC":
+                colour = link.ViewObject.ShapeMaterial.DiffuseColor[:3]
+                link.ViewObject.setElementColors({})
+            link.LinkedObject = target
+            if key[0] == "DM-J3507-2EC":
+                link.ViewObject.setElementColors(
+                    {f"Face{i + 1}": colour for i in range(len(target.Shape.Faces))}
+                )
             if not before.isSame(link.Placement, 1e-6):
                 raise ValueError(f"{link.Label} moved during substitution")
             counts[key] += 1

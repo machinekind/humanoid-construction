@@ -1,0 +1,15 @@
+<robot name="czesio_head_fixture">
+  <link name="torso_link" />
+  <joint name="head_mount" type="fixed">
+    <parent link="torso_link" />
+    <child link="head_locked" />
+    <origin xyz="0 0 0.237175861" />
+  </joint>
+  <link name="head_locked">
+    <inertial>
+      <mass value="2.16065914" />
+      <origin xyz="-0.002384477 0.000216234 0.089609160" />
+      <inertia ixx="0.0115924076" ixy="-0.0000010905" ixz="-0.0018653342" iyy="0.0118403298" iyz="0.0000318175" izz="0.0056480348" />
+    </inertial>
+  </link>
+</robot>

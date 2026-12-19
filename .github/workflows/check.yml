@@ -23,3 +23,10 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           "$RUNNER_TEMP/FreeCAD.AppImage" --appimage-extract-and-run freecadcmd -c \
             "import sys; sys.path.insert(0, 'tools'); from check_parts import main; main([])"
+      - name: Verify the head mechanism, payload and controller tray
+        run: |
+          python3 -m pip install --target "$RUNNER_TEMP/head-python" \
+            --python-version 3.11 --only-binary=:all: numpy==1.26.4 python-fcl==0.7.0.10
+          "$RUNNER_TEMP/FreeCAD.AppImage" --appimage-extract-and-run freecadcmd -c \
+            "import sys, pathlib; sys.path[:0] = ['cad/concepts/czesio-head', '$RUNNER_TEMP/head-python']; import verify; verify.main(); pathlib.Path('$RUNNER_TEMP/head-verified').touch()"
+          test -f "$RUNNER_TEMP/head-verified"

@@ -28,25 +28,38 @@ use [the local detail assembly](README.md#working-geometry-and-local-detail).
 
 | Feature | X | Y | Z |
 | --- | ---: | ---: | ---: |
-| Front lip at lens height | 64.00 | 0 | 44.00 |
-| Bottom mounting pair | 16.05 | ±37.50 | 22.75 |
-| Rear mounting pair | −3.34 | ±37.50 | 55.50 |
-| M12 socket end | −2.84 | 18.38 | 36.66 |
+| Front lip at housing centre | 54.00 | 0 | 44.00 |
+| Glass mask, stereo apertures | 52.72 | ±37.50 | 44.27 |
+| Glass mask, RGB aperture | 52.72 | 0 | 44.27 |
+| Bottom mounting pair | 6.05 | ±37.50 | 22.75 |
+| Rear mounting pair | −13.34 | ±37.50 | 55.50 |
+| M12 socket end | −12.84 | 18.38 | 36.66 |
 
-The STEP transformation is $(X,Y,Z)=(33.10+Z_s,X_s,44+Y_s)$. The lower
-M4 axes are 47.95 behind the lip. The 5 mm thick, 20 mm deep rail is
-part of the [yoke](../../parts/head/Neck-Yoke.FCStd). Two M4×8 screws
+The STEP transformation is $(X,Y,Z)=(23.10+Z_s,X_s,44+Y_s)$. The lower
+M4 axes are 47.95 behind the lip. The 5 mm thick, 20 mm deep
+[rail](../../parts/head/Neck-Rail.FCStd) bolts to the roll carrier. Two M4×8 screws
 through Ø4.4 clearance holes enter the factory bottom taps by a nominal
 3 mm. Verify usable thread depth, installed screw length and contact
 at both pads before tightening. Fit the M12 plug with the crown removed.
 
-At neutral the eye line is about 1.229 m above the floor. At 40° down and
+The unused rear pair would constrain a second mounting plane. Add a
+slotted support only if vibration testing justifies it. The glass mask
+is 3.72 mm ahead of the leading edge of the shell and the outer glass
+surface is 4.25 mm ahead. These offsets are fixed throughout head
+motion. The supplier STEP defines the apertures but does not establish
+the true entrance pupils.
+
+At neutral the eye line is about 1.219 m above the floor. At 40° down and
 zero roll, the nominal centre ray meets a flat floor about 1.48 m forward
 of the yaw axis. The bottom stereo ray reaches about 0.29 m forward, using
 half the vertical field angle. This is a geometric estimate using the lip as
 the pupil. Lens distortion, stereo rectification, the torso and raised arms
 can cut that field. Compare all four corners of all three raw images and the
-rectified stereo overlap, shell off and on. Test the hands at working range.
+rectified stereo overlap, shell off and on. At 40° down the bottom RGB ray reaches about 0.37 m ahead.
+The nominal stereo field misses the floor directly underneath the head.
+A target 0.40 m forward, 0.20 m to either side and 0.80 m above the
+floor is geometrically inside both fields at 40° down. Record actual
+hand and foot targets to check arm occlusion and usable depth.
 Luxonis lists fixed focus from 85 cm for Wide RGB and 19.6 cm for the
 Wide stereo sensors. An in-focus hand and valid depth are separate tests.
 
@@ -62,13 +75,20 @@ limits. Reweigh the moving assembly after any change.
 
 Connect the onboard computer to **Data In** and the OAK to **PoE Out**
 on an active [PoE+ injector][startup] in the torso. Specify 2.5GBASE-T
-end to end for full link speed. The neutral model shows a rear service
-loop and a fixed 60 mm radius bend through the bridge slot. The 6.4 mm
-jacket clears the bridge by 2.60 mm. Hide **Head wiring** before
-moving the head. Validate bend radius, strain relief and clearance on
+end to end for full link speed. In [Head.FCStd](../../assemblies/Head.FCStd) the
+6.4 mm Ethernet lead runs from the M12 strain relief around the right
+edge of the deck and down behind the bridge. In neutral the jacket clears
+the deck by 5.17 mm and the right motor saddle by 8.57 mm. The modelled
+segment has a 259 mm centreline and a minimum bend radius of about 45 mm.
+The segment ends inside the torso, before the injector.
+
+Hide **Head wiring** before moving the head. Validate bend radius, strain relief and clearance on
 the actual harness throughout the motion. The [48 V motor branch](mechanics.md#48-v-supply) is separate from PoE+.
 
-![Neutral Ethernet lead and rear access](views/Harness.png)
+The rear view shows connector access before the loop was moved outward.
+Use the assembly above for the current route.
+
+![Rear access to the camera connector](views/Harness.png)
 
 [oak]: https://shop.luxonis.com/products/oak-4-d?variant=46428694479071
 [hardware]: https://docs.luxonis.com/hardware/products/oak-4-d

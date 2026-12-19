@@ -62,28 +62,39 @@ inner ring. A zero quantity indicates a reference or spare model.
 
 | Model | Quantity in [Roboto](assemblies/Roboto.FCStd) |
 | --- | ---: |
-| [Neck-Ball — 4 mm ball on pin](parts/head/Neck-Ball.FCStd) | 0 |
-| [Neck-Bearing — 6 × 12 × 4 bearing envelope](parts/head/Neck-Bearing.FCStd) | 0 |
-| [Neck-Bridge — Chest bridge · 125 mm pitch](parts/head/Neck-Bridge.FCStd) | 0 |
-| [Neck-Bumper — Yaw stop post](parts/head/Neck-Bumper.FCStd) | 0 |
+| [Neck-Brace — Fork tie and pitch stops](parts/head/Neck-Brace.FCStd) | 0 |
+| [Neck-Bridge — Controller-clearance bridge](parts/head/Neck-Bridge.FCStd) | 0 |
+| [Neck-Bumper — M4 yaw stop post](parts/head/Neck-Bumper.FCStd) | 0 |
+| [Neck-Collar — Roll inner race spacer](parts/head/Neck-Collar.FCStd) | 0 |
+| [Neck-Coupler — Compliant drive bush](parts/head/Neck-Coupler.FCStd) | 0 |
 | [Neck-Crank — 38 mm crank](parts/head/Neck-Crank.FCStd) | 0 |
-| [Neck-Cross — Ankle-style pitch cross](parts/head/Neck-Cross.FCStd) | 0 |
+| [Neck-Cross — Shouldered pitch and roll cross](parts/head/Neck-Cross.FCStd) | 0 |
 | [Neck-Crown — Vented crown](parts/head/Neck-Crown.FCStd) | 0 |
-| [Neck-Deck — Yaw platform](parts/head/Neck-Deck.FCStd) | 0 |
-| [Neck-Dog — Yaw stop pin](parts/head/Neck-Dog.FCStd) | 0 |
-| [Neck-Fork — Twin pitch upright](parts/head/Neck-Fork.FCStd) | 0 |
+| [Neck-Deck — Bearing-supported yaw platform](parts/head/Neck-Deck.FCStd) | 0 |
+| [Neck-Dog — M4 yaw stop dog](parts/head/Neck-Dog.FCStd) | 0 |
+| [Neck-Fork — Pitch upright · stepped bearing seat](parts/head/Neck-Fork.FCStd) | 0 |
+| [Neck-Hub — Twin dog input hub](parts/head/Neck-Hub.FCStd) | 0 |
 | [Neck-Jaw — Vented chin and mandible](parts/head/Neck-Jaw.FCStd) | 0 |
-| [Neck-LeftGuard — Service plate](parts/head/Neck-LeftGuard.FCStd) | 0 |
+| [Neck-Keeper — Journal end washer](parts/head/Neck-Keeper.FCStd) | 0 |
 | [Neck-LeftTemple — Vented left cheek plate](parts/head/Neck-LeftTemple.FCStd) | 0 |
-| [Neck-LugPin — Lug pin](parts/head/Neck-LugPin.FCStd) | 0 |
-| [Neck-RightGuard — Service plate](parts/head/Neck-RightGuard.FCStd) | 0 |
+| [Neck-MotorPlate — Yaw front case clamp](parts/head/Neck-MotorPlate.FCStd) | 0 |
+| [Neck-OAK-Dummy — OAK static mass fixture](parts/head/Neck-OAK-Dummy.FCStd) | 0 |
+| [Neck-PitchPad — Replaceable pitch stop facing](parts/head/Neck-PitchPad.FCStd) | 0 |
+| [Neck-Rail — OAK bottom rail](parts/head/Neck-Rail.FCStd) | 0 |
 | [Neck-RightTemple — Vented right cheek plate](parts/head/Neck-RightTemple.FCStd) | 0 |
-| [Neck-Rod — 60 mm pushrod with ball seats](parts/head/Neck-Rod.FCStd) | 0 |
-| [Neck-Saddle — Side motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
-| [Neck-Seat — Recessed yaw drive carrier](parts/head/Neck-Seat.FCStd) | 0 |
-| [Neck-Shaft — Roll shaft](parts/head/Neck-Shaft.FCStd) | 0 |
-| [Neck-Stud — Crank pin](parts/head/Neck-Stud.FCStd) | 0 |
-| [Neck-Yoke — Camera yoke and transverse lug](parts/head/Neck-Yoke.FCStd) | 0 |
+| [Neck-Rim — Rotating bearing cup](parts/head/Neck-Rim.FCStd) | 0 |
+| [Neck-Ring — Outer race clamp](parts/head/Neck-Ring.FCStd) | 0 |
+| [Neck-Rod — Turnbuckle stud · M3 RH and LH](parts/head/Neck-Rod.FCStd) | 0 |
+| [Neck-RollPad — Replaceable roll stop facing](parts/head/Neck-RollPad.FCStd) | 0 |
+| [Neck-Saddle — Registered motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
+| [Neck-Seat — Fixed inner pilot](parts/head/Neck-Seat.FCStd) | 0 |
+| [Neck-Shaft — Roll shaft · tapped ends](parts/head/Neck-Shaft.FCStd) | 0 |
+| [Neck-Shim — M3 housing washer](parts/head/Neck-Shim.FCStd) | 0 |
+| [Neck-Spacer — M3 narrow shoulder washer](parts/head/Neck-Spacer.FCStd) | 0 |
+| [Neck-Spine — Roll carrier and stop follower](parts/head/Neck-Spine.FCStd) | 0 |
+| [Neck-StopSleeve — Yaw bumper sleeve](parts/head/Neck-StopSleeve.FCStd) | 0 |
+| [Neck-Tie — Motor tie rail](parts/head/Neck-Tie.FCStd) | 0 |
+| [Neck-Yoke — Rear lug beam](parts/head/Neck-Yoke.FCStd) | 0 |
 
 ### Printed
 
@@ -92,6 +103,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Camera-Bracket — Camera mount, saved faceted geometry](parts/printed/Camera-Bracket.FCStd) | 0 |
 | [Camera-Support — Camera support bracket](parts/printed/Camera-Support.FCStd) | 0 |
 | [Chest-Bracket-V3 — Chest bracket v3](parts/printed/Chest-Bracket-V3.FCStd) | 0 |
+| [Controller-Tray — Removable RBE and Pi carrier](parts/printed/Controller-Tray.FCStd) | 0 |
 | [Head-Lower — Lower head cover](parts/printed/Head-Lower.FCStd) | 1 |
 | [Head-Upper — Upper head cover](parts/printed/Head-Upper.FCStd) | 1 |
 | [PCB-Adapter-V4 — PCB adapter v4](parts/printed/PCB-Adapter-V4.FCStd) | 0 |
@@ -131,6 +143,11 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [Bearing-130x165x18 — Waist deep-groove bearing](components/bearings/Bearing-130x165x18.FCStd) | 1 |
 | [Bearing-G8 — Spherical bearing, outer ring](components/bearings/Bearing-G8.FCStd) | 8 |
 | [Cross-16x40 — 16 x 40 cross bearing](components/bearings/Cross-16x40.FCStd) | 2 |
+| [KBLM-03 — igubal · LH rod end, M3](components/bearings/KBLM-03.FCStd) | 0 |
+| [KBRM-03 — igubal · RH rod end, M3](components/bearings/KBRM-03.FCStd) | 0 |
+| [NMB-L-1260ZZ — Shielded radial bearing · 6 × 12 × 4](components/bearings/NMB-L-1260ZZ.FCStd) | 0 |
+| [THK-RAU6008 — Crossed roller ring · 60 × 76 × 8](components/bearings/THK-RAU6008.FCStd) | 0 |
+| [igubal-Ball — K series ball · bore 3 mm](components/bearings/igubal-Ball.FCStd) | 0 |
 
 ### Electronics
 
@@ -144,6 +161,7 @@ inner ring. A zero quantity indicates a reference or spare model.
 | [RBE-Board — RBE V2.0 substrate](components/electronics/RBE-Board.FCStd) | 1 |
 | [RBE-Board-design — RBE bare substrate, mechanical design](components/electronics/RBE-Board-design.FCStd) | 0 |
 | [RDK-X5-PCB — RDK X5 board and connector clearances](components/electronics/RDK-X5-PCB.FCStd) | 0 |
+| [Raspberry-Pi-5 — Raspberry Pi 5 · installation envelope](components/electronics/Raspberry-Pi-5.FCStd) | 0 |
 
 ### Fasteners
 
@@ -161,7 +179,9 @@ are counted as low heads. Check head height before substitution.
 | [LowHead-M4x6 — Low-profile M4 x 6](components/fasteners/LowHead-M4x6.FCStd) | 4 | 0 | 4 |
 | [LowHead-M4x8 — Low-profile M4 x 8](components/fasteners/LowHead-M4x8.FCStd) | 38 | 20 | 18 |
 | [Nut-M3 — Hexagon nut M3](components/fasteners/Nut-M3.FCStd) | 4 | 0 | 4 |
+| [Nut-M3-LH — M3 left hand locknut](components/fasteners/Nut-M3-LH.FCStd) | 0 | 0 | 0 |
 | [Nut-M4 — Hexagon nut M4](components/fasteners/Nut-M4.FCStd) | 0 | 0 | 0 |
+| [Pin-3x7 — 3 × 7 locating pin](components/fasteners/Pin-3x7.FCStd) | 0 | 0 | 0 |
 | [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd) | 0 | 30 | 0 |
 | [Pin-4x22 — Dowel pin 4 x 22](components/fasteners/Pin-4x22.FCStd) | 0 | 30 | 0 |
 | [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd) | 0 | 20 | 0 |
@@ -188,6 +208,7 @@ are counted as low heads. Check head height before substitution.
 | [Standoff-M3x15 — Brass standoff, 15 mm body and 3 mm stud](components/fasteners/Standoff-M3x15.FCStd) | 0 | 10 | 0 |
 | [Washer-Large-M4 — Large series washer M4](components/fasteners/Washer-Large-M4.FCStd) | 0 | 0 | 0 |
 | [Washer-M4 — Plain washer M4](components/fasteners/Washer-M4.FCStd) | 0 | 0 | 0 |
+| [Washer-PA-M3 — Insulating washer 3.2 × 7 × 0.5](components/fasteners/Washer-PA-M3.FCStd) | 0 | 0 | 0 |
 
 ### Panel
 
