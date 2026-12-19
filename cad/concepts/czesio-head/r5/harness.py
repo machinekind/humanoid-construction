@@ -15,21 +15,29 @@ DIRECTION = -A[:, :, 0]
 START = EXIT + BOOT * DIRECTION
 
 
-def paths(length, end=(-100.0, 0.0, 0.0), arrival=(1.0, 0.0, 0.0), ratio=1.0):
+def paths(
+    length,
+    end=(-100.0, 0.0, 0.0),
+    arrival=(1.0, 0.0, 0.0),
+    ratio=1.0,
+    *,
+    start=START,
+    direction=DIRECTION,
+):
     # Solve one cubic Bezier per pose with tangent directions fixed by the
     # plug and a proposed guide. Use the same length for every pose.
     end = np.array(end)
-    chord = np.linalg.norm(START - end, axis=-1)
+    chord = np.linalg.norm(start - end, axis=-1)
     if chord.max() >= length:
         raise ValueError(f"{length} mm is shorter than the {chord.max():.1f} mm chord")
 
     def curve(h, u):
         h = h[:, None]
         points = [
-            START,
-            START + DIRECTION * h,
+            start,
+            start + direction * h,
             end - h * ratio * np.array(arrival),
-            np.broadcast_to(end, START.shape),
+            np.broadcast_to(end, start.shape),
         ]
 
         def sample(v):
@@ -40,7 +48,7 @@ def paths(length, end=(-100.0, 0.0, 0.0), arrival=(1.0, 0.0, 0.0), ratio=1.0):
         a = 1 - u
         return sample([a**3, 3 * a * a * u, 3 * a * u * u, u**3])
 
-    lo = np.zeros(len(START))
+    lo = np.zeros(len(start))
     hi = lo + length * 2
     for _ in range(22):
         mid = (lo + hi) / 2
@@ -59,15 +67,24 @@ def paths(length, end=(-100.0, 0.0, 0.0), arrival=(1.0, 0.0, 0.0), ratio=1.0):
     return path, radius.min(1), chord
 
 
-def collisions(path):
+def collisions(
+    path,
+    *,
+    items=None,
+    frames=g.frames,
+    exits=EXIT,
+    directions=DIRECTION,
+    obstacles=None,
+):
     import fcl
     import fit
 
     import design
 
-    items = design.build()
+    if items is None:
+        items = design.build()
     groups = {
-        k: fit.mesh([i.shape for i in items if i.group == k]) for k in g.frames(0, 0, 0)
+        k: fit.mesh([i.shape for i in items if i.group == k]) for k in frames(0, 0, 0)
     }
     # Two rear torso bounds from the assembly sweep.
     groups["Rear"] = fit.mesh(
@@ -76,6 +93,9 @@ def collisions(path):
             design.box(-96, -13, -65, -18, -85.5, -45.5),
         ]
     )
+
+    if obstacles:
+        groups["Chest"] = fit.mesh(obstacles)
 
     def primitive(kind, start, end, radius):
         axis = end - start
@@ -86,10 +106,10 @@ def collisions(path):
         return obj
 
     contacts = {}
-    for q, start, normal, points in zip(COURSE, EXIT, DIRECTION, path, strict=True):
-        t = g.frames(*q)
+    for q, start, normal, points in zip(COURSE, exits, directions, path, strict=True):
+        t = frames(*q)
         for group, obj in groups.items():
-            if group != "Rear":
+            if group not in ("Rear", "Chest"):
                 fit.transform(obj, design.old.placement(t[group]))
         # Exclude 1 mm at the intended socket mating interface.
         barrel = primitive(fcl.Cylinder, start + normal, points[0], 8)
