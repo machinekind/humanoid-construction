@@ -20,7 +20,6 @@ from model import (
     loads,
     moved,
     pose,
-    post,
     profile,
     solid_body,
 )
@@ -99,6 +98,35 @@ def saddle(sign):
     return u if sign == 1 else u.mirror(V(), Y)
 
 
+def upright():
+    """Relieve the forward edge for the jaw. Keep the two 6 mm shoulder seats."""
+    h = g.PIVOT[2] - 6
+    section = [
+        (-16, -h),
+        (18, -h),
+        (18, -h + 13),
+        (1, -48),
+        (-1, -33),
+        (1, -21),
+        (9, -5),
+        (9, 0),
+        (-9, 0),
+        (-9, -5),
+        (-15, -47),
+        (-16, -h + 13),
+    ]
+    u = profile(section, -3, 6).fuse(disk(9, -3, 3))
+    u = u.cut(disk(6, -4, 2)).cut(disk(5, 1, 4))
+    # Lightening hole under the roll stop screw.
+    pocket = profile([(-11, -54), (-3, -54), (-5, -27), (-9, -27)], -4, 8)
+    u = u.cut(pocket.fuse(disk(4, -4, 4, -7, -54)).fuse(disk(2, -4, 4, -7, -27)))
+    u = moved(u, pose(rot=R(X, 90)))
+    u = u.fuse(box(-8, 8, -3, 3, -h - 1.5, -h))
+    for x in (-12, 12):
+        u = u.cut(disk(1.5, -h - 1, -h + 11, x))
+    return u.removeSplitter()
+
+
 def base(items):
     for i in items:
         n = i.name
@@ -110,9 +138,11 @@ def base(items):
             yield changed(i, saddle(np.sign(i.body.centre[1])), "R6-Saddle")
         elif n.endswith("Post"):
             s = int(np.sign(i.body.centre[1]))
-            q = pose(g.PIVOT[0], 54 * s, g.PIVOT[2], R(Z, 0 if s == 1 else 180))
+            q = pose(g.PIVOT[0], 54, g.PIVOT[2])
             stop = pose(g.PIVOT[0] - 2.45, 51 * s, g.PIVOT[2] - 11.47, R(Z, -s * Y))
-            a = moved(post(g.PIVOT[2] - 6), q).cut(box(15, 19, -60, 60, 0, 45))
+            a = moved(upright(), q)
+            if s == -1:
+                a = a.mirror(V(), Y)
             a = a.cut(moved(disk(1.5, -7, 1).fuse(disk(1.8, -0.35, 1)), stop))
             yield changed(i, a, "R6-Post")
         elif "Foot" in n:
