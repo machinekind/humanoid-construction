@@ -72,6 +72,16 @@ axes and omits the caps and retaining rings.
 
 ## Actuators
 
+The [J3507](actuators/DM-J3507-2EC.FCStd) uses the flange face as its origin.
+The [head](../assemblies/Head.FCStd) selects the [48 V version](../concepts/czesio-head/mechanics.md#48-v-supply)
+on all three axes. Check the drive label against the link's `OrderCode`.
+The front case seat is 1 mm behind it. The rear seat is 37.9 mm behind
+it, with 3.2 mm of clearance before the M3 threads. The output sketch
+distinguishes six M3 holes on a 24 mm circle and three locating holes
+on a 25 mm circle. The [drawing](https://github.com/dmBots/DM-J3507-2EC/blob/d768163b0c63dd1ce7eb58085edf89a1d2be0efd/drawings/2d/DM-3507-2EC-2D-20261130.PDF)
+calls out a 9 mm centre recess. The STEP measures 8 mm there. Leave the
+centre clear and gauge the actual motor before adding a pilot.
+
 The [J10010L drawing](https://github.com/dmBots/DM-J10010L-2EC/blob/8cb9a8878504b0ef120d860c2606ef676dc93e66/drawings/2d/dm-j10010l-2ec-2D%E5%B0%BA%E5%AF%B8%E5%9B%BE.pdf)
 specifies 5 mm of thread on both M4 case faces and on the M5 output.
 The plain bore in the STEP extends beyond the thread. Measure screw
@@ -131,6 +141,15 @@ end and 2.27 mm beyond the opposite end. The component envelopes reach
 
 The [V4 adapter](../parts/printed/PCB-Adapter-V4.FCStd) is available
 separately as a reference.
+
+## OAK 4 D Wide
+
+The [camera](electronics/OAK-4-D-Wide.FCStd) uses the midpoint of the
+two bottom M4 holes as its origin. X points forward, Y left, Z up.
+The front lip is 47.95 mm forward of the origin. Link the working
+`Body` or the matching `Enclosure` in the local supplier file with
+the same placement. The latter uses the common Luxonis enclosure STEP
+for mechanical checks. Use the Wide sensor specification for optics.
 
 ## Local supplier models
 
