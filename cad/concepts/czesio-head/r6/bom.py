@@ -15,6 +15,18 @@ LOTS = {
     "Laser lots": ("Aluminium", "lots"),
     "Anodising lot": ("Aluminium", "lots"),
 }
+NOTES = {
+    "DM-J3507-2EC (48 V)": "Family price only. Confirm a quote for the 48 V variant.",
+    "6710": "Dimensional reference. Budget allowance per bearing.",
+    "Shoulder-6x8-M5": "Dimensional reference. Budget allowance per screw.",
+    "Pin-3x7": "Motor drawing for fit only. Pack price estimated.",
+    "R6-Chin": "Print allowance based on the minimum print and dye charges.",
+    "SHCS-M4x5": "Pack price based on M4x8.",
+    "R4-Sleeve": "Finishing only. Blanks are charged separately.",
+    "R153002 sleeve blanks": "Eight blanks plus four for selection. Verify material.",
+    "Laser lots": "Separate aluminium cutting charges for 1, 5 and 6 mm stock.",
+    "Anodising lot": "One finishing charge for the aluminium parts.",
+}
 CATEGORIES = {
     "OAK-4-D-Wide": "Camera",
     "DM-J3507-2EC (48 V)": "Drives",
@@ -94,6 +106,7 @@ def schedule(doc, prices):
             "batch_hours": row["hours"],
             "stock_net_pln": row["stock_net_pln"],
             **{f"{s}_gross_pln": row[f"{s}_pln"] for s in ("low", "base", "high")},
+            "pricing_note": NOTES.get(code, ""),
             "reference": row["reference"],
         }
 
