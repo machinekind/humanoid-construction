@@ -9,25 +9,62 @@ import numpy as np
 
 import face
 import layout as g
+import mount
 
 # isort: split
 import cost
+import effort
 import model
 import performance
 import pricing
 
 
-def loads(items):
-    bodies = model.bodies(items)
-    for group, body in bodies.items():
-        print(group, round(body.mass, 6), body.centre)
-    installed = model.loads.combine(
+def installed_body(bodies, kinematics):
+    transforms = kinematics.frames(0, 0, 0)
+    return model.loads.combine(
         [
-            model.loads.located(body, model.placement(g.frames(0, 0, 0)[name]))
+            model.loads.located(body, model.placement(transforms[name]))
             for name, body in bodies.items()
         ]
     )
-    print("Neutral centre", installed.centre)
+
+
+def attribution(final):
+    """Separate the fixed installation from the different head mass and lever arm."""
+    original = mount.donor.build()
+    grid = np.mgrid[-60:61:10, -15:40.1:2.5, -15:15.1:2.5]
+    for label, items, kinematics in [
+        ("R5", original, g.r5),
+        ("Lower stage only", list(mount.base(original)), g),
+        ("R6", final, g),
+    ]:
+        groups = model.bodies(items)
+        body = installed_body(groups, kinematics)
+        moment = body.mass * effort.G * body.centre[0] / 1000
+        demand = effort.dynamics_with_rates(
+            groups, grid, kinematics.frames, kinematics.solve
+        )
+        peak = effort.peak(demand)["loaded"]
+        print(
+            label,
+            "mass kg",
+            body.mass,
+            "centre mm",
+            body.centre,
+            "gravity My Nm",
+            moment,
+            "drives Nm",
+            peak,
+        )
+        if label == "R5":
+            reference = peak
+        elif label == "Lower stage only":
+            np.testing.assert_allclose(peak, reference, atol=1.0e-7)
+
+
+def loads(items):
+    attribution(items)
+    bodies = model.bodies(items)
     port = np.array([-28.89 + face.FORWARD, 18.38, 52.81 - g.r5.BAR_DROP])
     after = performance.report("R6", bodies, g, port=port)
     stream = io.StringIO()
