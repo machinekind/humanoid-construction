@@ -13,3 +13,9 @@ r5/Drives.png filter=lfs diff=lfs merge=lfs -text
 r5/Head.png filter=lfs diff=lfs merge=lfs -text
 r5/Tilt.png filter=lfs diff=lfs merge=lfs -text
 r5/R5-quotation.zip filter=lfs diff=lfs merge=lfs -text
+r5/installed/Back.png filter=lfs diff=lfs merge=lfs -text
+r5/installed/Front.png filter=lfs diff=lfs merge=lfs -text
+r5/installed/Gaze.png filter=lfs diff=lfs merge=lfs -text
+r5/installed/Profile.png filter=lfs diff=lfs merge=lfs -text
+r5/installed/R5.png filter=lfs diff=lfs merge=lfs -text
+r5/installed/Standing.png filter=lfs diff=lfs merge=lfs -text
