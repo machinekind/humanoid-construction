@@ -47,6 +47,8 @@ def reaction():
     a = a.cut(window(x - 5.5, -14, -18, 18, 4))
     for s in (-1, 1):
         a = a.cut(window(-15, 14, 16 * s - 3, 16 * s + 3, 2.95))
+        # Integral roll stops touch the lower rim of the pitch member.
+        a = a.fuse(box(-4, 4, min(25 * s, 42.25 * s), max(25 * s, 42.25 * s), -26, -20))
     return a.removeSplitter()
 
 
@@ -126,7 +128,21 @@ def parts(source):
             sign = 1 if n == "LeftPost" else -1
             q = pose(g.PIVOT[0], 54 * sign, g.PIVOT[2], R(Z, 0 if sign == 1 else 180))
             a = old.post(g.PIVOT[2] - 6)
-            replace(moved(a, q), "R5-Post")
+            drill = pose(
+                g.PIVOT[0] - 2.45, 51 * sign, g.PIVOT[2] - 11.47, R(Z, -sign * Y)
+            )
+            a = moved(a, q).cut(
+                moved(disk(1.5, -7, 1).fuse(disk(1.8, -0.35, 1)), drill)
+            )
+            replace(a, "R5-Post")
+            cap = parts_by_name["Link70"]
+            add(
+                n + "Stop",
+                cap.part,
+                "Base",
+                moved(cap.shape, drill * cap.shape.Placement.inverse()),
+                7.8,
+            )
         elif "Foot" in n:
             shift(i, pose(delta[0]))
         elif n.startswith("Pitch") and n.endswith("Bearing"):
@@ -146,6 +162,23 @@ def parts(source):
                 items.append(i)
         elif n == "Reaction":
             replace(reaction())
+        elif n == "Housing":
+            # Blind thread in the rear ear above the radial M5.
+            replace(i.shape.cut(disk(1.5, 3.2, 8, -37.25, 0)))
+            add(
+                "YawPillar",
+                "Spacer-3.5x5x17",
+                "Tilt",
+                moved(tube(1.75, 2.5, 7, 24), pose(-37.25)),
+            )
+            screw = source.Link39
+            add(
+                "YawStop",
+                "SHCS-M3x20",
+                "Tilt",
+                moved(screw.Shape, pose(-37.25, 0, 24) * screw.Placement.inverse()),
+                7.8,
+            )
         elif i.group == "Tilt" and (
             i.part in ("Neck-Spacer", "igubal-Ball", "SHCS-M3x16")
         ):
