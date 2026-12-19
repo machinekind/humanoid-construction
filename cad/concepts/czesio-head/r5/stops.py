@@ -9,6 +9,7 @@ import geometry as g
 
 # isort: split
 import effort
+import fit
 import motion
 
 
@@ -132,3 +133,13 @@ if __name__ == "__main__":
     items = design.build()
     angles = limits(items)
     faults(design.old.bodies(items), angles)
+    fit.sockets(
+        items,
+        g.solve,
+        g.frames,
+        g.PIVOT,
+        g.SHAFT,
+        g.ROD,
+        extra=angles[1:],
+        spins=(-10, -5, 0, 5, 10),
+    )
