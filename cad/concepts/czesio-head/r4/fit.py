@@ -4,7 +4,6 @@ from itertools import combinations, product
 
 import fcl
 import numpy as np
-
 from model import App, P, R, V, Y, Z, box, build, loads, moved, placement
 from motion import LIMITS, PIVOT, ROD, SHAFT, SIDES, frames, solve
 
@@ -106,7 +105,7 @@ def neutral(items, frames=frames):
     print(f"{len(items)} nominal solids/parts plus controller tabs and mounting screws")
 
 
-def service(items, frames=frames, pivot=PIVOT):
+def service(items, frames=frames, pivot=PIVOT, staged=None):
     """Check straight tool and screw head sweeps at each relevant build stage."""
     import Part
 
@@ -122,6 +121,8 @@ def service(items, frames=frames, pivot=PIVOT):
             absent = {"Oak"}
         if i.part == "SHCS-M4x8":
             absent = {"Gimbal"}
+        if staged:
+            absent.update(staged.get(i.name, ()))
         shape = geometry[i.name]
         point = shape.Placement.Base
         axis = shape.Placement.Rotation.multVec(Z)
@@ -166,7 +167,7 @@ def service(items, frames=frames, pivot=PIVOT):
     print("Vertical insertion through the pitch ring")
 
 
-def sweep(items, frames=frames):
+def sweep(items, frames=frames, extra=None):
     # Split off contacting joints. All other moving pairs are screened.
     members = {}
     groups = {}
@@ -253,8 +254,16 @@ def sweep(items, frames=frames):
         ("Torso", "LeftDrive"),
     ]
     count = 0
-    for p, r in product(range(-15, 41, 5), range(-15, 16, 5)):
-        for y in range(-60, 61, 10):
+    yaw, pitch, roll = (
+        list(range(-60, 61, 10)),
+        list(range(-15, 41, 5)),
+        list(range(-15, 16, 5)),
+    )
+    if extra is not None:
+        for samples, endpoints in zip((yaw, pitch, roll), extra, strict=True):
+            samples.extend(endpoints)
+    for p, r in product(pitch, roll):
+        for y in yaw:
             q = y, p, r
             now = {k: placement(v) for k, v in frames(*q).items()}
             for k, obj in meshes.items():
