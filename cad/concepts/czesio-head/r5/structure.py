@@ -68,7 +68,7 @@ def supports(m, name):
     raise ValueError(name)
 
 
-def run(file, h):
+def run(file, h, load_case=supports):
     m = mesh(file, h)
     basis = fe.Basis(m, fe.ElementVector(fe.ElementTetP2()), intorder=2)
     boundary = m.boundary_facets()
@@ -79,7 +79,7 @@ def run(file, h):
             raise ValueError(f"No loaded faces on {file}")
         return selection
 
-    support, loads = supports(m, file.stem)
+    support, loads = load_case(m, file.stem)
     free = basis.complement_dofs(basis.get_dofs(facets=faces(support)))
     force = np.zeros(basis.N)
     attached = np.zeros_like(force)

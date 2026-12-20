@@ -84,14 +84,14 @@ def amounts(row):
     return [D(row[k]) for k in cost.SCENARIOS]
 
 
-def calculate(items, cutting, baseline, hybrid, original=False):
+def calculate(items, cutting, baseline, hybrid, original=False, *, process=PROCESS):
     counts, grams = order.bill(items)
     table = io.StringIO()
     out = csv.writer(table, lineterminator="\n")
     out.writerow(list(next(iter(baseline.values())).keys()))
-    codes = {**PROCESS}
+    codes = {**process}
     if original:
-        codes = {v[0]: (v[0], v[1], v[2]) for v in PROCESS.values()}
+        codes = {v[0]: (v[0], v[1], v[2]) for v in process.values()}
         codes["R4-Post"] = ("R4-Post", "1.15", "1.80")
         codes["R4-Housing"] = ("R4-Housing", "3.60", "3.60")
     for code, qty in sorted(counts.items()):

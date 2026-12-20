@@ -22,7 +22,7 @@ def seats(items, frames=frames, pivot=PIVOT, rod_length=ROD):
     objects = {i.name: i for i in items}
     for i in items:
         assert i.shape.isValid() and len(i.shape.Solids) > 0, i.name
-        if i.part.startswith(("R4-", "R5-")):
+        if i.part.startswith(("R4-", "R5-", "R6-")):
             assert len(i.shape.Solids) == 1, i.name
     for q in product(*[(lo, 0, hi) for lo, hi in LIMITS]):
         poses = {k: placement(v) for k, v in frames(*q).items()}
@@ -106,7 +106,7 @@ def neutral(items, frames=frames):
     print(f"{len(items)} nominal solids/parts plus controller tabs and mounting screws")
 
 
-def service(items, frames=frames, pivot=PIVOT, staged=None):
+def service(items, frames=frames, pivot=PIVOT, staged=None, *, deferred=()):
     """Check straight tool and screw head sweeps at each relevant build stage."""
     import Part
 
@@ -114,7 +114,7 @@ def service(items, frames=frames, pivot=PIVOT, staged=None):
     screws = [i for i in items if i.part.startswith(("SHCS-", "Shoulder-"))]
     for i in screws:
         absent = set()
-        if i.part == "SHCS-M4x10":
+        if i.part == "SHCS-M4x10" and not (staged and i.name in staged):
             absent = {"LeftCase", "RightCase"}
         if i.name.startswith("Front") or i.name in {f"Link{n}" for n in range(26, 32)}:
             absent = {"Reaction", "Link35", "Link37"}
@@ -148,7 +148,7 @@ def service(items, frames=frames, pivot=PIVOT, staged=None):
     )
     blocked = box(-180, 180, -180, 180, 0, top).cut(inside)
     for i in items:
-        if i.group not in ("Tilt", "Camera"):
+        if i.group not in ("Tilt", "Camera") or i.name in deferred:
             continue
         if (
             i.name.startswith(("Leg", "Roll"))
@@ -205,6 +205,7 @@ def sweep(items, frames=frames, extra=None):
             "Neck-RightTemple",
             "R4-Chin",
             "R5-Hood",
+            "R6-Chin",
         ):
             key = "Shell"
         add(key, i.group, i.shape)
@@ -330,6 +331,9 @@ def sockets(
         "Base",
         {
             "Neck-Saddle",
+            "R6-Bridge",
+            "R6-Post",
+            "R6-Saddle",
             "R5-Bridge",
             "R5-Post",
             "R4-Bridge",
