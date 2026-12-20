@@ -1,0 +1,41 @@
+module,part,quantity,installed_g,members
+Head,DM-J3507-2EC (48 V),3,450.000,LeftCase RightCase YawCase
+Head,KBRM-03,4,4.216,LeftLowerSocket LeftUpperSocket RightLowerSocket RightUpperSocket
+Head,NMB-L-1260ZZ,4,10.586,LeftPitchBearing LeftRollBearing RightPitchBearing RightRollBearing
+Head,Nut-M3,4,1.420,LeftLowerNut LeftUpperNut RightLowerNut RightUpperNut
+Head,OAK-4-D-Wide,1,674.000,Oak
+Head,Output (included in drive),3,0.000,LeftFlange RightFlange YawFlange
+Head,Pin-3x7,6,2.316,LeftDowel0 LeftDowel1 RightDowel0 RightDowel1 YawDowel0 YawDowel1
+Head,R7-Bench,1,54.276,Bench
+Head,R7-Bridge,1,106.900,Bridge
+Head,R7-Collar,8,0.393,LeftLowerCollar0 LeftLowerCollar1 LeftUpperCollar0 LeftUpperCollar1 RightLowerCollar0 RightLowerCollar1 RightUpperCollar0 RightUpperCollar1
+Head,R7-Crank,2,21.394,LeftCrank RightCrank
+Head,R7-Gimbal,1,36.492,Gimbal
+Head,R7-Hanger,2,40.136,LeftHanger RightHanger
+Head,R7-Mask,1,89.022,Mask
+Head,R7-NeckGuard,1,10.220,NeckGuard
+Head,R7-Post,2,34.079,LeftPost RightPost
+Head,R7-RollLand,2,0.687,LeftRollLand RightRollLand
+Head,R7-Trunnion,4,15.125,LeftPitchPin LeftRollPin RightPitchPin RightRollPin
+Head,R7-Yoke,1,62.297,Yoke
+Head,SHCS-M3x10,16,16.411,LeftRear0 LeftRear1 LeftRear2 LeftRear3 RightRear0 RightRear1 RightRear2 RightRear3 LeftFoot0 LeftFoot1 RightFoot0 RightFoot1 YawMount0 YawMount1 YawMount2 YawMount3
+Head,SHCS-M3x12,10,11.360,LeftMount0 LeftMount1 RightMount0 RightMount1 YawClamp0 YawClamp1 YawClamp2 YawClamp3 YawClamp4 YawClamp5
+Head,SHCS-M3x14,2,2.492,LeftLowerBolt RightLowerBolt
+Head,SHCS-M3x16,2,2.713,LeftUpperBolt RightUpperBolt
+Head,SHCS-M3x8,18,16.477,LeftGuardBolt RightGuardBolt LeftClamp0 LeftClamp1 LeftClamp2 LeftClamp3 LeftClamp4 LeftClamp5 RightClamp0 RightClamp1 RightClamp2 RightClamp3 RightClamp4 RightClamp5 LeftSkin0 LeftSkin1 RightSkin0 RightSkin1
+Head,SHCS-M4x10,4,8.041,LeftFrontRail LeftBackRail RightFrontRail RightBackRail
+Head,SHCS-M4x8,2,3.628,LeftCameraBolt RightCameraBolt
+Head,Stud-M3x60,2,6.616,LeftTie RightTie
+Head,igubal-Ball (part of KBRM-03),4,1.090,LeftLowerBall LeftUpperBall RightLowerBall RightUpperBall
+Cassette,Cable-Tie-2.5x100,1,0.167,JumperTie
+Cassette,R7-CardFrame,1,21.880,CardFrame
+Cassette,R7-PiFrame,1,35.878,PiFrame
+Cassette,R7-PiLid,1,26.530,PiLid
+Cassette,SHCS-M2.5x8,4,2.289,PiBolt0 PiBolt1 PiBolt2 PiBolt3
+Cassette,SHCS-M3x10,2,2.051,PiLidBolt0 PiLidBolt1
+Cassette,SHCS-M3x8,4,3.662,RbeBolt0 RbeBolt1 RbeBolt2 RbeBolt3
+Cassette,SHCS-M4x10,2,4.020,LeftCardRail RightCardRail
+Cassette,SHCS-M4x8,2,3.628,PiWall0 PiWall1
+Cassette,Washer-PA-M3,4,0.475,RbeInsulator0 RbeInsulator1 RbeInsulator2 RbeInsulator3
+Cassette,Pi (reuse),1,,Pi
+Cassette,RBE (reuse),1,,RBE
