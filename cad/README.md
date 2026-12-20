@@ -64,36 +64,30 @@ inner ring. A zero quantity indicates a reference or spare model.
 | --- | ---: |
 | [Neck-Brace — Fork tie and pitch stops](parts/head/Neck-Brace.FCStd) | 0 |
 | [Neck-Bridge — Controller-clearance bridge](parts/head/Neck-Bridge.FCStd) | 0 |
-| [Neck-Bumper — M4 yaw stop post](parts/head/Neck-Bumper.FCStd) | 0 |
 | [Neck-Collar — Roll inner race spacer](parts/head/Neck-Collar.FCStd) | 0 |
-| [Neck-Coupler — Compliant drive bush](parts/head/Neck-Coupler.FCStd) | 0 |
+| [Neck-Coupler — Flanged drive bush](parts/head/Neck-Coupler.FCStd) | 0 |
 | [Neck-Crank — 38 mm crank](parts/head/Neck-Crank.FCStd) | 0 |
 | [Neck-Cross — Shouldered pitch and roll cross](parts/head/Neck-Cross.FCStd) | 0 |
 | [Neck-Crown — Vented crown](parts/head/Neck-Crown.FCStd) | 0 |
 | [Neck-Deck — Bearing-supported yaw platform](parts/head/Neck-Deck.FCStd) | 0 |
-| [Neck-Dog — M4 yaw stop dog](parts/head/Neck-Dog.FCStd) | 0 |
-| [Neck-Fork — Pitch upright · stepped bearing seat](parts/head/Neck-Fork.FCStd) | 0 |
-| [Neck-Hub — Twin dog input hub](parts/head/Neck-Hub.FCStd) | 0 |
+| [Neck-Fork — Flat pitch upright · stepped seat](parts/head/Neck-Fork.FCStd) | 0 |
+| [Neck-Hub — Flat dowel input hub](parts/head/Neck-Hub.FCStd) | 0 |
 | [Neck-Jaw — Vented chin and mandible](parts/head/Neck-Jaw.FCStd) | 0 |
-| [Neck-Keeper — Journal end washer](parts/head/Neck-Keeper.FCStd) | 0 |
 | [Neck-LeftTemple — Vented left cheek plate](parts/head/Neck-LeftTemple.FCStd) | 0 |
 | [Neck-MotorPlate — Yaw front case clamp](parts/head/Neck-MotorPlate.FCStd) | 0 |
 | [Neck-OAK-Dummy — OAK static mass fixture](parts/head/Neck-OAK-Dummy.FCStd) | 0 |
 | [Neck-PitchPad — Replaceable pitch stop facing](parts/head/Neck-PitchPad.FCStd) | 0 |
 | [Neck-Rail — OAK bottom rail](parts/head/Neck-Rail.FCStd) | 0 |
 | [Neck-RightTemple — Vented right cheek plate](parts/head/Neck-RightTemple.FCStd) | 0 |
-| [Neck-Rim — Rotating bearing cup](parts/head/Neck-Rim.FCStd) | 0 |
+| [Neck-Rim — Registered outer cup](parts/head/Neck-Rim.FCStd) | 0 |
 | [Neck-Ring — Outer race clamp](parts/head/Neck-Ring.FCStd) | 0 |
-| [Neck-Rod — Turnbuckle stud · M3 RH and LH](parts/head/Neck-Rod.FCStd) | 0 |
 | [Neck-RollPad — Replaceable roll stop facing](parts/head/Neck-RollPad.FCStd) | 0 |
-| [Neck-Saddle — Registered motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
+| [Neck-Saddle — Flat motor saddle](parts/head/Neck-Saddle.FCStd) | 0 |
 | [Neck-Seat — Fixed inner pilot](parts/head/Neck-Seat.FCStd) | 0 |
 | [Neck-Shaft — Roll shaft · tapped ends](parts/head/Neck-Shaft.FCStd) | 0 |
-| [Neck-Shim — M3 housing washer](parts/head/Neck-Shim.FCStd) | 0 |
-| [Neck-Spacer — M3 narrow shoulder washer](parts/head/Neck-Spacer.FCStd) | 0 |
+| [Neck-Spacer — M3 ball spacer](parts/head/Neck-Spacer.FCStd) | 0 |
 | [Neck-Spine — Roll carrier and stop follower](parts/head/Neck-Spine.FCStd) | 0 |
-| [Neck-StopSleeve — Yaw bumper sleeve](parts/head/Neck-StopSleeve.FCStd) | 0 |
-| [Neck-Tie — Motor tie rail](parts/head/Neck-Tie.FCStd) | 0 |
+| [Neck-StopSleeve — Captive yaw bumper](parts/head/Neck-StopSleeve.FCStd) | 0 |
 | [Neck-Yoke — Rear lug beam](parts/head/Neck-Yoke.FCStd) | 0 |
 
 ### Printed
@@ -182,6 +176,7 @@ are counted as low heads. Check head height before substitution.
 | [Nut-M3-LH — M3 left hand locknut](components/fasteners/Nut-M3-LH.FCStd) | 0 | 0 | 0 |
 | [Nut-M4 — Hexagon nut M4](components/fasteners/Nut-M4.FCStd) | 0 | 0 | 0 |
 | [Pin-3x7 — 3 × 7 locating pin](components/fasteners/Pin-3x7.FCStd) | 0 | 0 | 0 |
+| [Pin-4x12 — 4 × 12 cylindrical dowel](components/fasteners/Pin-4x12.FCStd) | 0 | 0 | 0 |
 | [Pin-4x18 — Dowel pin 4 x 18](components/fasteners/Pin-4x18.FCStd) | 0 | 30 | 0 |
 | [Pin-4x22 — Dowel pin 4 x 22](components/fasteners/Pin-4x22.FCStd) | 0 | 30 | 0 |
 | [SHCS-M2.5x8 — Socket head screw M2.5 x 8](components/fasteners/SHCS-M2.5x8.FCStd) | 0 | 20 | 0 |
@@ -190,6 +185,7 @@ are counted as low heads. Check head height before substitution.
 | [SHCS-M3x14 — Socket head screw M3 x 14](components/fasteners/SHCS-M3x14.FCStd) | 0 | 0 | 0 |
 | [SHCS-M3x16 — Socket head screw M3 x 16](components/fasteners/SHCS-M3x16.FCStd) | 72 | 80 | 0 |
 | [SHCS-M3x20 — Socket head screw M3 x 20](components/fasteners/SHCS-M3x20.FCStd) | 4 | 0 | 4 |
+| [SHCS-M3x25 — Socket head screw M3 x 25](components/fasteners/SHCS-M3x25.FCStd) | 0 | 0 | 0 |
 | [SHCS-M3x6 — Socket head screw M3 x 6](components/fasteners/SHCS-M3x6.FCStd) | 12 | 20 | 0 |
 | [SHCS-M3x8 — Socket head screw M3 x 8](components/fasteners/SHCS-M3x8.FCStd) | 87 | 80 | 7 |
 | [SHCS-M4x10 — Socket head screw M4 x 10](components/fasteners/SHCS-M4x10.FCStd) | 80 | 100 | 0 |
@@ -205,8 +201,11 @@ are counted as low heads. Check head height before substitution.
 | [SHCS-M6x10 — Socket head screw M6 x 10](components/fasteners/SHCS-M6x10.FCStd) | 2 | 0 | 2 |
 | [SHCS-M6x12 — Socket head screw M6 x 12](components/fasteners/SHCS-M6x12.FCStd) | 0 | 2 | 0 |
 | [SHCS-M6x16 — Socket head screw M6 x 16](components/fasteners/SHCS-M6x16.FCStd) | 0 | 2 | 0 |
+| [Shoulder-5x16-M4 — ISO 7379 · M4 shoulder screw](components/fasteners/Shoulder-5x16-M4.FCStd) | 0 | 0 | 0 |
 | [Standoff-M3x15 — Brass standoff, 15 mm body and 3 mm stud](components/fasteners/Standoff-M3x15.FCStd) | 0 | 10 | 0 |
+| [Stud-M3x30 — M3 × 30 fully threaded rod](components/fasteners/Stud-M3x30.FCStd) | 0 | 0 | 0 |
 | [Washer-Large-M4 — Large series washer M4](components/fasteners/Washer-Large-M4.FCStd) | 0 | 0 | 0 |
+| [Washer-M3 — Plain washer · M3](components/fasteners/Washer-M3.FCStd) | 0 | 0 | 0 |
 | [Washer-M4 — Plain washer M4](components/fasteners/Washer-M4.FCStd) | 0 | 0 | 0 |
 | [Washer-PA-M3 — Insulating washer 3.2 × 7 × 0.5](components/fasteners/Washer-PA-M3.FCStd) | 0 | 0 | 0 |
 
