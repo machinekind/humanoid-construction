@@ -36,6 +36,7 @@ deflection and limits. The [walking study](gait.md) covers a simulated
 RPO with the head payload. Physical bench tests and robot trials are open.
 
 - [Compare R4 with fixed tilt drives and head-mounted yaw](r4/README.md)
+- [Inspect R5 with a lower camera, lighter hood and three travel stops](r5/README.md)
 - [Assembly order and inspection requirements](assembly.md)
 - [Purchasing and fabrication quantities](bom.csv) and [priced R3 order](cost-r3.csv)
 - [26 head sheets and the tray appendix in PDF](drawings/Head-and-tray.pdf)

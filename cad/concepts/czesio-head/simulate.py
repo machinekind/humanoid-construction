@@ -12,7 +12,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 
 
-def scene(path, mode):
+def scene(path, mode, head_dir=None):
     root = ET.parse(path).getroot()
     compiler = root.find("compiler")
     compiler.set("meshdir", str((path.parent / compiler.get("meshdir")).resolve()))
@@ -22,7 +22,11 @@ def scene(path, mode):
         float(torso.find("body[@name='left_arm_pitch_link']").get("pos").split()[2])
         + 0.0295
     )
-    if mode == "locked":
+    if head_dir and mode in ("locked", "moving"):
+        body = ET.parse(head_dir / f"{mode}.xml").getroot()
+        body.set("pos", f"0 0 {top}")
+        torso.append(body)
+    elif mode == "locked":
         inertial = ET.parse(HERE / "head-locked.urdf").find(".//inertial")
         body = ET.SubElement(torso, "body", name="neck_base", pos=f"0 0 {top}")
         tensor = inertial.find("inertia")
@@ -89,6 +93,14 @@ def trial(model, mode, speed, policy, cfg):
     assert np.isclose(step * dt, cfg["dt"])
     peak = 0.0
     motion = np.zeros(3)
+    if mode == "moving":
+        # R4 and R5 put yaw last. Keep gains and targets in optical axis order.
+        joint_ids = [
+            model.joint("neck_" + name).id for name in ("yaw", "pitch", "roll")
+        ]
+        positions = model.jnt_qposadr[joint_ids]
+        dofs = model.jnt_dofadr[joint_ids]
+        np.testing.assert_array_equal(np.sort(dofs), np.arange(29, 32))
     result = "completed"
     for i in range(round(10 / dt)):
         t = i * dt
@@ -127,12 +139,12 @@ def trial(model, mode, speed, policy, cfg):
                 np.radians([10, 5, 3]) * np.sin([2 * u, 2.4 * u, 1.5 * u]) * min(u, 1)
             )
             effort = (
-                data.qfrc_bias[-3:]
-                + [3, 2, 2] * (goal - data.qpos[-3:])
-                - [0.22, 0.14, 0.16] * data.qvel[-3:]
+                data.qfrc_bias[dofs]
+                + [3, 2, 2] * (goal - data.qpos[positions])
+                - [0.22, 0.14, 0.16] * data.qvel[dofs]
             )
-            data.qfrc_applied[-3:] = np.clip(effort, -0.4, 0.4)
-            motion = np.maximum(motion, abs(data.qpos[-3:]))
+            data.qfrc_applied[dofs] = np.clip(effort, -0.4, 0.4)
+            motion = np.maximum(motion, abs(data.qpos[positions]))
         mj.mj_step(model, data)
     print(
         f"{mode} {speed:.2f} {result} {data.time:.3f}s xyz {data.qpos[:3].round(3)} max tilt {peak:.2f} deg scan {np.degrees(motion).round(2)}",
@@ -145,6 +157,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scene", type=Path, required=True)
     parser.add_argument("--policy-dir", type=Path, required=True)
+    parser.add_argument(
+        "--head-dir",
+        type=Path,
+        help="Override R3 with locked.xml and moving.xml payloads",
+    )
     args = parser.parse_args()
     cfg = yaml.safe_load((args.policy_dir / "configs/default.yaml").read_text())[
         "inference_node"
@@ -168,7 +185,7 @@ def main():
     states = {}
     failed = []
     for mode in ("stock", "locked", "moving"):
-        model = scene(args.scene, mode)
+        model = scene(args.scene, mode, args.head_dir)
         for speed in [0.0, 0.3]:
             states[mode], state = trial(model, mode, speed, policy, cfg)
             if state != "completed":

@@ -13,7 +13,7 @@ G, ACCEL, DRAG = loads.G, loads.ACCEL, loads.DRAG
 SPEED = np.radians([90, 60, 45])
 
 
-def matrices(parts, angles):
+def matrices(parts, angles, frames=frames):
     """COM Jacobians and angular velocities in body axes per unit joint speed."""
     h = 1e-4
     q = np.array(np.broadcast_arrays(*angles))
@@ -36,10 +36,10 @@ def matrices(parts, angles):
         yield body, np.stack(linear, axis=-2), np.stack(angular, axis=-2)
 
 
-def dynamics(parts, angles):
+def dynamics(parts, angles, frames=frames):
     gradient = 0
     inertia = 0
-    for b, v, w in matrices(parts, angles):
+    for b, v, w in matrices(parts, angles, frames):
         gradient += b.mass * v
         inertia += b.mass * (v @ v.swapaxes(-1, -2)) + w @ (
             b.inertia / 1e6
@@ -71,14 +71,17 @@ def efforts(gradient, inertia, sol):
     }
 
 
-def dynamics_with_rates(parts, angles):
+def dynamics_with_rates(parts, angles, frames=frames, solve=solve):
     """Bound speed-dependent terms by summing absolute Christoffel coefficients."""
     q = np.array(np.broadcast_arrays(*angles))
     h = 0.005
     derivatives = []
     for step in np.eye(3).reshape((3, 3) + (1,) * (q.ndim - 1)) * h:
         derivatives.append(
-            (dynamics(parts, q + step)[1] - dynamics(parts, q - step)[1])
+            (
+                dynamics(parts, q + step, frames)[1]
+                - dynamics(parts, q - step, frames)[1]
+            )
             / (2 * np.radians(h))
         )
     # dM[...,i,j,k] = partial M_ij / partial q_k, all angles in radians.
@@ -87,7 +90,7 @@ def dynamics_with_rates(parts, angles):
     sol = solve(*angles[1:])
     mapped = np.einsum("...ai,...ijk->...ajk", mapping(sol), gamma)
     bound = abs(mapped) @ SPEED @ SPEED
-    results = efforts(*dynamics(parts, angles), sol)
+    results = efforts(*dynamics(parts, angles, frames), sol)
     demand = results["both"] + bound
     return {
         "velocity": bound,
@@ -315,7 +318,7 @@ def orientations(old, new):
     return int(matched.sum()), int(reached.sum()), table.getvalue()
 
 
-def supports(parts, rates):
+def supports(parts, rates, solve=solve, radius=38.0, rod_length=53.0):
     """Upper bound screen. Treat a single torque pin as an unbalanced side load."""
     head = parts["Camera"]
     offset = np.linalg.norm(head.centre[:2]) / 1000
@@ -347,13 +350,13 @@ def supports(parts, rates):
     print("Pin pressure MPa", pin / 16)
     p, r = loads.poses()
     sol = solve(p, r)
-    side = abs(sol.lugs[..., 1] - sol.tips[..., 1]).max() / 53
+    side = abs(sol.lugs[..., 1] - sol.tips[..., 1]).max() / rod_length
     force = rates["loaded_rod_N"].max()
     print(
         "Crank rod contribution: radial N, axial N, overturning Nm",
         force,
         force * side,
-        force * (0.003 + 0.038 * side),
+        force * (0.003 + radius / 1000 * side),
     )
     print(
         "Single pin stall force N",

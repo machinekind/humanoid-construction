@@ -67,7 +67,7 @@ def profile(points, z, h):
     return Part.Face(Part.makePolygon(vertices + [vertices[0]])).extrude(Z * h)
 
 
-def base():
+def base(post_x=POST_X, saddle_x=SADDLE_X, saddle_y=45):
     """Single 6 mm bridge. Bottom spotfaces below keyed saddle and post feet."""
     a = box(-69, 69, -25, 25, 0, 6)
     for s in (-1, 1):
@@ -88,7 +88,7 @@ def base():
     for x, y in product((-62.5, 62.5), (-20, 20)):
         a = a.cut(disk(2.2, -1, 7, x, y)).cut(disk(4, 4.8, 7, x, y))
     for s in (-1, 1):
-        for cx, y, h in ((SADDLE_X, 45 * s, 10.5), (POST_X, POST_Y * s, 12)):
+        for cx, y, h in ((saddle_x, saddle_y * s, 10.5), (post_x, POST_Y * s, 12)):
             a = a.cut(box(cx - 8.1, cx + 8.1, y - 3.03, y + 3.03, 4.35, 7))
             for x in (cx - h, cx + h):
                 a = a.cut(disk(1.7, -1, 7, x, y)).cut(disk(3.2, -1, 3.2, x, y))
@@ -102,8 +102,7 @@ def base():
     return a.removeSplitter()
 
 
-def post():
-    height = PIVOT[2] - 6
+def post(height=PIVOT[2] - 6):
     section = [
         (-18, -height),
         (18, -height),
@@ -168,13 +167,12 @@ def cup():
     return a.removeSplitter()
 
 
-def beam():
+def beam(x=LUG[0, 0], end=42.0):
     """One reaction plate takes both link pins and both compliant drive bushes."""
-    x = LUG[0, 0]
     a = profile(
         [
-            (x - 5, -42.0),
-            (x + 5, -42.0),
+            (x - 5, -end),
+            (x + 5, -end),
             (x + 5, -28),
             (29, -28),
             (29, -19),
@@ -183,18 +181,18 @@ def beam():
             (29, 19),
             (29, 28),
             (x + 5, 28),
-            (x + 5, 42.0),
-            (x - 5, 42.0),
+            (x + 5, end),
+            (x - 5, end),
         ],
         -26,
         6,
     )
     for sign in (-1, 1):
-        a = a.cut(Part.makeCylinder(1.5, 8, V(x, 42.5 * sign, -23), -sign * Y))
+        a = a.cut(Part.makeCylinder(1.5, 8, V(x, (end + 0.5) * sign, -23), -sign * Y))
         a = a.cut(disk(3.7, -27, -19, sign * 7 * np.cos(np.pi / 6), -sign * 3.5))
         a = a.cut(disk(4.5, -27, -25, sign * 7 * np.cos(np.pi / 6), -sign * 3.5))
-    for x, y in product((-LEG, LEG), repeat=2):
-        a = a.cut(disk(1.7, -27, -19, x, y))
+    for leg_x, leg_y in product((-LEG, LEG), repeat=2):
+        a = a.cut(disk(1.7, -27, -19, leg_x, leg_y))
     for s in (-1, 1):
         a = a.cut(disk(7, -27, -19, -22, s * 14))
     return a.removeSplitter()
