@@ -364,6 +364,7 @@ def check(parts):
     for k, v in results.items():
         i = np.unravel_index(v.argmax(), v.shape)
         print(f"{k:20} neutral {v[60, 60]:.4f} max {v[i]:.4f} at {p[i]:g}, {r[i]:g}")
+    assert results["rod_N"].max() < 20  # Stay within the saddle working load screen.
     assert results["steady"].max() < 0.4
     for k in ("yaw", "crank", "vertical", "lateral_crank", "both"):
         assert results[k].max() < 0.8, k
@@ -391,8 +392,14 @@ if __name__ == "__main__":
             sensitivity(parts)
         if args.solids:
             args.solids.mkdir(parents=True, exist_ok=True)
-            for name in ("Fork", "Saddle"):
-                part = head.getObject("Left" + name).LinkedObject
+            for name, link in (
+                ("Fork", head.LeftFork),
+                ("Saddle", head.LeftSaddle),
+                ("Bridge", head.BridgePlate),
+                ("MotorPlate", head.FaceMount),
+                ("Ring", head.Ring),
+            ):
+                part = link.LinkedObject
                 part.Shape.exportBrep(str(args.solids / f"Neck-{name}.brep"))
         if args.mjcf:
             args.mjcf.write_text(articulated(parts), encoding="utf-8")

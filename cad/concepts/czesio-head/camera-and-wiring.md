@@ -78,7 +78,7 @@ on an active [PoE+ injector][startup] in the torso. Specify 2.5GBASE-T
 end to end for full link speed. In [Head.FCStd](../../assemblies/Head.FCStd) the
 6.4 mm Ethernet lead runs from the M12 strain relief around the right
 edge of the deck and down behind the bridge. In neutral the jacket clears
-the deck by 5.17 mm and the right motor saddle by 8.57 mm. The modelled
+the deck by 5.17 mm and the right motor saddle by 8.59 mm. The modelled
 segment has a 259 mm centreline and a minimum bend radius of about 45 mm.
 The segment ends inside the torso, before the injector.
 
