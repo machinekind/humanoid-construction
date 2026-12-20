@@ -6,3 +6,6 @@ views/Nod.png filter=lfs diff=lfs merge=lfs -text
 views/Profile.png filter=lfs diff=lfs merge=lfs -text
 views/Supplier.png filter=lfs diff=lfs merge=lfs -text
 views/Turn.png filter=lfs diff=lfs merge=lfs -text
+r4/Drives.png filter=lfs diff=lfs merge=lfs -text
+r4/Head.png filter=lfs diff=lfs merge=lfs -text
+r4/Tilt.png filter=lfs diff=lfs merge=lfs -text
