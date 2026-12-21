@@ -2,7 +2,7 @@
 
 import kinematics as g
 from cardan import POST
-from hardware import DRIVE, PCD, SIDES, output_holes, rounded
+from hardware import DRIVE, PCD, SIDES, bore, output_holes, rounded
 
 # isort: split
 from model import Part, R, V, X, Y, Z, box, disk, moved, pose, profile, tube
@@ -32,9 +32,10 @@ def carrier():
 
 def bridge():
     # Keep both rod corridors open, including the low point reached between corners.
-    a = rounded(16, 69, -43, 43, 0, 6, 6)
+    a = rounded(16, 69, -43, 43, 0, 6, 12)
     a = a.fuse(rounded(-69, -57.6, -67, 67, 0, 6, 5))
     for sign in [-1, 1]:
+        a = bore(a, 61, sign * 31, 3, X, 1.5, 9)
         side = profile(
             [
                 (-63, 55),
@@ -70,6 +71,43 @@ def bridge():
         )
     a = a.cut(box(-72, -55, -19, 19, -1, 7)).cut(rounded(48, 62, -8, 8, -1, 7, 3))
     return a.removeSplitter()
+
+
+def guard(kit):
+    # A single open-backed PA12 collar. Its feet register against the front edge.
+    outer = rounded(-1, 71.2, -46.5, 46.5, -0.5, 55, 14)
+    inner = rounded(-3, 69, -44.3, 44.3, -1, 56, 11.8)
+    edge = profile(
+        [
+            (16, 15),
+            (30, 3),
+            (58, 1),
+            (68, 0.3),
+            (72, 0.3),
+            (72, 18),
+            (57, 26),
+            (30, 50),
+            (22, 48),
+            (16, 42),
+        ],
+        -55,
+        110,
+    )
+    a = outer.cut(inner).common(moved(edge, pose(rot=R(X, 90))))
+    # Open tool notches let a short key release the bridge, even when a
+    # stalled drive holds the jaw directly above the front rail.
+    for y in (-20, 20):
+        notch = rounded(y - 6.5, y + 6.5, 9.5, 25, 66, 74, 2)
+        a = a.cut(moved(notch, pose(rot=R(Y, Z, X, "ZXY"))))
+    vent = rounded(-10, 10, 9, 12.5, 66, 74, 1.7)
+    a = a.cut(moved(vent, pose(rot=R(Y, Z, X, "ZXY"))))
+    for j in range(3):
+        slot = rounded(-1.7, 1.7, -8 + j * 1.5, 8 - j * 1.5, -50, 50, 1.65)
+        a = a.cut(moved(slot, pose(26 + j * 8, 0, 27 - 3 * j, R(Y, -24) * R(X, 90))))
+    for side, sign in SIDES:
+        a = bore(a, 68, 31 * sign, 3, X, 1.7, 5)
+        kit.screw(side + "GuardBolt", "3x8", "Base", 71.2, sign * 31, 3, X)
+    kit.add("NeckGuard", "R7-NeckGuard", "Base", a.removeSplitter(), 1.03)
 
 
 def crank():
@@ -126,6 +164,7 @@ def link(kit, side, sign):
 
 def fixed(kit):
     kit.add("Bridge", "R7-Bridge", "Base", bridge())
+    guard(kit)
     cheek = carrier()
     arm = crank()
     for (side, s), axle in zip(SIDES, g.AXLES, strict=True):
