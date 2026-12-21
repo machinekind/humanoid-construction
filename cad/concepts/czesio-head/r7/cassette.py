@@ -2,16 +2,49 @@
 
 from itertools import product
 
-from hardware import SIDES, rounded
+from hardware import SIDES, bore, rounded
 
 # isort: split
-from model import App, R, X, Y, Z, box, disk, loads, moved, pose
+from model import App, Part, R, V, X, Y, Z, box, disk, loads, moved, pose
 
 # RBE lies against the rear rail with components facing forwards.
 RBE = pose(-51.5, 3.35, 3.0, R(Y, Z, X, "ZXY"))
 WALL = pose(rot=R(Y, Z, X, "ZXY"))
 PI = pose(-75.5, 11.3, -135, R(-Y, Z, -X, "ZXY"))
 FRAMES = {"Pi": PI, "RBE": RBE}
+
+
+CAMERA_GUIDE = V(-79.5, 16, 22)
+# Turn the returning loop outboard of the mask at negative yaw overtravel.
+CAMERA_TANGENT = V(0.30, 1, -0.4).normalize()
+MOTOR_GUIDE = V(-21, 5.5, -57)
+MOTOR_TANGENT = V(0.32, 0.48, -0.82).normalize()
+
+
+TIE = "Cable-Tie-2.5x100"
+TIE_POSE = pose(-11, 0, -71, R(Z, -X, -Y, "ZXY"))
+
+
+def strain_relief():
+    # The motor loom lifts out as one piece after removing the single
+    # transverse jumper tie. Leave the space above both taps open.
+    foot = box(-57, -53, -8, 8, -76, -38)
+    arm = box(-57, -8, -5, 5, -76, -71.25)
+    # Pass a 2.5 mm strap around the tongue and jumper. The buckle faces +X.
+    centre = V(-11, -1.65, -71)
+    slot = Part.makeCylinder(7.0, 3.3, centre, Y).cut(
+        Part.makeCylinder(5, 3.3, centre, Y)
+    )
+    arm = arm.cut(slot).cut(box(-8.75, -7, -2.4, 2.4, -78, -70))
+    # Open aft. The lead continues past the left edge of the rear card,
+    # leaving a straight run on the fixed side and room for a retaining tie.
+    # Offset the narrow support into the 38 mm wide bridge opening.
+    saddle = box(-84.5, -70.5, 16, 24, 11, 30).fuse(box(-73, -55, 14.4, 17.8, 11, 30))
+    saddle = bore(saddle, *(CAMERA_GUIDE - 6 * CAMERA_TANGENT), CAMERA_TANGENT, 4.6, 22)
+    saddle = saddle.cut(box(-86, -78, 15, 25, 13, 28))
+    for z in (10, 29):
+        saddle = saddle.cut(box(-86, -70, 19, 22, z, z + 2))
+    return foot.fuse(arm).fuse(saddle)
 
 
 def vertical(kit):
@@ -29,7 +62,15 @@ def vertical(kit):
     for side, s in SIDES:
         ear = ear.cut(disk(2.2, -1, 5, -62.5, s * 10))
         kit.screw(side + "CardRail", "4x10", "Base", -62.5, s * 10, 4)
-    kit.add("CardFrame", "R7-CardFrame", "Base", plate.fuse(ear).removeSplitter(), 1.15)
+    kit.add(
+        "CardFrame",
+        "R7-CardFrame",
+        "Base",
+        plate.fuse(ear).fuse(strain_relief()).removeSplitter(),
+        1.15,
+    )
+    loop = kit.load("fasteners", TIE).Loop105
+    kit.add("JumperTie", TIE, "Base", moved(loop.Shape, TIE_POSE), 1.15)
 
 
 def rear(kit):

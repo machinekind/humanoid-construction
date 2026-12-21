@@ -67,6 +67,7 @@ def yoke():
         .fuse(box(-ROLL, ROLL, -6, 6, TOP - 7, TOP))
     )
     a = a.cut(disk(12, TOP - 8, TOP + 1))
+    a = a.cut(box(-8, 8, 17.5, 26, -20, -10))
     for sign in (-1, 1):
         a = a.fuse(box(*sorted([sign * 24, sign * ROLL]), -6, 6, TOP - 4, 6))
         a = bore(a, sign * 24, 0, 0, sign * X, 2.5, 10)

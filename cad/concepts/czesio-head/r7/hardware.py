@@ -70,7 +70,12 @@ class Kit:
             if code == DRIVE:
                 assert obj.RatedVoltage == "48 V"
                 role += " (48 V)"
-        self.add(name, role, group, moved(obj.Shape, p), body=b)
+        shape = obj.Shape
+        if code == DRIVE and component == "Body":
+            # The portable cylinder fills the rear connector recess. Only remove
+            # the volume clear of the supplier case. Keep the catalogue inertia.
+            shape = shape.cut(box(-7, 7, 19.3, 24, -39, -31.65))
+        self.add(name, role, group, moved(shape, p), body=b)
 
     def screw(self, name, size, group, x, y, z, normal=Z):
         self.stock(name, "SHCS-M" + size, group, pose(x, y, z, R(Z, normal)))
