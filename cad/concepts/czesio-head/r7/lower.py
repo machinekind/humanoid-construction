@@ -9,14 +9,14 @@ from model import Part, R, V, X, Y, Z, box, disk, moved, pose, profile, tube
 
 BACK = g.AXLES[0, 1] - 37.9
 CHEEK = BACK - 3
-FEET = (24, 40)
+FEET = (26, 38)
 
 
 def carrier():
     # The centre stays open for plugs on the aft cut-outs of the motor backs.
     s = rounded(10, 54, -52, 0, -3, 3, 3)
     s = s.fuse(box(18, 46, -52, 0, -3, 3))
-    s = s.cut(rounded(22, 42, -42, -10, -4, 4, 4))
+    s = s.cut(rounded(22, 42, -42, -8, -4, 4, 1.2))
     s = s.cut(box(8, 24, -35, -17, -4, 4))
     for dx, dz in PCD:
         s = s.cut(disk(1.7, -4, 4, 32 + dx, -26 + dz)).cut(
@@ -24,7 +24,9 @@ def carrier():
         )
     s = moved(s, pose(y=CHEEK, rot=R(X, 90)))
     for x in FEET:
-        s = s.cut(disk(1.5, -8, 1, x, CHEEK)).cut(disk(1.5, -53, -44, x, CHEEK))
+        # Insert both screws sideways before clamping the motor. The bottom
+        # keyways retain their heads when the cartridge is released.
+        s = s.cut(disk(1.7, -9, 1, x, CHEEK)).cut(disk(2, -53, -41, x, CHEEK))
     return s.removeSplitter()
 
 
@@ -56,7 +58,7 @@ def bridge():
             disk(4, 4.8, 7, -62.5, sign * 30)
         )
         for x in FEET:
-            a = a.cut(disk(1.7, -1, 7, x, sign * CHEEK))
+            a = a.cut(disk(1.5, -1, 7, x, sign * CHEEK))
         for x in [g.PIVOT[0] - 8, g.PIVOT[0] + 8]:
             a = a.cut(disk(1.7, -1, 7, x, sign * POST)).cut(
                 disk(3.1, -1, 3.2, x, sign * POST)
@@ -134,7 +136,7 @@ def fixed(kit):
             side + "Hanger", "R7-Hanger", base, cheek if s > 0 else cheek.mirror(V(), Y)
         )
         for j, x in enumerate(FEET):
-            kit.screw(side + "Mount" + str(j), "3x12", base, x, s * CHEEK, 6)
+            kit.screw(side + "Mount" + str(j), "3x12", base, x, s * CHEEK, -8, -Z)
         # Motor local +Y faces -X. Both connectors remain available from the rear.
         mount = pose(*axle, R(V(0, 0, s), -X, s * Y, "ZYX"))
         kit.stock(side + "Case", DRIVE, base, mount, "actuators")
