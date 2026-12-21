@@ -15,20 +15,32 @@ TOP = g.YAW_SEAT - 37.9
 
 
 def post():
+    h = g.PIVOT[2]
     a = profile(
-        [(-13, 6), (13, 6), (13, 18), (9, 64), (9, 79), (-9, 79), (-9, 64), (-13, 18)],
+        [
+            (-13, 6),
+            (13, 6),
+            (13, 18),
+            (9, h - 15),
+            (9, h),
+            (-9, h),
+            (-9, h - 15),
+            (-13, 18),
+        ],
         -3,
         6,
     )
-    a = a.fuse(disk(9, -3, 3, 0, 79))
-    a = a.cut(rounded(-5, 5, 14, 57, -4, 4, 4))
-    a = a.cut(disk(6, -4, 2, 0, 79)).cut(disk(5, 1, 4, 0, 79))
+    a = a.fuse(disk(9, -3, 3, 0, h))
+    a = a.cut(rounded(-5, 5, 14, h - 22, -4, 4, 4))
+    a = a.cut(disk(6, -4, 2, 0, h)).cut(disk(5, 1, 4, 0, h))
     a = moved(a, pose(g.PIVOT[0], POST, 0, R(X, 90)))
     # Bottom of the two ring pads reaches the corresponding shelf at the stop.
     for x0, x1, angle in [(-14, -7, 17.25), (4, 9, 43)]:
         t = np.deg2rad(angle)
         level = g.PIVOT[2] - 15 * np.sin(t) - 6.5 * np.cos(t)
-        a = a.fuse(box(g.PIVOT[0] + x0, g.PIVOT[0] + x1, PITCH - 1.5, POST, 60, level))
+        a = a.fuse(
+            box(g.PIVOT[0] + x0, g.PIVOT[0] + x1, PITCH - 1.5, POST, h - 19, level)
+        )
     for dx in [-8, 8]:
         a = a.cut(disk(1.5, 5, 14, g.PIVOT[0] + dx, POST))
     return a.removeSplitter()

@@ -9,13 +9,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "r4"))
 import motion
 
-PIVOT = np.array([29.0, 0, 79])
+PIVOT = np.array([29.0, 0, 64])
 AXLES = np.array([[32.0, 46.0, -26], [32.0, -46.0, -26]])
 SHAFT = AXLES - PIVOT
 MOTOR = SHAFT + [[0, 9, 0], [0, -9, 0]]
 LUG = np.array([[-40.0, 54, -21], [-40.0, -54, -21]])
 CRANK = 38.0
-ROD = 98.0
+ROD = 83.0
 REFLECT = np.array([-1, 1, 1])
 YAW_SEAT = 26.9
 CAMERA_X = -10.0
