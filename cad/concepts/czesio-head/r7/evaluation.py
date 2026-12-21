@@ -12,6 +12,7 @@ import numpy as np
 import cassette
 import head
 import kinematics as g
+import loom
 from hardware import catalogue
 
 sys.path.insert(0, str(g.HERE.parent / "r5"))
@@ -68,6 +69,44 @@ def comparison(parts):
     return text.getvalue()
 
 
+def tether(parts, group, point, q, sol):
+    """Worst motor forces per newton of pull at a body-fixed cable exit."""
+    body = parts[group]._replace(centre=point)
+    jacobian = next(
+        v
+        for b, v, _ in effort.matrices({**parts, group: body}, q, g.frames)
+        if b is body
+    )
+    return np.linalg.norm(effort.mapping(sol) @ jacobian, axis=-1)
+
+
+def paired_leads(parts, q, sol):
+    # Independent directions. The yaw housing moves only in pitch and roll.
+    motor = model.loads.Body(0.015, loom.MOTOR_EXIT, np.zeros((3, 3)))
+    tilt = model.loads.combine([parts["Tilt"], motor])
+    gain = tether(parts, "Camera", g.PORT, q, sol) + tether(
+        parts, "Tilt", loom.MOTOR_EXIT, q, sol
+    )
+    for dx in (-5, 0, 5):
+        kit = performance.payload({**parts, "Tilt": tilt}, 50, dx)
+        load = effort.dynamics_with_rates(kit, q, g.frames, g.solve)["loaded"]
+        full = load + 0.5 * gain
+        peak = full.reshape(-1, 3).max(axis=0)
+        rod = (full[..., 1:] * sol.force_per_nm).max()
+        limit = performance.ROD_GOAL / sol.force_per_nm
+        budget = ((limit - load[..., 1:]) / gain[..., 1:]).min()
+        print(
+            "Two leads, offset mm",
+            dx,
+            "motor Nm",
+            peak,
+            "rod N",
+            rod,
+            "equal pull N per lead at 16 N",
+            budget,
+        )
+
+
 def reactions(parts):
     frames = g.frames(0, 0, 0)
     body = model.loads.combine(
@@ -88,13 +127,7 @@ def reactions(parts):
             "Yaw face bounds, axial N, radial N, bending Nm", shaft_bounds(camera, pull)
         )
         load = effort.dynamics_with_rates(payload, q, g.frames, g.solve)["loaded"]
-        dummy = camera._replace(centre=g.PORT)
-        jac = next(
-            v
-            for b, v, _ in effort.matrices({**payload, "Camera": dummy}, q, g.frames)
-            if b is dummy
-        )
-        load += pull * np.linalg.norm(effort.mapping(sol) @ jac, axis=-1)
+        load += pull * tether(payload, "Camera", g.PORT, q, sol)
         rod = load[..., 1:] * sol.force_per_nm
         case = np.unravel_index(rod.argmax(), rod.shape)
         force = rod.max()
@@ -108,6 +141,7 @@ def reactions(parts):
             (rod * side).max(),
             (rod * (0.009 + g.CRANK * side / 1000)).max(),
         )
+    paired_leads(parts, q, sol)
     p, r = model.loads.poses()
     sol = g.solve(p, r)
     print(
