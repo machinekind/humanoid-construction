@@ -1,4 +1,4 @@
-"""Bare DM1098OAKW and flat-backed carrier. All dimensions in the torso rail frame."""
+"""DM1098OAKW with the IoT heatsink and flat-backed carrier in the torso rail frame."""
 
 from itertools import product
 
@@ -26,6 +26,10 @@ OFFSET = V(0, 0.129044, 0.096778)
 ORIGIN = TARGET - (STEREO + RGB) / 2 * X - OFFSET / 2
 PCB, MID, EYE = ORIGIN
 SEAT = PCB - 1.627
+# OAK-SoM-IoT_wHS.step, mounted behind the board. Include the gaps between fins.
+SINK_WIDTH, SINK_HEIGHT, SINK_DEPTH = 40, 30, 15
+SINK_FACE = PCB - 5.6727
+SINK_Y, SINK_Z = MID - 28.16, EYE - 27.35
 BACK = SEAT - 20.8
 FACE = BACK + 6
 LIP = BACK + 32
@@ -37,7 +41,12 @@ LENSES = (
 )
 USB = ORIGIN + V(-3.227, -51.643, -2.945)
 MASK = tuple(product((-58.8, 58.8), (110.35, 138.5)))
+# Keep all four sockets in existing decks. Only the left pair takes screws.
 FLANGE = tuple(product((-25, 25), (96, 108)))
+LEFT_HOLES = tuple((y, z) for y, z in FLANGE if y > 0)
+FLANGE_HALF_WIDTH, FLANGE_DEPTH, NUT_RECESS = 34, 6, 2.2
+CLAMP_WEB, SLEEVE_OD = 3, 6
+CLAMP_SEAT = V(BACK + CLAMP_WEB, -FLANGE_HALF_WIDTH - SLEEVE_OD / 2 - 0.5, 105.5)
 CHIN = tuple(V(51, 66 * s, 100.6) for s in SIDES)
 
 
@@ -58,9 +67,26 @@ def camera_post(y, z):
     return a
 
 
+def carrier_window():
+    # Keep the upper opening. Round the extension to machinable half-millimetre limits.
+    gap = 1.25
+    y0 = round((SINK_Y - gap) * 2) / 2
+    y1 = y0 + SINK_WIDTH + 2 * gap
+    upper = rounded(box(BACK - 1, FACE + 1, -39, 36, 113, 139), 4, X)
+    lower = box(BACK - 1, FACE + 1, y0, y1, 94, 114)
+    window = upper.fuse(lower).removeSplitter()
+    # Blend the two lower corners and both shoulders into the existing window.
+    edges = [
+        e
+        for e in window.Edges
+        if e.BoundBox.XLength > 1 and y0 - 0.01 < e.CenterOfMass.y < y1 + 0.01
+    ]
+    return window.makeFillet(2, edges)
+
+
 def carrier():
     a = rounded(box(BACK, FACE, -71, 71, 90, 145), 5, X)
-    a = a.cut(rounded(box(BACK - 1, FACE + 1, -39, 36, 113, 139), 4, X))
+    a = a.cut(carrier_window())
     a = a.cut(rounded(box(BACK - 1, FACE + 1, -78, -55, 115.5, 129), 3, X))
     for edge in (-51, 36):
         a = a.fuse(rounded(box(FACE, FACE + 2.6, edge, edge + 12, 94, 136), 3, X))
@@ -69,8 +95,11 @@ def carrier():
         a = socket(a, 2, V(BACK, y, z), X, Z, 1.4, 21, bridged=True)
     for y, z in MASK:
         a = socket(a, 3, V(BACK, y, z), X, Z, 2.2, 6, bridged=True)
-    for y, z in FLANGE:
+    for y, z in LEFT_HOLES:
         a = bore(a, (BACK - 1, y, z), X, 3, 8)
+    # The counterbore crosses the raised rib on the USB side.
+    a = bore(a, CLAMP_SEAT - (CLAMP_WEB + 1) * X, X, 3, 10)
+    a = a.cut(cylinder(9, CLAMP_SEAT, X, 7))
     for p in CHIN:
         lug = box(FACE, 57, p.y - 5, p.y + 5, p.z, p.z + 5.8)
         a = a.fuse(socket(lug, 3, p + 5.8 * Z, -Z, X, 2.2, 5.8, transverse=True))
@@ -111,11 +140,11 @@ def camera():
             flex.append(
                 box(PCB + 0.84, PCB + 0.95, p.y - 4, p.y + 4, EYE - 23.75, EYE - h)
             )
+    footprint = (SINK_Y, SINK_Y + SINK_WIDTH, SINK_Z, SINK_Z + SINK_HEIGHT)
     return {
         "OakBoard": board,
-        "ComputeModule": box(
-            PCB - 11.427, SEAT, MID - 28.16, MID + 11.84, EYE - 27.35, EYE + 2.65
-        ),
+        "ComputeModule": box(SINK_FACE, SEAT, *footprint),
+        "Heatsink": box(SINK_FACE - SINK_DEPTH, SINK_FACE, *footprint),
         "Radio": box(PCB, PCB + 3.3, MID + 12.9, MID + 30.9, EYE - 18.7, EYE + 6.8),
         "PowerJack": box(
             PCB - 12.677, SEAT, MID - 50.975, MID - 36.475, EYE - 22.6, EYE - 13.6
@@ -133,11 +162,22 @@ def camera():
 
 
 def fasteners():
+    grip = FACE - BACK + FLANGE_DEPTH - NUT_RECESS
+    clamp = joint(
+        3,
+        14,
+        CLAMP_SEAT,
+        X,
+        CLAMP_WEB + FLANGE_DEPTH,
+        spacer=(CLAMP_WEB, FLANGE_DEPTH, SLEEVE_OD),
+        backing=(15, 1.2),
+    )
     return {
         "OakMount": [
             joint(2, 25, V(PCB, y, z), X, PCB - BACK - 1.4) for y, z in CORNERS
         ],
         "VisorMount": [joint(3, 35, V(LIP, y, z), X, 32 - 2.2) for y, z in MASK],
-        "FlangeMount": [joint(3, 14, V(FACE, y, z), X, 12 - 2.2) for y, z in FLANGE],
+        "FlangeMount": [joint(3, 14, V(FACE, y, z), X, grip) for y, z in LEFT_HOLES]
+        + [clamp],
         "JawMount": [joint(3, 20, p - 12 * Z, -Z, 12 + 5.8 - 2.2) for p in CHIN],
     }

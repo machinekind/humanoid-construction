@@ -16,7 +16,7 @@ from mechanics import (
     section,
     socket,
 )
-from optics import BACK, FLANGE
+from optics import BACK, FLANGE, FLANGE_DEPTH, FLANGE_HALF_WIDTH, NUT_RECESS
 
 RAILS = tuple(V(x, y * s, 0) for x, y in [(62.5, 20), (-62.5, 30)] for s in SIDES)
 NECK = tuple(product((-13, 17), (-22, 22)))
@@ -93,9 +93,12 @@ def deck():
         slot = rounded(box(x - 1.4, x + 1.4, y - 1.9, y + 1.9, 90, 98), 1.39, Z)
         base = base.cut(slot)
     # Rear-accessible cross nuts and transfer ribs for the camera.
-    flange = box(BACK - 6, BACK, -34, 34, UNDER, 114)
+    rear = BACK - FLANGE_DEPTH
+    flange = box(rear, BACK, -FLANGE_HALF_WIDTH, FLANGE_HALF_WIDTH, UNDER, 114)
     for y, z in FLANGE:
-        flange = socket(flange, 3, V(BACK - 6, y, z), X, Z, 2.2, 6, transverse=True)
+        flange = socket(
+            flange, 3, V(rear, y, z), X, Z, NUT_RECESS, FLANGE_DEPTH, transverse=True
+        )
         if z < TOP:
             base = base.cut(box(BACK - 12, BACK + 1, y - 4, y + 4, 90, 98))
     for y in (-16, 12):
