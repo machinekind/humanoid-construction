@@ -16,6 +16,7 @@ INSTALLED = HERE / "Czesio-with-Fixed-R7.FCStd"
 COLOUR = {
     "OakBoard": "186745",
     "ComputeModule": "273036",
+    "Heatsink": "a9b0b4",
     "Radio": "818c94",
     "PowerJack": "222326",
     "MicroUSB": "90979b",

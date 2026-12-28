@@ -1,5 +1,6 @@
 """Check the saved head and brackets against their geometry and the installed robot."""
 
+import argparse
 import sys
 from itertools import combinations
 from pathlib import Path
@@ -85,6 +86,28 @@ def optics_fit(head):
     )
 
 
+def heatsink_fit(head, path):
+    """Keep the entire fin envelope clear while inserting the camera from the front."""
+    sink = head.Heatsink.Shape
+    b = sink.BoundBox
+    # Independent measurements of the mounted OAK-SoM-IoT_wHS STEP in the rail frame.
+    assert V(b.XMin, b.YMin, b.ZMin).isEqual(V(39.7073, -28.224522, 97.121611), 1e-4)
+    assert V(b.XLength, b.YLength, b.ZLength).isEqual(V(15, 40, 30), 1e-4)
+    assert sink.distToShape(head.ComputeModule.Shape)[0] < 0.001
+    if path:
+        # The supplier part uses the opposite corner of the module as its origin.
+        board = Pose(optics.ORIGIN, R(Y, Z, X, "ZXY"))
+        mount = Pose(V(11.84, 2.65, -5.6727), R(-Y, -X, -Z, "ZXY"))
+        (fins,) = Part.read(str(path)).Solids
+        fins = moved(fins, board * mount)
+        assert abs(fins.cut(sink).Volume) < 0.001
+    sweep = box(b.XMin, optics.LIP, b.YMin, b.YMax, b.ZMin, b.ZMax)
+    for part, minimum in [(head.Carrier, 1.2), (head.Deck, 1.7), (head.FlangeMount, 5.7)]:
+        gap = sweep.distToShape(part.Shape)[0]
+        assert gap > minimum, (part.Name, gap)
+        print(f"Heatsink to {part.Name} during insertion: {gap:.2f} mm")
+
+
 def bare_step(head, path):
     """Optional comparison against the local Luxonis STEP without saving vendor geometry."""
     raw = Part.read(str(path))
@@ -131,11 +154,26 @@ def waveshare_step(head, path):
     print("33364 STEP, through bolts, spacers, head Pi and plug allowances")
 
 
+def edge_clamp(head, rest):
+    backing, nut, sleeve = rest
+    # The wide washer must bridge the sleeve and a real bearing area on the flange.
+    contact = Part.makeCompound(backing.Faces).common(
+        Part.makeCompound(head.Deck.Shape.Faces)
+    )
+    assert contact.Area > 35 and contact.BoundBox.YLength > 3.9
+    assert sleeve.distToShape(head.Deck.Shape)[0] > 0.4
+    for a, b in [(nut, backing), (backing, sleeve), (sleeve, head.Carrier.Shape)]:
+        assert a.distToShape(b)[0] < 0.001
+    driver = cylinder(9, nut.CenterOfMass, -X, 100)
+    for part in (head.Deck, head.DeckMount, head.Pedestal):
+        separate(driver, part.Shape, ("Clamp nut driver", part.Name))
+
+
 def hardware(head, scene):
     attrs = {
         "OakMount": (head.OakBoard, head.Carrier, 4),
         "VisorMount": (head.Visor, head.Carrier, 4),
-        "FlangeMount": (head.Carrier, head.Deck, 4),
+        "FlangeMount": (head.Carrier, head.Deck, 3),
         "JawMount": (head.Jaw, head.Carrier, 2),
         "NeckRail": (head.Pedestal, None, 4),
         "DeckMount": (head.Deck, head.Pedestal, 4),
@@ -163,7 +201,9 @@ def hardware(head, scene):
                 assert abs(rest[0].BoundBox.XMax + 65.5) < 0.001
             surface = seat.Shape if hasattr(seat, "Shape") else seat
             assert washer.distToShape(surface)[0] < 0.001, group.Name
-            if nut:
+            if group.Name == "FlangeMount" and washer.CenterOfMass.y < 0:
+                edge_clamp(head, rest)
+            elif nut:
                 assert rest[0].distToShape(nut.Shape)[0] < 0.001, group.Name
                 if len(rest) > 1:
                     assert rest[1].distToShape(nut.Shape)[0] < 0.001
@@ -322,6 +362,11 @@ def chest(head, scene):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("camera_step", type=Path, nargs="?")
+    parser.add_argument("waveshare_step", type=Path, nargs="?")
+    parser.add_argument("--heatsink-step", type=Path, help="Luxonis OAK-SoM-IoT_wHS.step")
+    args = parser.parse_args()
     freecad_module("AssemblyApp")
     freecad_module("JointObject")
     assert not assembly_dependencies(document.HEAD, check=True)
@@ -338,14 +383,15 @@ def main():
             assert obj.isValid(), obj.Label
     generated_parts(head, scene)
     optics_fit(head)
+    heatsink_fit(head, args.heatsink_step)
     hardware(head, scene)
     installation(head, scene)
     tool_access(head, scene)
     chest(head, scene)
-    if len(sys.argv) > 1:
-        bare_step(head, Path(sys.argv[1]))
-    if len(sys.argv) > 2:
-        waveshare_step(head, Path(sys.argv[2]))
+    if args.camera_step:
+        bare_step(head, args.camera_step)
+    if args.waveshare_step:
+        waveshare_step(head, args.waveshare_step)
 
 
 if __name__ == "__main__":
