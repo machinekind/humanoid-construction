@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Review panel</title>
+<link rel="stylesheet" href="panel.css">
+
+<main class="panel">
+  <header>
+    <!-- Where the change is. In a series, start with <span class="count">01 / 03</span>. -->
+    <p class="kicker">Subsystem or part</p>
+    <h1>The result in plain words<span class="stop">.</span></h1>
+    <p class="lead">In plain words: what the picture shows and what the pull request changed there.</p>
+  </header>
+
+  <section>
+    <!-- Only where the panel shows two separate things: <h2>What this part shows</h2> -->
+    <div class="pair">
+      <figure>
+        <figcaption class="state previous">Before</figcaption>
+        <!-- --w and --h: the image size in the units of the label coordinates. -->
+        <div class="view" style="--w: 1200; --h: 900">
+          <img src="before.png" alt="">
+          <svg viewBox="0 0 1200 900" preserveAspectRatio="none">
+            <line class="previous" x1="760" y1="180" x2="610" y2="420"/>
+          </svg>
+          <span class="label previous" style="--x: 760; --y: 180">What to look at</span>
+        </div>
+      </figure>
+      <figure>
+        <figcaption class="state revised">After</figcaption>
+        <div class="view" style="--w: 1200; --h: 900">
+          <img src="after.png" alt="">
+          <svg viewBox="0 0 1200 900" preserveAspectRatio="none">
+            <line class="revised" x1="760" y1="180" x2="610" y2="420"/>
+          </svg>
+          <i class="dot revised" style="--x: 610; --y: 420"></i>
+          <span class="label revised" style="--x: 760; --y: 180">What it became</span>
+          <!-- A measurement on the feature: a dimension line and its value. -->
+          <i class="dim" style="--x1: 400; --y1: 640; --x2: 560; --y2: 640"></i>
+          <span class="label value" style="--x: 560; --y: 640">0.00 mm</span>
+          <!-- Also: <i class="ring" style="--x: ; --y: ; --r: "></i> around a feature and
+               <span class="marker" style="--x: ; --y: ">01</span> on an overview. -->
+        </div>
+      </figure>
+    </div>
+    <ul class="key">
+      <li class="previous">Previous position</li>
+      <li class="revised">Revised position</li>
+      <li class="reference">Reference that stays in place</li>
+      <li class="overlap">Solids that overlap</li>
+      <!-- Also: class="revised outlined" for an outlined part, class="mate-a" and "mate-b"
+           for the two section materials, style="--swatch: #2f7d32" for a part's own colour. -->
+    </ul>
+    <!-- Only for what the views cannot show: <p>One sentence.</p> -->
+    <!-- For a relationship that no view shows:
+         <ol class="chain"><li class="reference">Fixed part</li><li>Part it positions</li>
+         <li class="broken previous">Part that lost its connection</li></ol> -->
+    <!-- Only where several numbers have to be compared:
+         <table>
+           <tr><th>Check</th><th>Before, <span class="unit">mm</span></th><th>After, <span class="unit">mm</span></th></tr>
+           <tr><td>Measured quantity</td><td class="value">0.00</td><td class="value">0.00</td></tr>
+         </table> -->
+    <!-- Only where a decision depends on a check that is still open:
+         <p class="open">What still needs verification.</p> -->
+  </section>
+</main>
+</html>
