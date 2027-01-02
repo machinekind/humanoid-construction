@@ -1,0 +1,23 @@
+#!/bin/sh
+# Run the SolidCraft CLI this repository is checked with. The first run downloads it to the user cache.
+set -eu
+version=0.69.1
+sha256=7a074ace7f8bfff90c2e603c7e943d2888ae869f528a641fb73c448349562912
+
+release=solidcraft-cli-$version-linux-x86_64
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/solidcraft-cli
+if [ ! -x "$cache/$release/solidcraft-cli" ]; then
+    mkdir -p "$cache"
+    temp=$(mktemp -d "$cache/download.XXXXXX")
+    trap 'rm -rf "$temp"' EXIT
+    echo "Downloading $release to $cache" >&2
+    curl --fail --location --silent --show-error --retry 3 -o "$temp/cli.tar.gz" \
+        "https://github.com/tangency-labs/solidcraft/releases/download/v$version/$release.tar.gz"
+    echo "$sha256  $temp/cli.tar.gz" | sha256sum --check --quiet >&2
+    tar -xzf "$temp/cli.tar.gz" -C "$temp"
+    # Another run may have finished the same download first.
+    mv -T "$temp/$release" "$cache/$release" 2>/dev/null || [ -x "$cache/$release/solidcraft-cli" ]
+    rm -rf "$temp"
+    trap - EXIT
+fi
+exec "$cache/$release/solidcraft-cli" "$@"
