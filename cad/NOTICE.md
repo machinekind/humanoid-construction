@@ -1,7 +1,7 @@
 # Hardware source and modifications
 
 RoboParty ROBOTO_ORIGIN hardware design © 2025–2026 RoboParty.
-The FreeCAD versions of RoboParty designs in this library are licensed under
+The FreeCAD and SolidCraft versions of RoboParty designs in this library are licensed under
 [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt).
 
 - Original source location: <https://github.com/Roboparty/rpo_hardware>
@@ -30,6 +30,7 @@ The FreeCAD versions of RoboParty designs in this library are licensed under
 - On 2026-12-16 the [Czesio assembly](assemblies/Czesio.FCStd) was
   added with its own pose, torso fittings, drive details, wiring and
   markings based on the physical build.
+- The SolidCraft conversion started on 2026-12-22.
 
 RoboParty's [licence map](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/LICENSES.md)
 and [third-party notices](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/THIRD_PARTY_NOTICES.md)
