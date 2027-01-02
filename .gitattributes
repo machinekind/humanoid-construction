@@ -6,3 +6,8 @@ lab/*.blend filter=lfs diff=lfs merge=lfs -text
 lab/*.glb filter=lfs diff=lfs merge=lfs -text
 lab/*.png filter=lfs diff=lfs merge=lfs -text
 lab/*.webm filter=lfs diff=lfs merge=lfs -text
+
+# Keep linked SolidCraft files in regular Git and merge them as binaries.
+*.scprt binary
+*.scasm binary
+*.scdwg binary
