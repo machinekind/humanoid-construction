@@ -24,7 +24,7 @@ So:
 
 1. **DAMIAO DM-USB-CAN** (or the newer **DM-USB-CANFD**) — the only adapter that works with DM_Motor_Tool for the CAN-mode steps (section 3.2 "zero position" and any live test). Specs: USB-C, CH340 virtual COM port, GH1.25 2-pin CAN + GH1.25 3-pin UART headers, 39×18 mm (CANFD: 48×18 mm, 128 KB buffer).
 2. **Generic USB-UART 3.3 V** (CP2102 / FT232, must do 921600 bps) — buyable in Poland today; enough for sections 1, 2, 3.1 and 4 of the guide (calibration, parameters, ID, firmware) via the GH1.25 3-pin debug port.
-3. *(Later, for Linux/ROS control by agents, not for DM_Motor_Tool)*: a SocketCAN adapter such as CANable/candleLight, or reuse the DAMIAO adapter through its serial protocol (DM_Motor_Control Linux lib, /dev/ttyACM*, 921600).
+3. *(Later, for Linux/ROS control, not for DM_Motor_Tool)*: a SocketCAN adapter such as CANable/candleLight, or reuse the DAMIAO adapter through its serial protocol (DM_Motor_Control Linux lib, /dev/ttyACM*, 921600).
 
 ## Where to buy
 
