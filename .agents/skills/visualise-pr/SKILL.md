@@ -141,10 +141,10 @@ renders and photographs. Carry part, instance and face colours through
 CAD export and check the result against the source model. Pick out a
 part with an outline, which leaves its colour visible.
 
-For FreeCAD models, these scripts produce the views. Run one without
+For SolidCraft models, these scripts produce the views. Run one without
 arguments to see its options.
 
-- `freecadcmd scripts/export_scene.py --pass <document> <scene-dir>`
+- `uv run scripts/export_scene.py <document> <scene-dir>`
   exports the visible solids and surface models with their linked parts
   and saved colours.
 - `uv run scripts/compare_scenes.py <base-scene> <head-scene>` lists the
@@ -156,11 +156,10 @@ arguments to see its options.
   colour. It trims the image to the model and reports the pixel position
   of each part. Repeat the frame options it prints for the other version
   to match the views.
-- `freecadcmd scripts/section.py --pass <document> <out.svg> point=X,Y,Z
-  normal=X,Y,Z` cuts a section in millimetres. It hatches the area
-  where two solids overlap and prints the volume they share. Between
-  solids that come close without touching, it prints the narrowest gap
-  and where it lies.
+- Use a SolidCraft section view to expose hidden interfaces. Use the
+  model's interference and distance tools to measure overlaps and gaps.
+  Scene comparisons use tessellated geometry. Verify critical dimensions
+  on the original bodies.
 
 If the critical difference is hidden or too small to see in context,
 add a close-up, section or diagram beside the model. Put measurements
