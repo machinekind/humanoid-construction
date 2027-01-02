@@ -1,7 +1,8 @@
 source_filename,part_number,relationship
 16x40十字轴承.SLDPRT,Cross-16x40,Simplified geometry
 270x60x70电池.SLDPRT,Battery-48V-15Ah,Dimensions from the kit BOM
-DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC,Mounting geometry
+DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC-Housing,Stationary housing
+DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC-Output,Rotating output of the same drive
 GB╱T 4605-2003[推力滚针和保持架组件AXK6085].sldprt,AXK6085,Koyo AXK6085 from CADENAS
 GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,ISO 4762 from FreeCAD Fasteners
 GB╱T 70.1-2008[内六角圆柱头螺钉M3×12].SLDPRT,SHCS-M3x12,ISO 4762 from FreeCAD Fasteners
@@ -51,13 +52,12 @@ RB000176_02_短连杆.SLDPRT,RB000176_02,Production STEP
 RB000177_02_髋夹板.SLDPRT,RB000177_02,Production STEP
 RB000179_01_手臂5.SLDPRT,RB000179_01,Production STEP
 Roboto_Origin_ShoePad_01-0225.stp.SLDPRT,Shoe-Pad-0225,Imported design STEP
-dm-j10010l.SLDPRT,DM-J10010L-2EC,Mounting geometry
+dm-j10010l.SLDPRT,DM-J10010L-2EC-Housing,Stationary housing
+dm-j10010l.SLDPRT,DM-J10010L-2EC-Output,Rotating output of the same drive
 imu.SLDPRT,IMU-Cabled-Envelope,Overall dimensions
 m4x18.SLDPRT,Pin-4x18,ISO 8734 pin for the GB/T 119.2 kit size
 m4x22.SLDPRT,Pin-4x22,ISO 8734 pin for the GB/T 119.2 kit size
 大腿后侧标定，数量1.step.SLDPRT,Cal-Thigh-Rear,Imported design STEP
-头上.step.SLDPRT,Head-Upper,Imported design STEP
-头下仅板材增高.step.SLDPRT,Head-Lower,Imported design STEP
 平头M4x12螺丝.SLDPRT,LowHead-M4x12,Simplified geometry
 平头M4x8螺丝.SLDPRT,LowHead-M4x8,Simplified geometry
 把手.SLDPRT,Carry-Handle-Envelope,Grip profile and counterbored mounting holes
@@ -65,7 +65,8 @@ m4x22.SLDPRT,Pin-4x22,ISO 8734 pin for the GB/T 119.2 kit size
 理线盖.SLDPRT,Cable-Guide-Cover,All three source bodies
 脚踝横滚连接件.SLDPRT,Ankle-Roll-design,SolidWorks design variant
 脚部标定件，数量1.step.SLDPRT,Cal-Foot,Imported design STEP
-镜向DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC,Mounting geometry
+镜向DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC-Housing,Stationary housing
+镜向DM 4340 rau 3505 电机 3D.SLDPRT,DM-J4340P-2EC-Output,Rotating output of the same drive
 镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×10].SLDPRT,SHCS-M3x10,ISO 4762 from FreeCAD Fasteners
 镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×16].SLDPRT,SHCS-M3x14,ISO 4762 with the 14 mm shank in the source geometry
 镜向GB╱T 70.1-2008[内六角圆柱头螺钉M3×8].SLDPRT,SHCS-M3x8,ISO 4762 from FreeCAD Fasteners
