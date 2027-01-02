@@ -1,74 +1,95 @@
-"""Export a FreeCAD document as coloured meshes with their placements.
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["numpy"]
+# ///
+"""Export a SolidCraft part or assembly as a coloured scene in millimetres."""
 
-    freecadcmd export_scene.py --pass <document.FCStd> <scene-dir>
-
-Writes <scene-dir>/scene.json with one entry per visible solid and one mesh
-file per distinct part under <scene-dir>/meshes. Links are followed into
-their source documents, so each instance keeps the colours saved with its
-part. Units are millimetres in the frame of the exported document.
-"""
-
+import argparse
 import json
 from pathlib import Path
+import struct
+import subprocess
+import tempfile
 
-import FreeCAD as App
-import numpy
-
-from linked_solids import part_name, run, saved_colours, solids
-
-LINEAR_DEFLECTION = 0.02  # mm
+import numpy as np
 
 
-def tessellate(shape, colours):
-    """Mesh each face on its own so that edges between faces stay sharp."""
-    vertices, triangles, rgb = [], [], []
-    per_face = len(colours) == len(shape.Faces)
-    for index, face in enumerate(shape.Faces):
-        points, facets = face.tessellate(LINEAR_DEFLECTION)
-        offset = len(vertices)
-        vertices += [(p.x, p.y, p.z) for p in points]
-        flipped = face.Orientation == "Reversed"
-        for a, b, c in facets:
-            triangles.append((offset + a, offset + (c if flipped else b), offset + (b if flipped else c)))
-        rgb += [colours[index if per_face else 0]] * len(facets)
-    return vertices, triangles, rgb
+CLI = Path(__file__).resolve().parents[4] / "tools/solidcraft-cli"
 
 
-def main(words):
-    if len(words) != 2:
-        raise SystemExit(__doc__)
-    document_path, scene_dir = words[0], Path(words[1])
-    (scene_dir / "meshes").mkdir(parents=True, exist_ok=True)
+def export(document, destination):
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work) / "scene.glb"
+        subprocess.run([CLI, "run", "--in", document, "--out", path, "--quiet"], check=True)
+        with path.open("rb") as stream:
+            magic, version, _, size, kind = struct.unpack("<4sIII4s", stream.read(20))
+            if (magic, version, kind) != (b"glTF", 2, b"JSON"):
+                raise ValueError("Expected a SolidCraft binary glTF export")
+            scene = json.loads(stream.read(size))
+            size, kind = struct.unpack("<I4s", stream.read(8))
+            if kind != b"BIN\0":
+                raise ValueError("Missing glTF mesh data")
+            data = stream.read(size)
 
-    entries, meshed = [], set()
-    for labels, source, shape in solids(document_path):
-        key = f"{part_name(source)}--{source.Name}"
-        if key not in meshed:
-            local = shape.copy()
-            local.Placement = App.Placement()
-            vertices, triangles, rgb = tessellate(local, saved_colours(source))
-            numpy.savez_compressed(
-                scene_dir / "meshes" / f"{key}.npz",
-                vertices=numpy.array(vertices, "float32"),
-                triangles=numpy.array(triangles, "int32"),
-                colours=numpy.array(rgb, "uint8"),
-                volume=local.Volume,  # mm³, exact, for comparing versions
-                area=local.Area,
-            )
-            meshed.add(key)
-        matrix = shape.Placement.toMatrix()
-        entries.append({
-            "path": labels,
-            "part": part_name(source),
-            "mesh": key,
-            "matrix": [list(matrix.A[4 * row : 4 * row + 4]) for row in range(4)],
-        })
+    def array(index):
+        accessor = scene["accessors"][index]
+        view = scene["bufferViews"][accessor["bufferView"]]
+        dtype = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}[accessor["componentType"]]
+        columns = {"SCALAR": 1, "VEC3": 3}[accessor["type"]]
+        start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        stride = view.get("byteStride", np.dtype(dtype).itemsize * columns)
+        return np.ndarray((accessor["count"], columns), dtype, data, start, (stride, np.dtype(dtype).itemsize))
 
-    (scene_dir / "scene.json").write_text(json.dumps(
-        {"document": Path(document_path).name, "instances": entries}, ensure_ascii=False, indent=1
+    meshes = destination / "meshes"
+    meshes.mkdir(parents=True, exist_ok=True)
+    for index, mesh in enumerate(scene["meshes"]):
+        points, facets, colours = [], [], []
+        offset = 0
+        for primitive in mesh["primitives"]:
+            vertices = array(primitive["attributes"]["POSITION"])
+            triangles = array(primitive["indices"]).reshape(-1, 3).astype("int32")
+            material = scene["materials"][primitive["material"]]["pbrMetallicRoughness"]
+            rgb = np.array(material.get("baseColorFactor", [1, 1, 1, 1])[:3])
+            srgb = np.where(rgb <= 0.0031308, 12.92 * rgb, 1.055 * rgb ** (1 / 2.4) - 0.055)
+            colours.append(np.tile(np.rint(srgb * 255).astype("uint8"), (len(triangles), 1)))
+            points.append(vertices)
+            facets.append(triangles + offset)
+            offset += len(vertices)
+        points, facets = np.concatenate(points), np.concatenate(facets)
+        a, b, c = points[facets].astype(float).transpose(1, 0, 2)
+        normals = np.cross(b - a, c - a)
+        area = np.linalg.norm(normals, axis=1).sum() / 2
+        volume = abs(np.sum(a * normals)) / 6
+        np.savez_compressed(meshes / f"{index}.npz", vertices=points, triangles=facets,
+                            colours=np.concatenate(colours), volume=volume, area=area)
+
+    entries = []
+
+    def walk(index, parent, names):
+        node = scene["nodes"][index]
+        if any(key in node for key in ("translation", "rotation", "scale")):
+            raise ValueError("Unexpected local transform in SolidCraft export")
+        matrix = parent @ np.array(node.get("matrix", np.eye(4))).reshape(4, 4).T
+        names = [*names, node["name"]]
+        if "mesh" in node:
+            entries.append({"path": " / ".join(names), "part": scene["meshes"][node["mesh"]]["name"],
+                            "mesh": str(node["mesh"]), "matrix": matrix.tolist()})
+        for child in node.get("children", []):
+            walk(child, matrix, names)
+
+    # Only the export root converts the model's Z-up millimetres to glTF's Y-up metres.
+    for root in scene["scenes"][scene["scene"]]["nodes"]:
+        for child in scene["nodes"][root]["children"]:
+            walk(child, np.eye(4), [])
+    (destination / "scene.json").write_text(json.dumps(
+        {"document": document.name, "instances": entries}, ensure_ascii=False, indent=1
     ))
-    print(f"{len(entries)} solids, {len(meshed)} distinct parts -> {scene_dir}", flush=True)
+    print(f"{len(entries)} instances in {destination}")
 
 
-# FreeCAD imports the script as a module, so there is no "__main__" to test for.
-run(main, __doc__)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("document", type=Path)
+    parser.add_argument("destination", type=Path)
+    args = parser.parse_args()
+    export(args.document, args.destination)

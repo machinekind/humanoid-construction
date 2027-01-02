@@ -1,7 +1,7 @@
-*.FCBak
-*.FCStd[0-9]*
 __pycache__/
 
-# Local manufacturer models from the FreeCAD import macro
-/cad/supplier/*-detail.FCStd
-/cad/supplier/czesio/*.FCStd
+# SolidCraft local backups and locks
+*.scprt.bak
+*.scasm.bak
+*.scdwg.bak
+/cad/**/.~*.lock

@@ -1,57 +1,70 @@
-# CNC drawings
+# Machined parts and drawings
 
-These 27 sheets are the FreeCAD versions of the SolidWorks drawings in
-RoboParty's [CNC production package](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/02_Manufacturing/CNC_Machining/A2_cnc_atom01).
-Each `…-drawing.FCStd` has the number of its original and keeps its views,
-dimensions, notes and title block. The [catalog](../README.md) links every
-drawing from the part that it shows.
+Quantities are per robot and include both sides. Czesio and RoboParty
+use the same machined parts. Each sheet links to the part in its row.
+In SolidCraft, **Model → Parameters** shows the named dimensions. For a hole pattern, edit its mounting sketch to
+locate individual centres.
 
-The editable title block identifies the linked revision. Mass is in kg per
-part, calculated from its volume and [nominal density](../migration.md#choosing-a-model).
-Where the sheet has a quantity field, it counts parts in one working robot.
-The separate sole plate `RB000165_01` has quantity zero. Order spares separately.
-Use **Editable Texts** on `Template` to update these fields after design changes.
+**Manufacturing status.** These sheets support design changes. The
+[RoboParty production package](https://github.com/Roboparty/roboto_origin/tree/main/modules/rpo_hardware/V2.0/roboto_origin_mechanic/02_Manufacturing/CNC_Machining)
+specifies the original threads, tolerances, material and finish. An asterisk
+marks a note copied from that source. Review those notes and the attached
+dimensions before releasing a modified part for machining.
 
-Open a drawing inside your clone, because it links to the model of the part.
-The notes are in Chinese, in the font Noto Serif CJK SC.
-The `Model` link restores the original machining axes using the inverse of
-the part's `SourceFrame`. Keep that placement when editing a view. Resetting
-it to zero can change the projection and detach dimension references.
+The calibration pin is a revolved sketch. Other parts retain the supplied
+machining solid as their starting shape. The last column identifies the
+features rebuilt on top of it. Editing a pattern moves only the holes in
+that feature. Dimensions without a corresponding operation remain part
+of the imported shape.
 
-## What follows the model
+## Torso
 
-The views are projections of the model, and FreeCAD measures the dimensions
-on them. Both change when the model changes. The rest of the sheet stays as
-it was drawn:
+| Part | Number | Qty | Drawing | Editable features |
+| --- | --- | ---: | --- | --- |
+| [Side plate cross member](../parts/roboto/RB000157_01%20-%20Side%20plate%20cross%20member.scprt) | RB000157_01 | 2 | [Sheet](RB000157_01%20-%20Side%20plate%20cross%20member.scdwg) | Mounting width, row spacing, bore diameter |
+| [Battery bottom cover](../parts/roboto/RB000159_02%20-%20Battery%20bottom%20cover.scprt) | RB000159_02 | 1 | [Sheet](RB000159_02%20-%20Battery%20bottom%20cover.scdwg) | Bolt circle, bore diameter |
+| [Shoulder bracket](../parts/roboto/RB000160_02%20-%20Shoulder%20bracket.scprt) | RB000160_02 | 2 | [Sheet](RB000160_02%20-%20Shoulder%20bracket.scdwg) | Bolt circle, bore diameter, counterbore diameter and depth |
+| [Rear chest plate](../parts/roboto/RB000170_02%20-%20Rear%20chest%20plate.scprt) | RB000170_02 | 1 | [Sheet](RB000170_02%20-%20Rear%20chest%20plate.scdwg) | Hole pitch, bore diameter |
+| [Chest clamping plate](../parts/roboto/RB000171_01%20-%20Chest%20clamping%20plate.scprt) | RB000171_01 | 1 | [Sheet](RB000171_01%20-%20Chest%20clamping%20plate.scdwg) | Hole pitch, bore diameter |
 
-- The limits after a dimension, such as `+0.05` and `0`.
-- Thread callouts such as `2 x M3↧10`, and their arrows. The models have
-  plain holes, without threads.
-- Dimensions that RoboParty placed on centre lines and pitch circles, not
-  on the part: `⌀39`, `2x7.50°` and both `135°` on `RB000159_02`, `25.30` on
-  `RB000160_02`, the five `⌀3` and `⌀4` hole callouts on `RB000167_03`, and
-  the three `15°` on `RB000179_01`.
+## Arms
 
-Four rim diameters measure an arc of the model directly: `37.50` on
-`RB000152_02` and `RB000179_01`, `⌀165` on `RB000159_02` and `⌀120` on
-`RB000167_03`. They are drawn as the diameter of that arc. RoboParty's
-drawings show them between two tangent lines.
+| Part | Number | Qty | Drawing | Editable features |
+| --- | --- | ---: | --- | --- |
+| [Arm link 1](../parts/roboto/RB000152_02%20-%20Arm%20link%201.scprt) | RB000152_02 | 2 | [Sheet](RB000152_02%20-%20Arm%20link%201.scdwg) | Bolt circle, bore diameter |
+| [Arm link 2](../parts/roboto/RB000153_02%20-%20Arm%20link%202.scprt) | RB000153_02 | 4 | [Sheet](RB000153_02%20-%20Arm%20link%202.scdwg) | Imported solid only |
+| [Arm link 3](../parts/roboto/RB000154_02%20-%20Arm%20link%203.scprt) | RB000154_02 | 4 | [Sheet](RB000154_02%20-%20Arm%20link%203.scdwg) | Bolt circle, bore diameter, counterbore diameter and depth |
+| [Arm link 4](../parts/roboto/RB000155_01%20-%20Arm%20link%204.scprt) | RB000155_01 | 4 | [Sheet](RB000155_01%20-%20Arm%20link%204.scdwg) | Bolt circle, bore diameter |
+| [Arm link 5](../parts/roboto/RB000179_01%20-%20Arm%20link%205.scprt) | RB000179_01 | 2 | [Sheet](RB000179_01%20-%20Arm%20link%205.scdwg) | Bolt circle, bore diameter |
 
-## After you change a model
+## Pelvis
 
-1. Open the drawing of the part and recompute it with **Refresh** (F5).
-2. Check the dimensions of the feature that you changed. FreeCAD finds the
-   edges that did not change. A dimension of a changed or removed edge can
-   move to another edge and show the size of that edge, without an error.
-   Select such a dimension and attach it again with
-   **Repair Dimension References**.
-3. A rim diameter that reads `MISSING PROFILE` has lost its arc, because
-   your change cut or removed it. Repair it in the same way, and pick the
-   new arc on the model in the 3D view.
-4. Move the arrows of the thread callouts whose holes moved, and correct the
-   text and limits that no longer apply.
-5. Save the drawing and run the
-   [model check](../migration.md#checking-the-models) on it.
+| Part | Number | Qty | Drawing | Editable features |
+| --- | --- | ---: | --- | --- |
+| [IMU carrier](../parts/roboto/RB000156_01%20-%20IMU%20carrier.scprt) | RB000156_01 | 1 | [Sheet](RB000156_01%20-%20IMU%20carrier.scdwg) | Mounting width, row spacing, drill diameter and depth |
+| [Hip joint mount](../parts/roboto/RB000164_01%20-%20Hip%20joint%20mount.scprt) | RB000164_01 | 1 | [Sheet](RB000164_01%20-%20Hip%20joint%20mount.scdwg) | Hole pitch, bore diameter |
+| [Waist support](../parts/roboto/RB000174_03%20-%20Waist%20support.scprt) | RB000174_03 | 1 | [Sheet](RB000174_03%20-%20Waist%20support.scdwg) | Bolt circle, bore diameter, counterbore diameter and depth |
+| [Hip clamping plate](../parts/roboto/RB000177_02%20-%20Hip%20clamping%20plate.scprt) | RB000177_02 | 2 | [Sheet](RB000177_02%20-%20Hip%20clamping%20plate.scdwg) | Bolt circle, bore diameter, counterbore diameter and depth |
 
-To compare the drawings with the SolidWorks originals or to rebuild them,
-see [Reproducing the drawings](../migration.md#reproducing-the-drawings).
+## Legs
+
+| Part | Number | Qty | Drawing | Editable features |
+| --- | --- | ---: | --- | --- |
+| [Inner thigh plate](../parts/roboto/RB000158_02%20-%20Inner%20thigh%20plate.scprt) | RB000158_02 | 2 | [Sheet](RB000158_02%20-%20Inner%20thigh%20plate.scdwg) | Bolt circle, bore diameter, counterbore diameter and depth |
+| [Shank](../parts/roboto/RB000169_02%20-%20Shank.scprt) | RB000169_02 | 2 | [Sheet](RB000169_02%20-%20Shank.scdwg) | Bolt circle, bore diameter, counterbore diameter and depth |
+| [Calibration pin](../parts/roboto/RB000172_01%20-%20Calibration%20pin.scprt) | RB000172_01 | 4 | [Sheet](RB000172_01%20-%20Calibration%20pin.scdwg) | Turned profile, pilot, collar and chamfers |
+| [Shank bearing retainer](../parts/roboto/RB000173_01%20-%20Shank%20bearing%20retainer.scprt) | RB000173_01 | 4 | [Sheet](RB000173_01%20-%20Shank%20bearing%20retainer.scdwg) | Mounting width, bore diameter |
+| [200 mm foot](../parts/roboto/RB000161_01%20-%20200%20mm%20foot.scprt) | RB000161_01 | 2 | [Sheet](RB000161_01%20-%20200%20mm%20foot.scdwg) | Pad spacing, bore diameter |
+| [Foot linkage](../parts/roboto/RB000162_01%20-%20Foot%20linkage.scprt) | RB000162_01 | 2 | [Sheet](RB000162_01%20-%20Foot%20linkage.scdwg) | Mounting width, row spacing, bore diameter |
+| [Ankle roll connector](../parts/roboto/RB000163_01%20-%20Ankle%20roll%20connector.scprt) | RB000163_01 | 4 | [Sheet](RB000163_01%20-%20Ankle%20roll%20connector.scdwg) | Pivot bore |
+| [Output flange link](../parts/roboto/RB000166_02%20-%20Output%20flange%20link.scprt) | RB000166_02 | 4 | [Sheet](RB000166_02%20-%20Output%20flange%20link.scdwg) | Bolt circle, bore diameter, counterbore diameter and depth |
+| [Universal connector](../parts/roboto/RB000167_03%20-%20Universal%20connector.scprt) | RB000167_03 | 4 | [Sheet](RB000167_03%20-%20Universal%20connector.scdwg) | Bolt circle, bore diameter, counterbore diameter and depth |
+| [Counterbored connector flange](../parts/roboto/RB000168_02%20-%20Counterbored%20connector%20flange.scprt) | RB000168_02 | 4 | [Sheet](RB000168_02%20-%20Counterbored%20connector%20flange.scdwg) | Bolt circle, bore diameter, counterbore diameter and depth |
+| [Long linkage rod](../parts/roboto/RB000175_02%20-%20Long%20linkage%20rod.scprt) | RB000175_02 | 2 | [Sheet](RB000175_02%20-%20Long%20linkage%20rod.scdwg) | Through diameters of both eyes |
+| [Short linkage rod](../parts/roboto/RB000176_02%20-%20Short%20linkage%20rod.scprt) | RB000176_02 | 2 | [Sheet](RB000176_02%20-%20Short%20linkage%20rod.scdwg) | Through diameters of both eyes |
+
+## Spare
+
+| Part | Number | Qty | Drawing | Editable features |
+| --- | --- | ---: | --- | --- |
+| [Sole plate](../parts/roboto/RB000165_01%20-%20Sole%20plate.scprt) | RB000165_01 | 0 | [Sheet](RB000165_01%20-%20Sole%20plate.scdwg) | Pad spacing, bore diameter |
